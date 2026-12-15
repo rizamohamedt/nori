@@ -52,7 +52,7 @@ JSON file ──► parse.ts ──► engine.ts ──► store.ts (packets) �
 | `store.ts`, `db-schema.ts` | The SQLite register stores packets, previews and receipts in `packets`, `proposals` and `filings`. `bank_events` records the state history and `bank_reservations` maps retry key hashes to case handles. Reads verify digests. Retrying an approved submission returns the same receipt. |
 | `tools.ts` | MCP tool schemas, the tool-order guard, the model-facing payloads (`inspectCase`, `inspectEvidence`) and the canonical `reviewText`. |
 | `routes.js` | HTTP routes for the desk and the case-scoped `/bank-mcp` endpoint, including the server-side approval check. |
-| `trace.js` | Reads the TrueForge event log and accepts an approval only if the five tool calls happened in order, on this case's MCP server, with responses that match the stored state, and with exactly one human decision on the exact write call. |
+| `trace.js` | Checks the two inspections and the preview against stored evidence on the case’s MCP server. Exactly one human decision must match the submission for that proposal. A subsequent `read_receipt` confirms the outcome. Blank arguments are valid only for the three read tools. |
 
 ### TrueForge integration (`src/`)
 

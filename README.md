@@ -93,6 +93,8 @@ Each live case has its own TrueForge session and MCP connection with a random be
 | `submit_case_report` | TrueForge pauses for a human decision before the only tool that files a report. Approval covers the specific preview. |
 | `read_receipt` | Confirm whether that report was filed and compare its identifiers and status with the preview. |
 
+Some hosted models send an empty string or whitespace for tools that take no inputs. The [approval check](src/bank/trace.js) accepts that format for the three read tools. A preview still needs the selected `actionId`, and a submission needs the matching `proposalId` and a human decision.
+
 The `review` action produces a **documented** preview. Every other follow-up produces an **unresolved** preview. An analyst may approve either status. A **pending** receipt means the register has no recorded decision. **Denied** leaves the report unfiled. Invalid input stops before a proposal is created.
 
 The [register](src/bank/store.ts) stores the packet and preview separately from filings. It binds the selected action and report to the original input digest. Repeating a successful submission with the same proposal returns the existing receipt. An intentional new upload gets its own handle. A retry after a lost upload response reuses the saved request key to recover the original case. Editing or replacing the draft starts a new submission.
@@ -117,11 +119,11 @@ The live register persists in local SQLite under `.live/`. Treat that directory 
 
 ### Offline checks
 
-Measured on synthetic data at [fb5bf98](https://github.com/rizamohamedt/nori/commit/fb5bf98211b37c9d144d834c9293e38eaa15a613) with Node 24.19. These commands use no model inference.
+Measured on synthetic data at [7fedbab](https://github.com/rizamohamedt/nori/commit/7fedbab00ef748ccec550d9f0c6a85b0b36aa02a) with Node 24.19, including the [Gateway argument fix](https://github.com/rizamohamedt/nori/pull/8). These commands use no model inference.
 
 | Command | What it checks | Result |
 | --- | --- | --- |
-| `npm test` | Parser, desk, register, tool calls, [holdouts](eval/holdout/README.md) and LoanLens services | 299 Node and 15 Python tests passed |
+| `npm test` | Parser, desk, register, tool calls, [holdouts](eval/holdout/README.md) and LoanLens services | 300 Node and 15 Python tests passed |
 | `npm run score` | [Bank](eval/bank-cases.ts), [frozen packets](eval/holdout/README.md), [CreditMatch](eval/cases.js) and [LoanLens](eval/dossiers.js) | 29/29, 8/8, 25/25 and 15/15 |
 | `npm run fuzz` | [Generated packets](eval/bank-fuzz.ts) against a separate implementation of the [judge’s rules](docs/bank-rubric.md) | 9,000 packets, zero mismatches |
 | `npm run benchmark` | [Paired inputs](docs/bank-benchmark.md) under three evidence conditions | With all supplied evidence, 120/120 exact cases and 4,512/4,512 links |
