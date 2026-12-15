@@ -41,20 +41,34 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
       }
     }
   }
-  function view(handle) {
+  function inspect(handle) {
     const { snapshot, entries: history } = store.inspect(handle);
-    const exportDigest = snapshot.receipt.applied ? sha(JSON.stringify(filing(snapshot, live))) : null;
-    return { ...snapshot, history, exportDigest, analysis: analyze(snapshot.packet, snapshot.report),
-      live, instruction, agentUrl: null, uncertain: live && !sessions.has(handle), ...sessions.get(handle) };
+    return { ...snapshot, history, live, instruction, agentUrl: null, uncertain: live && !sessions.has(handle),
+      ...sessions.get(handle) };
   }
-  async function refresh(handle, recordDenial = true) {
-    const current = view(handle);
-    if (!current.agentUrl || !progress) return current;
+
+  function present(current, compact = false) {
+    const { handle, digest, receipt, preview, history, agentUrl, uncertain, progress } = current;
+    const exportDigest = receipt.applied ? sha(JSON.stringify(filing(current, live))) : null;
+    // A status read must verify the original just like a full read. It needs
+    // neither a second copy of the evidence nor fresh dashboard analytics.
+    if (compact) return { handle, digest, live, receipt, preview, history, agentUrl, uncertain, exportDigest, progress };
+    return { ...current, exportDigest, analysis: analyze(current.packet, current.report) };
+  }
+
+  function view(handle) {
+    return present(inspect(handle));
+  }
+
+  async function refresh(handle, { recordDenial = true, compact = false } = {}) {
+    const current = inspect(handle);
+    if (!current.agentUrl || !progress) return present(current, compact);
     const info = await progress(current.agentUrl, current).catch(() => ({ status: 'unavailable' }));
     if (recordDenial && info.decision === 'deny' && current.preview && current.receipt.status === 'pending') {
       store.deny(handle, current.preview.proposalId);
     }
-    return { ...view(handle), progress: info };
+    // Re-read after the asynchronous call. A decision can arrive while waiting.
+    return present({ ...inspect(handle), progress: info }, compact);
   }
   const intake = intakeQueue(async (source, keyHash) => {
     let handle, created;
@@ -104,13 +118,13 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
       // Also verify the native session event against this exact proposal. The
       // caller cannot authorize a filing by supplying a flag in MCP arguments.
       if (body?.method === 'tools/call' && body.params?.name === 'submit_case_report') {
-        const current = await refresh(scope.handle);
+        const current = await refresh(scope.handle, { compact: true });
         if (current.progress?.decision !== 'allow' || !current.preview ||
             body.params.arguments?.proposalId !== current.preview.proposalId) {
           throw new HttpError(403, 'Native approval for this proposal is unconfirmed.');
         }
       }
-      if (body?.method === 'tools/call' && body.params?.name === 'read_receipt') await refresh(scope.handle);
+      if (body?.method === 'tools/call' && body.params?.name === 'read_receipt') await refresh(scope.handle, { compact: true });
       if (bankNow() >= scope.expires) throw new HttpError(401, 'Bank connector expired.');
       return handleMcp(req, res, scope.connector, body, bankTools);
     }
@@ -145,10 +159,14 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
       const { packet, report, digest } = store.view(simulation);
       return json(res, 200, { handle: simulation, digest, ...sensitivity(packet, report) });
     }
+    const status = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/status$/)?.[1];
+    if (status && req.method === 'GET') {
+      return json(res, 200, await refresh(status, { compact: true }));
+    }
     // Benchmark reads cannot prompt, reconcile a denial or submit anything.
     const observation = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/observation$/)?.[1];
     if (observation && req.method === 'GET') {
-      return json(res, 200, await refresh(observation, false));
+      return json(res, 200, await refresh(observation, { recordDenial: false }));
     }
     const exportHandle = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/filing\.json$/)?.[1];
     if (exportHandle && req.method === 'GET') {
