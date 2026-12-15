@@ -18,6 +18,10 @@ The [mock register](../src/bank/store.ts) uses Node’s built-in `node:sqlite` m
 
 Each live bank case uses a dedicated TrueForge session and a case-specific MCP bearer credential. TrueForge handles model calls and the native approval gate for `submit_case_report`. The agent chooses a follow-up from the actions returned by the service. Amounts, relationship checks and source IDs come from the deterministic reviewer.
 
+## Wallet sandbox
+
+The [wallet CLI](wallet-sandbox.md) uses Node and the same adapted JSON source mapper as the bank desk. Only the [storage test](../rust/uriel-probe/Cargo.toml) uses [uriel-core 0.2.9](https://github.com/teerthsharma/uriel/blob/1518c48b13a3f533fb5004924c4bd53b6031e5de/Cargo.toml) and [tempfile 3.27.0](https://crates.io/crates/tempfile/3.27.0). Both declare MIT or Apache-2.0. The [lockfile](../rust/uriel-probe/Cargo.lock) pins the Git revision and registry packages. The bank desk and wallet CLI run without either crate.
+
 ## LoanLens application
 
 [LoanLens](../loanlens/ORIGIN.md), copyright 2025 LoanLens, is used under its [MIT license](../loanlens/LICENSE). The [Python services](../loanlens/backend/PORT.md) run with the standard library on [Python 3](https://docs.python.org/3/license.html), tested with 3.14.7. The interpreter is external.

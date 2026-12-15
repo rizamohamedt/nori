@@ -119,11 +119,11 @@ The live register persists in local SQLite under `.live/`. Treat that directory 
 
 ### Offline checks
 
-Measured on synthetic data at [7fedbab](https://github.com/rizamohamedt/nori/commit/7fedbab00ef748ccec550d9f0c6a85b0b36aa02a) with Node 24.19, including the [Gateway argument fix](https://github.com/rizamohamedt/nori/pull/8). These commands use no model inference.
+Measured on synthetic data at [04957f6](https://github.com/rizamohamedt/nori/commit/04957f67e415a094daf7cac7db3861cf73054e2d) with Node 24.19, including the [Gateway argument fix](https://github.com/rizamohamedt/nori/pull/8) and [wallet sandbox](https://github.com/rizamohamedt/nori/pull/2). These commands use no model inference.
 
 | Command | What it checks | Result |
 | --- | --- | --- |
-| `npm test` | Parser, desk, register, tool calls, [holdouts](eval/holdout/README.md) and LoanLens services | 300 Node and 15 Python tests passed |
+| `npm test` | Parser, desk, register, tool calls, [holdouts](eval/holdout/README.md), wallet CLI and LoanLens services | 309 Node and 15 Python tests passed |
 | `npm run score` | [Bank](eval/bank-cases.ts), [frozen packets](eval/holdout/README.md), [CreditMatch](eval/cases.js) and [LoanLens](eval/dossiers.js) | 29/29, 8/8, 25/25 and 15/15 |
 | `npm run fuzz` | [Generated packets](eval/bank-fuzz.ts) against a separate implementation of the [judge’s rules](docs/bank-rubric.md) | 9,000 packets, zero mismatches |
 | `npm run benchmark` | [Paired inputs](docs/bank-benchmark.md) under three evidence conditions | With all supplied evidence, 120/120 exact cases and 4,512/4,512 links |
@@ -154,7 +154,9 @@ Use the [read-only live scorer](docs/bank-live.md) with completed sessions and d
 | `eval/` | Scorers, fuzz benchmark and the independent holdout |
 | `test/` | Node tests |
 | `examples/bank/` | The three bank samples |
-| `rust/` | Optional Rust evidence backend with offline test coverage |
+| `rust/bank-ontology/` | Optional bank evidence index compiled to WebAssembly |
+| `src/wallet/`, `examples/wallet/` | Local wallet reconciliation and synthetic exports |
+| `rust/uriel-probe/` | Standalone test of graph storage and recovery |
 | `loanlens/`, `examples/*.json` | The LoanLens and CreditMatch workflows |
 | `docs/` | [Code guide](docs/code-guide.md), judge's guide, data card, tool contracts and [finale brief, slides and runbook](docs/finale/runbook.md) |
 | `notices/` | Licences of bundled third-party code |
@@ -178,3 +180,15 @@ Choose **Run in TrueForge**, then **View session**. Verify the registration IDs,
 ### LoanLens
 
 [Open LoanLens](http://127.0.0.1:4281/loanlens/) to check six synthetic document extracts and prepare a review note. Use **Review documents**, inspect the proposal in TrueForge, then use **Refresh note** after the decision. The workflow never grants or denies credit. See the [input rules and worked examples](docs/dossiers.md) and [upstream application and adaptation notes](loanlens/ORIGIN.md).
+
+## Wallet sandbox
+
+Run the [synthetic wallet example](examples/wallet/three-wallets.json) locally with Node 24.
+
+```sh
+npm run review:wallet -- examples/wallet/three-wallets.json
+```
+
+Four observations reconcile to two transfers across three wallets. Each transfer cites its source rows. Conflicting observations stay separate, and wallet ownership remains unverified. The [command](docs/wallet-sandbox.md) needs no model, keys or blockchain connection.
+
+The separate [Uriel storage test](https://github.com/rizamohamedt/nori/actions/runs/49677038418/job/153016058544) passed on GitHub Actions. It checked that a cited relationship survived reopening and restoring a cold copy, and was absent from a second case file. The bank desk continues to use SQLite.

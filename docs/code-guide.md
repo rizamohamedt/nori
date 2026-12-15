@@ -76,7 +76,7 @@ A dependency-free browser page with two side-by-side case panels. Each panel loa
 | Command | What it checks |
 | --- | --- |
 | `npm run score` | `eval/bank-score.ts` checks intake, exact paise, verdicts, citations, follow-ups, denials and receipt replay against `eval/bank-cases.ts`. The command also runs `eval/holdout/grade.ts --with-blind` against frozen keys, followed by the CreditMatch and LoanLens scorers. The [previously blind packets](../eval/holdout/README.md) now serve as regression cases. |
-| `npm test` | Node and Python tests cover parser limits, engine rules, reordering and renaming, store integrity, MCP transport, HTTP routes, trace verification and the holdout. |
+| `npm test` | Node and Python tests cover parser limits, engine rules, reordering and renaming, store integrity, MCP transport, HTTP routes, trace verification, the holdout and wallet reconciliation. |
 | `npm run fuzz` | `eval/bank-fuzz.ts` compares seeded synthetic packets against an independent implementation of the published rubric. |
 | `npm run benchmark` | [Paired synthetic packets](bank-benchmark.md) show how the available evidence changes the review. |
 
@@ -86,6 +86,8 @@ None of these commands make model calls. They test the deterministic tools and t
 
 - `examples/bank/`: the three public sample packets (ordinary, same-name decoy, conflicting duplicate). `eval/bank-fixtures.ts` regenerates them from a fixed seed.
 - `rust/bank-ontology/`: the optional Rust evidence index (compiled to `wasm32-unknown-unknown`).
+- `rust/uriel-probe/` checks graph storage in a separate [GitHub Actions job](../.github/workflows/verify.yml). It runs independently of the bank index and `npm test`.
+- `src/wallet/` reconciles synthetic wallet exports. See the [CLI and input limits](wallet-sandbox.md).
 - `scripts/setup-gateway.sh`: asks for the Gateway URL, model ID and key with hidden input, and writes the git-ignored `.env.gateway` with owner-only permissions.
 - `docs/finale/`: one-page brief, slides and runbook.
 - `loanlens/`, `src/register.js`, `src/engine.js`, `src/loan.js`: the separate CreditMatch and LoanLens workflows.

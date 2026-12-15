@@ -8,7 +8,7 @@ The packet contains one EVM chain ID and 1–10 exports with at most 100 event o
 
 Transfers appear in timestamp order. At a shared timestamp the transaction hash provides a stable display order, then the numeric log index orders events within a transaction. This order cannot establish execution order across different transactions. Each source pointer identifies an observation in the supplied file. For example, `/exports/1/events/0` is the first event in the second export.
 
-Run `node --test test/wallet*.test.ts` for the wallet checks. The Rust probe below runs separately.
+Run `node --test test/wallet*.test.ts` for the wallet checks. The [Uriel storage job](../.github/workflows/verify.yml) runs the Rust probe separately on pull requests and pushes to `main`.
 
 ## Uriel storage probe
 
@@ -21,4 +21,4 @@ Run `cargo test --locked --manifest-path rust/uriel-probe/Cargo.toml --target-di
 3. Evaluate Pingora as the private ingress. Check authenticated access, per-case permissions, request bounds, logs without packet bodies, and blocked ingress to raw MCP, model and database ports. Use a synthetic mock bank endpoint until Rust Messenger can show authenticated peer enrollment, replay handling, key rotation and a verifiable receipt. Any later consequential messaging tool must invoke native TrueForge approval.
 4. Benchmark Kronos separately on held-out OHLCV series against a simple last-observation forecast. Market context can be shown separately if useful and if a documented TrueForge route works. It cannot establish wallet ownership or explain why a specific transfer occurred.
 
-This branch provides the local wallet prototype. The staging host, identity provider, production bank transport, Uriel migration and model evaluation are separate deployment gates.
+The wallet prototype runs locally. Staging still requires a host, an identity provider and a transport for bank messages. Migrating to Uriel and evaluating the model remain separate tasks.
