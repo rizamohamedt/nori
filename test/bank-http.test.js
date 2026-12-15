@@ -17,6 +17,7 @@ async function fixture(t, options = {}) {
       method: body === undefined ? 'GET' : 'POST', headers,
       body: typeof body === 'string' ? body : JSON.stringify(body),
     });
+    if (path.endsWith('/status')) assert.equal(response.headers.get('cache-control'), 'no-store');
     const result = await response.json();
     assert.equal(response.status, status, path + ' ' + (result.error ?? ''));
     return result;
@@ -24,6 +25,7 @@ async function fixture(t, options = {}) {
   const sample = name => request('/examples/bank/' + name + '.json');
   const load = async name => request('/api/bank', await sample(name), 201);
   const view = handle => request('/api/bank/' + handle);
+  const status = handle => request('/api/bank/' + handle + '/status');
   const decide = (handle, body, status) => request('/api/bank/' + handle + '/decision', body, status);
   async function retry(key, packet, status = 200) {
     const result = await fetch(origin + '/api/bank', {
@@ -34,8 +36,48 @@ async function fixture(t, options = {}) {
     assert.equal(result.headers.get('idempotency-replayed'), status === 200 ? 'true' : null);
     return result.json();
   }
-  return { request, sample, load, view, decide, retry };
+  return { request, sample, load, view, status, decide, retry };
 }
+
+function statusFields(snapshot) {
+  const keys = ['handle', 'digest', 'live', 'receipt', 'preview', 'history', 'exportDigest', 'agentUrl', 'uncertain'];
+  if (Object.hasOwn(snapshot, 'progress')) keys.push('progress');
+  return Object.fromEntries(keys.map(key => [key, snapshot[key]]));
+}
+
+test('compact status returns only the verified case fields and rejects invalid reads', async t => {
+  const { load, request, status, view } = await fixture(t);
+  const a = await load('ordinary');
+  const b = await load('decoy');
+  assert.equal(a.packet.caseId, b.packet.caseId);
+  for (const packet of [a, b]) {
+    const compact = await status(packet.handle);
+    assert.deepEqual(compact, statusFields(packet));
+    assert.deepEqual(compact.receipt, { applied: false, status: 'pending' });
+    assert.equal(compact.exportDigest, null);
+    assert.equal(compact.preview.digest, packet.digest);
+    assert.deepEqual(await view(packet.handle), packet);
+  }
+  await request('/api/bank/' + a.packet.caseId + '/status', undefined, 404);
+  await request('/api/bank/' + randomUUID() + '/status', undefined, 422);
+  await request('/api/bank/' + a.handle + '/status', {}, 404);
+});
+
+test('compact status preserves evidence identity when progress fails and the session expires', async t => {
+  let now = 0;
+  const progress = t.mock.fn(async () => { throw new Error('synthetic runtime unavailable'); });
+  const { load, status, view } = await fixture(t, {
+    token: randomUUID(), bankNow: () => now, progress,
+    async launchBank() { return { agentUrl: 'http://127.0.0.1/sessions/mock', uncertain: false }; },
+  });
+  const initial = await load('ordinary');
+  assert.deepEqual(await status(initial.handle), { ...statusFields(initial), progress: { status: 'unavailable' } });
+  now = 3600000;
+  const expired = await status(initial.handle);
+  assert.deepEqual(expired, { ...statusFields(initial), agentUrl: null, uncertain: true });
+  assert.deepEqual(expired, statusFields(await view(initial.handle)));
+  assert.equal(progress.mock.callCount(), 1);
+});
 
 test('bank intake counts UTF-8 bytes and rejects invalid packets before launch', async t => {
   const launchBank = t.mock.fn(async () => ({ agentUrl: 'http://127.0.0.1/sessions/demo' }));
@@ -111,6 +153,25 @@ async function runtime(t) {
   }
   return { ...app, token, open };
 }
+
+test('compact status reconciles a native denial once and agrees with full readback', async t => {
+  const { open, status, view } = await runtime(t);
+  const { call, loaded, session } = await open('decoy');
+  await call('inspect_case');
+  await call('inspect_evidence');
+  await call('preview_report', { actionId: 'missing_owner' });
+  const pending = await status(loaded.handle);
+  assert.deepEqual(pending, statusFields(await view(loaded.handle)));
+  assert.equal(pending.receipt.status, 'pending');
+  session.decision = 'deny';
+  const denied = await status(loaded.handle);
+  assert.deepEqual(denied.receipt, { applied: false, status: 'denied' });
+  assert.equal(denied.exportDigest, null);
+  assert.deepEqual(denied.history.map(entry => entry.event), ['loaded', 'previewed', 'denied']);
+  assert.deepEqual(denied.preview, pending.preview);
+  assert.deepEqual(await status(loaded.handle), denied);
+  assert.deepEqual(denied, statusFields(await view(loaded.handle)));
+});
 
 test('each live connector sees only its own case and must inspect its own evidence', async t => {
   const { request, token, open, view } = await runtime(t);

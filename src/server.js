@@ -1,6 +1,8 @@
 import { bankRoutes, registerPath } from './bank/routes.js';
 import { createLoanDesk, loanTools } from './loan.js';
 import { createServer } from 'node:http';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { authenticateConnector, guard, HttpError, json, readJson, readText } from './http.js';
 import { createRegister } from './register.js';
@@ -29,6 +31,37 @@ const files = new Map([
     '/examples/' + name + '.json', ['examples/' + name + '.json', 'application/json'],
   ]),
 ]);
+
+// Only the fixed, public JS and CSS paths qualify. Never store API bodies,
+// user input or example packets. A changed asset replaces the previous entry.
+const gzipBytes = promisify(gzip);
+const compressed = new Map();
+async function sendAsset(req, res, [file, mime]) {
+  const bytes = await readFile(new URL('../' + file, import.meta.url));
+  res.setHeader('content-type', mime + '; charset=utf-8');
+  if (mime !== 'text/css' && mime !== 'text/javascript') return res.end(bytes);
+
+  res.setHeader('vary', 'Accept-Encoding');
+  const codings = (req.headers['accept-encoding'] ?? '').split(',');
+  const acceptsGzip = codings.some(value => {
+    const match = /^\s*gzip\s*(?:;\s*q\s*=\s*(1(?:\.0{0,3})?|0(?:\.\d{0,3})?))?\s*$/i.exec(value);
+    return match && Number(match[1] ?? 1) > 0;
+  });
+  if (!acceptsGzip) return res.end(bytes);
+
+  let entry = compressed.get(file);
+  if (!entry?.original.equals(bytes)) {
+    entry = { original: bytes, body: gzipBytes(bytes, { level: 5 }) };
+    compressed.set(file, entry);
+  }
+  const body = await entry.body.catch(() => {
+    if (compressed.get(file) === entry) compressed.delete(file);
+    return null;
+  });
+  if (!body) return res.end(bytes);
+  res.setHeader('content-encoding', 'gzip');
+  res.end(body);
+}
 
 export function createApp({ register = createRegister(), token, modelMode = null, launch = null, progress = null, launchLoan = null, launchBank, bankPath, bankNow, ready = () => true } = {}) {
   const mode = { live: Boolean(token) };
@@ -115,12 +148,7 @@ export function createApp({ register = createRegister(), token, modelMode = null
           }
           return json(res, 200, result);
         }
-        if (files.has(path)) {
-          const [file, mime] = files.get(path);
-          const bytes = await readFile(new URL('../' + file, import.meta.url));
-          res.writeHead(200, { 'content-type': mime + '; charset=utf-8' });
-          return res.end(bytes);
-        }
+        if (files.has(path)) return await sendAsset(req, res, files.get(path));
       }
       if (req.method === 'POST' && path === '/api/cases') {
         const text = await readText(req);

@@ -2,6 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { get as httpGet } from 'node:http';
+import { buffer } from 'node:stream/consumers';
+import { gunzipSync } from 'node:zlib';
 import { createApp } from '../src/server.js';
 import { task } from '../src/workflow.js';
 
@@ -17,8 +21,45 @@ async function fixture(t, options) {
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
   const sample = await (await get('/examples/ordinary.json')).json();
-  return { get, post, sample };
+  return { origin, get, post, sample };
 }
+
+// fetch transparently decompresses responses and supplies Accept-Encoding.
+async function wireGet(origin, path, encoding) {
+  const headers = encoding === undefined ? {} : { 'accept-encoding': encoding };
+  const [res] = await once(httpGet(origin + path, { headers }), 'response');
+  const body = await buffer(res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.headers['cache-control'], 'no-store');
+  return { headers: res.headers, body };
+}
+
+test('bank assets negotiate gzip without changing the decoded bytes or caching policy', async t => {
+  const { origin } = await fixture(t);
+  for (const path of ['/bank/app.js', '/bank/style.css']) {
+    const original = await readFile(new URL('../public' + path, import.meta.url));
+    const compressed = await wireGet(origin, path, 'gzip, deflate, br');
+    assert.equal(compressed.headers['content-encoding'], 'gzip');
+    assert.match(compressed.headers.vary, /\baccept-encoding\b/i);
+    assert.ok(compressed.body.length < original.length);
+    assert.deepEqual(gunzipSync(compressed.body), original);
+    for (const encoding of [undefined, 'br, deflate', 'gzip;q=0', 'gzip;q=0, *;q=1']) {
+      const plain = await wireGet(origin, path, encoding);
+      assert.equal(plain.headers['content-encoding'], undefined);
+      assert.match(plain.headers.vary, /\baccept-encoding\b/i);
+      assert.deepEqual(plain.body, original);
+    }
+  }
+});
+
+test('gzip stays off for runtime settings and synthetic packet responses', async t => {
+  const { origin } = await fixture(t);
+  for (const path of ['/api/mode', '/examples/bank/ordinary.json']) {
+    const { headers, body } = await wireGet(origin, path, 'gzip');
+    assert.equal(headers['content-encoding'], undefined);
+    assert.deepEqual(body, (await wireGet(origin, path)).body);
+  }
+});
 
 test('invalid input stops before session creation', async t => {
   const { get, post, sample } = await fixture(t, {

@@ -37,7 +37,7 @@ JSON file ──► parse.ts ──► engine.ts ──► store.ts (packets) �
 3. **Inspect.** The agent calls `inspect_case`, then `inspect_evidence`. The connector enforces that order (`bankConnector` in `src/bank/tools.ts`). Customer claims, display names and alert text are never sent to the model. They appear only on the desk.
 4. **Preview.** The agent calls `preview_report` with the first `actionId` from `inspect_evidence`. The store binds that action, the report digest and the input digest to a new proposal ID that expires after ten minutes.
 5. **File.** The agent calls `submit_case_report`. TrueForge pauses for a human. On **Approve once**, the route checks the session events (`bankTrace` in `src/bank/trace.js`) before passing the call to the store, which inserts a filing row and a receipt. On **Deny**, nothing is filed and the proposal is marked denied.
-6. **Verify.** The agent calls `read_receipt` and outputs the canonical `reviewText`. Choose **Refresh** to request `GET /api/bank/:handle`. The service checks the session trace against the stored state. The desk shows a verification line such as `Approved report and receipt match` or `Native denial, no filing`.
+6. **Verify.** The agent calls `read_receipt` and outputs the canonical `reviewText`. Choose **Refresh** to request `GET /api/bank/:handle/status`. The full snapshot remains available at `GET /api/bank/:handle`. The service checks the session trace against the stored state. The desk shows a verification line such as `Approved report and receipt match` or `Native denial, no filing`.
 
 ## Source files
 
@@ -52,7 +52,7 @@ JSON file ──► parse.ts ──► engine.ts ──► store.ts (packets) �
 | `store.ts`, `db-schema.ts` | The SQLite register stores packets, previews and receipts in `packets`, `proposals` and `filings`. `bank_events` records the state history and `bank_reservations` maps retry key hashes to case handles. Reads verify digests. Retrying an approved submission returns the same receipt. |
 | `tools.ts` | MCP tool schemas, the tool-order guard, the model-facing payloads (`inspectCase`, `inspectEvidence`) and the canonical `reviewText`. |
 | `routes.js` | HTTP routes for the desk and the case-scoped `/bank-mcp` endpoint, including the server-side approval check. |
-| `trace.js` | Reads the TrueForge event log and accepts an approval only if the five tool calls happened in order, on this case's MCP server, with responses that match the stored state, and with exactly one human decision on the exact write call. |
+| `trace.js` | Checks the two inspections and the preview against stored evidence on the case’s MCP server. Exactly one human decision must match the submission for that proposal. A subsequent `read_receipt` confirms the outcome. Blank arguments are valid only for the three read tools. |
 
 ### TrueForge integration (`src/`)
 
@@ -113,4 +113,4 @@ Both use the same TrueForge runtime and native approval, with their own schemas 
 - Nori checks consistency inside one packet. It cannot authenticate the packet or establish the ultimate source of funds.
 - The model's role is narrow: it calls the tools in a fixed order, picks the first supported follow-up and returns the canonical text. All amounts and verdicts are deterministic.
 - Live sessions are held in memory. Restarting `npm run live` loses the link between desk cases and sessions; treat any interrupted case as unconfirmed.
-- Only TypeScript + TrueFoundry Gateway has been rehearsed live. The Rust backend has passed the offline tests only.
+- Live rehearsals used the TypeScript engine with TrueFoundry Gateway or local Ollama. The optional Rust engine has offline test coverage.

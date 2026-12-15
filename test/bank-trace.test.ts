@@ -160,6 +160,22 @@ test('trace accepts the empty argument string a hosted model sends for tools wit
     invoke('preview_report', { actionId: 'missing_owner' });
     invoke('submit_case_report', { proposalId: store.view(handle).preview!.proposalId });
     invoke('read_receipt');
-    assert.equal(bankTrace(events, { ...store.view(handle), serverName }).decision, vote);
+    const snapshot = { ...store.view(handle), serverName };
+    assert.equal(bankTrace(events, snapshot).decision, vote);
+    const decisionWith = (name: string, value: string | undefined) => {
+      const copy = structuredClone(events);
+      const tool = copy.find(e => e.type === 'model.message' && e.tool_calls[0].id === name).tool_calls[0];
+      tool.function.arguments = value;
+      return bankTrace(copy, snapshot).decision;
+    };
+    for (const name of ['inspect_case', 'inspect_evidence', 'read_receipt']) {
+      assert.equal(decisionWith(name, ' \t\n'), vote);
+      assert.equal(decisionWith(name, '{'), null);
+    }
+    for (const name of ['preview_report', 'submit_case_report']) {
+      for (const invalid of ['', ' \t\n', '{}', '{', undefined]) {
+        assert.equal(decisionWith(name, invalid), null, `${name} needs its ID even on ${vote}`);
+      }
+    }
   }
 });
