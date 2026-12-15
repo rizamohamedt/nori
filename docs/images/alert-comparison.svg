@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 436" role="img" aria-labelledby="title desc">
+  <title id="title">Two synthetic alerts, the same ₹1,60,000 ledger</title>
+  <desc id="desc">The fourth ₹40,000 credit changes sender account. The ordinary packet links AC1 to P1 through O1 and then P1 to P9 through R1. The same-name packet has no owner record for AC2.</desc>
+  <defs>
+    <clipPath id="bar"><rect x="240" y="145" width="836" height="50" rx="8"/></clipPath>
+    <marker id="tip" markerWidth="7" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0l7 4-7 4" fill="#4e766a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="1118" height="434" rx="24" fill="#f4f8f5" stroke="#d5e5dd" stroke-width="2"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#123735">
+    <text x="40" y="48" font-size="20" font-weight="bold" letter-spacing="2">SYNTHETIC EXAMPLES</text>
+    <g font-size="19">
+      <rect x="543" y="32" width="16" height="16" rx="4" fill="#14654f"/>
+      <text x="570" y="47">Documented family</text>
+      <rect x="771" y="32" width="16" height="16" rx="4" fill="#f1b668"/>
+      <text x="798" y="47">Without a documented link</text>
+    </g>
+    <rect x="240" y="76" width="836" height="50" rx="8" fill="#14654f"/>
+    <g clip-path="url(#bar)">
+      <rect x="240" y="145" width="627" height="50" fill="#14654f"/>
+      <rect x="867" y="145" width="209" height="50" fill="#f1b668"/>
+    </g>
+    <g font-weight="bold" font-size="23">
+      <text x="40" y="109">A · Ordinary</text>
+      <text x="40" y="178">B · Same name</text>
+      <text x="264" y="109" fill="#fff">₹1,60,000</text>
+      <text x="264" y="178" fill="#fff">₹1,20,000</text>
+      <text x="971" y="178" text-anchor="middle">₹40,000</text>
+    </g>
+    <path d="M40 226H1076" stroke="#c7ddd3" stroke-width="2"/>
+    <text x="40" y="267" font-size="23" font-weight="bold">Transfer T4</text>
+    <text x="240" y="267" font-size="21">Same name and amount. The sender account changes.</text>
+    <g stroke="#4e766a" stroke-width="2" fill="none" marker-end="url(#tip)">
+      <path d="M209 316H380"/><path d="M552 316H761"/>
+    </g>
+    <path d="M209 385H380" fill="none" stroke="#ae701d" stroke-dasharray="7 5" stroke-width="2"/>
+    <g fill="#d9eee3">
+      <rect x="40" y="292" width="169" height="48" rx="9"/>
+      <rect x="384" y="292" width="168" height="48" rx="9"/>
+      <rect x="766" y="292" width="310" height="48" rx="9"/>
+    </g>
+    <g fill="#ffebcd">
+      <rect x="40" y="361" width="169" height="48" rx="9"/>
+      <rect x="384" y="361" width="692" height="48" rx="9"/>
+    </g>
+    <g font-weight="bold" font-size="21" text-anchor="middle">
+      <text x="124" y="323">A · AC1</text><text x="468" y="323">Owner P1</text>
+      <text x="921" y="323">Parent of recipient P9</text>
+      <text x="124" y="392">B · AC2</text>
+      <text x="730" y="392">Owner missing. Request evidence for 15 December.</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="#315d52">
+      <text x="294" y="306">O1 · Owner</text><text x="656" y="306">R1 · Relationship</text>
+    </g>
+  </g>
+</svg>

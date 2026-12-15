@@ -1,6 +1,14 @@
-# Nori
+<p align="center">
+  <img src="docs/images/nori.svg" width="100%" alt="Nori">
+</p>
 
-Nori helps a bank analyst review an existing alert about incoming transfers. It counts the credits in scope, traces each sender account to its documented owner and checks the owner’s relationship to the recipient on the transfer date. A TrueForge agent chooses a follow-up from the evidence and asks the analyst to approve a report in a local mock register.
+**Nori helps bank analysts trace incoming transfers to the records that explain them.** Start with a flagged payment. See which account sent it, who owned that account on the transfer date and what evidence connects the owner to the recipient. A TrueForge agent proposes the next step. The analyst decides whether to file a report in a local mock register.
+
+Our ambition is to build **“Palantir for financial systems, and much more.”** We want financial teams to bring scattered records together, question the evidence and make decisions they can explain. The comparison describes our vision. Nori is independent and has no affiliation with Palantir.
+
+![Two synthetic alerts each total ₹1,60,000. The second has ₹40,000 without a documented family link because sender AC2 has no ownership record.](docs/images/alert-comparison.svg)
+
+In the [ordinary packet](examples/bank/ordinary.json), all four credits come from AC1. In the [same-name packet](examples/bank/decoy.json), the fourth credit comes from AC2. The name and amount are unchanged. Nori keeps that ₹40,000 in the ledger and asks for dated ownership evidence before counting it as family money.
 
 **Use synthetic data only.** A documented family link cannot establish the ultimate source of funds. Filing a report leaves the alert open. Nori cannot move money, contact customers, clear alerts or file regulatory reports.
 
@@ -31,9 +39,9 @@ The family subtotal requires one owner and one qualifying relationship on the bo
 
 [Finale runbook, brief and slides](docs/finale/runbook.md)
 
-The live demo uses the selected model, Claude Haiku 4.5 (`tfy-managed/claude-haiku-4-5-20251001`), through TrueFoundry Gateway and TrueForge 0.189.0.
+The [recorded Gateway sessions](docs/finale/live-results.md) used Claude Haiku 4.5 (`tfy-managed/claude-haiku-4-5-20251001`), through TrueFoundry Gateway and TrueForge 0.189.0.
 
-Prerequisites: Node.js 24.19 or later in the 24.x line with npm, Python 3.11+ on PATH as `python3`, and a TrueFoundry Gateway key that can call the model. On Windows, run the commands in Git Bash because `setup:gateway` is a bash script, and check that `python3 --version` prints a version: the Microsoft Store placeholder of the same name makes the LoanLens tests and score fail. Installation requires internet access.
+For the Gateway path, use Node.js 24.19 or later in the 24.x line with npm, Python 3.11+ on PATH as `python3`, and a TrueFoundry Gateway key that can call the model. On Windows, run the commands in Git Bash because `setup:gateway` is a bash script, and check that `python3 --version` prints a version. The Microsoft Store placeholder of the same name makes the LoanLens tests and score fail. Installation requires internet access.
 
 ```sh
 git clone https://github.com/rizamohamedt/nori.git
@@ -50,9 +58,9 @@ npm run live:gateway
 
 Use a trusted local machine with ports 4281 and 18891 free. Keep the terminal open and wait for the native approval configuration to finish before opening [Inbound transfer review](http://127.0.0.1:4281/). Stop with Ctrl+C. TrueForge reads the credential when the app registers its provider, and its dedicated session database is temporary. The Gateway receives model requests for the selected synthetic cases. Keep the local service and its data private.
 
-### Optional: local Ollama instead of Gateway
+### Local Ollama setup
 
-Nori can also run with local Qwen3.5 9B through a running [Ollama](https://ollama.com/) service. This path was not used in the finale demo. The tested setup used Ollama 0.34.2 on Apple silicon. Allow space and memory for the 9B model. Ollama listens on 11434 and needs no API key. After `setup:desk` and `setup:forge`, run:
+By default, `npm run live` uses Qwen3.5 9B through a running [Ollama](https://ollama.com/) service. The tested setup used Ollama 0.34.2 on Apple silicon. Allow space and memory for the 9B model. Ollama listens on 11434 and needs no API key. After `setup:desk` and `setup:forge`, start the local model and the desk.
 
 ```sh
 ollama pull qwen3.5:9b
@@ -65,7 +73,7 @@ For a rehearsal without a model or TrueForge, run `npm start` and open [port 428
 
 1. Select **Ordinary** in Case A and **Same name** in Case B. Alternatively, drop one synthetic JSON file into each panel or use **Edit JSON** and **Save draft**. Click **Run case A** and **Run case B**. The same fixed instruction runs in separate sessions.
 2. Open **T4** in the comparison. Both samples show the same sender name, but the account changes from AC1 to AC2. Only AC1 has ownership evidence. Select a transfer or a source ID to inspect the original fields and their JSON paths. **Flagged only** filters the display. **View calculation** still covers every counted transfer.
-3. In each panel choose **Open TrueForge session**. Inspect the tool results and click **Refresh** on the desk to see the preview. Check the totals, proposed follow-up, sources, input digest and proposal ID against that session. Each preview lasts ten minutes.
+3. In each panel choose **Open TrueForge session**. Inspect the tool results and click **Refresh** on the desk to see the preview. Check the totals, proposed follow-up, sources, input digest and proposal ID against that session. Approval expires ten minutes after preview creation. Refreshing does not extend it.
 4. In TrueForge, choose **Approve once** for the exact filing or choose **Deny** followed by **Submit**. Keep automatic approval disabled. Try approving A and denying B. A denial must leave that report unfiled.
 5. Use **Refresh** again. For an approved filing, verify the report ID, receipt ID, proposal ID, digest and status. Compare the agent’s summary against the cited records. Elapsed time includes human review. Token counts appear when the host supplies them.
 
@@ -81,11 +89,11 @@ Each live case has its own TrueForge session and MCP connection with a random be
 | --- | --- |
 | `inspect_case` | Check the loaded case and its review scope. |
 | `inspect_evidence` | Check the evidence and the available follow-ups against the source rows. |
-| `preview_report` | The agent selects an allowed `actionId`. The service prepares the report from the stored evidence. Compare the proposal ID and input digest. |
+| `preview_report` | The agent is instructed to select the first eligible `actionId` in priority order. The service prepares the report from the stored evidence. Compare the proposal ID and input digest. |
 | `submit_case_report` | TrueForge pauses for a human decision before the only tool that files a report. Approval covers the specific preview. |
 | `read_receipt` | Confirm whether that report was filed and compare its identifiers and status with the preview. |
 
-The preview says **documented** when only a review of documented links remains. Any exception leads to **unresolved**. An analyst may approve either status. A **pending** receipt means the register has no recorded decision. **Denied** leaves the report unfiled. Invalid input stops before a proposal is created.
+The `review` action produces a **documented** preview. Every other follow-up produces an **unresolved** preview. An analyst may approve either status. A **pending** receipt means the register has no recorded decision. **Denied** leaves the report unfiled. Invalid input stops before a proposal is created.
 
 The [register](src/bank/store.ts) stores the packet and preview separately from filings. It binds the selected action and report to the original input digest. Repeating a successful submission with the same proposal returns the existing receipt. An intentional new upload gets its own handle. A retry after a lost upload response reuses the saved request key to recover the original case. Editing or replacing the draft starts a new submission.
 
@@ -96,7 +104,7 @@ The live register persists in local SQLite under `.live/`. Treat that directory 
 | Question | How to check |
 | --- | --- |
 | Will this packet load? | Use **Check input without starting a case** or the [offline validator](docs/bank-contract.md). |
-| What changed between packets? | Run A and B, then choose **Reconcile revisions** or use the [offline comparison](docs/bank-diff.md). Compare the ledger and attributed amounts separately. |
+| What changed between packets? | For the same case, recipient account, recipient person and dates, run A and B and choose **Reconcile revisions** or use the [offline comparison](docs/bank-diff.md). Compare the ledger and attributed amounts separately. |
 | How can another tool check a receipt? | Use the [local bank client](docs/bank-client.md) with the original input bytes. |
 | What did the alert cover? | [Reconcile flagged and other credits](docs/bank-analysis.md). Inspect daily activity, sender shares and dated evidence gaps. |
 | Which link changes the finding? | [Test an evidence omission](docs/bank-sensitivity.md). This read-only comparison leaves the approved record intact. |
@@ -107,17 +115,18 @@ The live register persists in local SQLite under `.live/`. Treat that directory 
 
 [Embedded Rust evidence backend and component roadmap](docs/bank-ontology.md)
 
-The following checks run offline on synthetic data. The table records the earlier finale results.
+### Offline checks
 
-| Command | What it checks | Earlier finale result |
+Measured on synthetic data at [fb5bf98](https://github.com/rizamohamedt/nori/commit/fb5bf98211b37c9d144d834c9293e38eaa15a613) with Node 24.19. These commands use no model inference.
+
+| Command | What it checks | Result |
 | --- | --- | --- |
-| `npm test` | Parser, engine, register, trace and desk tests, plus the [independent holdout](eval/holdout/README.md) and the LoanLens Python tests | 98 Node + 15 Python tests pass |
-| `npm run score` | [29 bank cases](eval/bank-cases.ts) (24 valid, 5 expected intake failures), [25 CreditMatch cases](eval/cases.js) and [15 LoanLens cases](eval/dossiers.js) | 29/29, 25/25, 15/15 |
-| `npm run fuzz` | [Random packets](eval/bank-fuzz.ts) against an answer key written only from the [judge's guide](docs/bank-rubric.md), not from the engine | 9,000 packets, 0 mismatches, about 0.7 ms each |
+| `npm test` | Parser, desk, register, tool calls, [holdouts](eval/holdout/README.md) and LoanLens services | 299 Node and 15 Python tests passed |
+| `npm run score` | [Bank](eval/bank-cases.ts), [frozen packets](eval/holdout/README.md), [CreditMatch](eval/cases.js) and [LoanLens](eval/dossiers.js) | 29/29, 8/8, 25/25 and 15/15 |
+| `npm run fuzz` | [Generated packets](eval/bank-fuzz.ts) against a separate implementation of the [judge’s rules](docs/bank-rubric.md) | 9,000 packets, zero mismatches |
+| `npm run benchmark` | [Paired inputs](docs/bank-benchmark.md) under three evidence conditions | With all supplied evidence, 120/120 exact cases and 4,512/4,512 links |
 
-The [bank scorer](eval/bank-score.ts) compares evidence links, follow-up actions and sources, exact paise, unsupported attributions, unexpected writes and receipt consistency on retry: 24/24 exact citation sets (275 links, none extra) and zero paise error. The fuzz check caught each of four deliberately injected engine bugs (40 to 1,148 mismatches).
-
-Native approval, model explanations and session timing need live TrueForge sessions. [Live results](docs/finale/live-results.md) records ten sessions with Claude Haiku 4.5 through TrueFoundry Gateway: 10/10 correct, 6 approved and filed with the receipt verified, 4 denied with nothing filed, about 11,300 input and 380 output tokens and 7 to 8 seconds per case, not counting the human decision. That is a small sample.
+The [bank scorer](eval/bank-score.ts) checks 24 valid packets and five expected intake failures. All 275 expected links matched with zero extra links and zero paise error. The [desk measurements](docs/desk-performance.md) cover page load, refresh and response size separately.
 
 The current `npm run score` also checks [eight frozen cases](eval/holdout/README.md). They include seven valid packets and one invalid amount. H1 and H7 have published keys and now serve as regression tests. To regrade the saved two-case rehearsal separately, run the command below. It reads earlier answers without starting an agent.
 
@@ -125,7 +134,14 @@ The current `npm run score` also checks [eight frozen cases](eval/holdout/README
 node eval/holdout/grade.ts --keys blind/keys/ --results eval/holdout/blind/first-attempt/results.json
 ```
 
-`npm test` runs local Node and Python tests. These checks use no model inference. `npm run benchmark` compares [three information conditions on paired synthetic packets](docs/bank-benchmark.md). To grade completed TrueForge turns, use the [read-only live scorer](docs/bank-live.md) with native decisions and distinct handles. The observer includes failed attempts and reports processing and review time separately.
+### Live sessions
+
+The [Gateway run log](docs/finale/live-results.md) records ten completed synthetic sessions with Claude Haiku 4.5. Six approvals produced verified receipts and four denials left no filing. The first eight sessions took 7–8 seconds of agent time each, excluding human review. The log also documents a file parsing failure before inference that was fixed and retested.
+
+A separate local rehearsal at [06002f7](https://github.com/rizamohamedt/nori/commit/06002f719ee96ba2acc2beae0b9d027c024f38a1) ran three example inputs across seven TrueForge sessions with Ollama and the TypeScript engine. Scripted decisions produced four verified filings and three denials. All 77 citations matched. Median processing time was 15.8 seconds excluding review. Repeated examples cannot establish accuracy on unseen files.
+
+Use the [read-only live scorer](docs/bank-live.md) with completed sessions and distinct case handles. It includes unsuccessful attempts and separates processing from review time.
+
 ## Repository map
 
 | Path | Contents |
@@ -136,7 +152,7 @@ node eval/holdout/grade.ts --keys blind/keys/ --results eval/holdout/blind/first
 | `eval/` | Scorers, fuzz benchmark and the independent holdout |
 | `test/` | Node tests |
 | `examples/bank/` | The three bank samples |
-| `rust/` | Optional Rust evidence backend (offline tests only; not used in the demo) |
+| `rust/` | Optional Rust evidence backend with offline test coverage |
 | `loanlens/`, `examples/*.json` | The LoanLens and CreditMatch workflows |
 | `docs/` | [Code guide](docs/code-guide.md), judge's guide, data card, tool contracts and [finale brief, slides and runbook](docs/finale/runbook.md) |
 | `notices/` | Licences of bundled third-party code |

@@ -37,7 +37,7 @@ JSON file ──► parse.ts ──► engine.ts ──► store.ts (packets) �
 3. **Inspect.** The agent calls `inspect_case`, then `inspect_evidence`. The connector enforces that order (`bankConnector` in `src/bank/tools.ts`). Customer claims, display names and alert text are never sent to the model. They appear only on the desk.
 4. **Preview.** The agent calls `preview_report` with the first `actionId` from `inspect_evidence`. The store binds that action, the report digest and the input digest to a new proposal ID that expires after ten minutes.
 5. **File.** The agent calls `submit_case_report`. TrueForge pauses for a human. On **Approve once**, the route checks the session events (`bankTrace` in `src/bank/trace.js`) before passing the call to the store, which inserts a filing row and a receipt. On **Deny**, nothing is filed and the proposal is marked denied.
-6. **Verify.** The agent calls `read_receipt` and outputs the canonical `reviewText`. Choose **Refresh** to request `GET /api/bank/:handle`. The service checks the session trace against the stored state. The desk shows a verification line such as `Approved report and receipt match` or `Native denial, no filing`.
+6. **Verify.** The agent calls `read_receipt` and outputs the canonical `reviewText`. Choose **Refresh** to request `GET /api/bank/:handle/status`. The full snapshot remains available at `GET /api/bank/:handle`. The service checks the session trace against the stored state. The desk shows a verification line such as `Approved report and receipt match` or `Native denial, no filing`.
 
 ## Source files
 
@@ -113,4 +113,4 @@ Both use the same TrueForge runtime and native approval, with their own schemas 
 - Nori checks consistency inside one packet. It cannot authenticate the packet or establish the ultimate source of funds.
 - The model's role is narrow: it calls the tools in a fixed order, picks the first supported follow-up and returns the canonical text. All amounts and verdicts are deterministic.
 - Live sessions are held in memory. Restarting `npm run live` loses the link between desk cases and sessions; treat any interrupted case as unconfirmed.
-- Only TypeScript + TrueFoundry Gateway has been rehearsed live. The Rust backend has passed the offline tests only.
+- Live rehearsals used the TypeScript engine with TrueFoundry Gateway or local Ollama. The optional Rust engine has offline test coverage.
