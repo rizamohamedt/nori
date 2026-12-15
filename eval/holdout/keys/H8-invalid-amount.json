@@ -1,0 +1,6 @@
+{
+  "case": "H8", "label": "holdout", "packet": "packets/H8-invalid-amount.json", "valid": false,
+  "rejectPointer": "/credits/1/paise",
+  "amountToken": "4000000.00",
+  "variants": ["0", "-5", "10000000001", "\"400\"", "1e3", "4e6", "40.5"]
+}

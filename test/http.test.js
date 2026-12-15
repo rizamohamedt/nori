@@ -69,3 +69,33 @@ test('live mode starts one fixed turn, blocks local approval and protects MCP', 
   const authorized = await post('/mcp', rpc, { authorization: 'Bearer ' + token });
   assert.equal((await authorized.json()).result.tools.length, 6);
 });
+
+test('runtime discovery is reachable while all new desks wait for approval setup', async t => {
+  const token = randomUUID();
+  let ready = false;
+  const { get, post } = await fixture(t, { ready: () => ready, token });
+  const health = await get('/api/ready');
+  assert.equal(health.status, 503);
+  assert.deepEqual(await health.json(), { live: true, ready: false });
+  for (const path of ['/api/bank', '/api/loanlens', '/api/cases']) {
+    const waiting = await post(path, {});
+    assert.equal(waiting.status, 503);
+    assert.equal(waiting.headers.get('retry-after'), '2');
+  }
+  const list = await post('/mcp', { id: 1, jsonrpc: '2.0', method: 'tools/list' },
+    { authorization: 'Bearer ' + token });
+  assert.equal(list.status, 200);
+  ready = true;
+  assert.deepEqual(await (await get('/api/ready')).json(), { live: true, ready: true });
+});
+
+test('mode identifies the configured inference path without exposing provider settings', async t => {
+  const ontology = process.env.NORI_BANK_ONTOLOGY === 'rust' ? 'rust' : 'typescript';
+  for (const [token, modelMode, provider] of [
+    [undefined, 'gateway', null], [randomUUID(), 'gateway', 'gateway'],
+    [randomUUID(), 'ollama', 'ollama'], [randomUUID(), 'private-tenant', null],
+  ]) {
+    const { get } = await fixture(t, { token, modelMode });
+    assert.deepEqual(await (await get('/api/mode')).json(), { live: Boolean(token), provider, ontology });
+  }
+});

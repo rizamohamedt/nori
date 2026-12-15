@@ -1,0 +1,51 @@
+{
+  "caseId": "HOLD-H8",
+  "recipientId": "RCV8",
+  "recipientPersonId": "PR8",
+  "from": "2028-05-01",
+  "to": "2028-05-31",
+  "alertReason": "Synthetic holdout. Review the context for the flagged incoming credits.",
+  "flaggedIds": [
+    "TX81",
+    "TX82"
+  ],
+  "credits": [
+    {
+      "rowId": "K81",
+      "transactionId": "TX81",
+      "date": "2028-05-03",
+      "senderId": "SA8",
+      "displayName": "Kai Fern",
+      "recipientId": "RCV8",
+      "paise": 1500000
+    },
+    {
+      "rowId": "K82",
+      "transactionId": "TX82",
+      "date": "2028-05-09",
+      "senderId": "SA8",
+      "displayName": "Kai Fern",
+      "recipientId": "RCV8",
+      "paise": 4000000.00
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "E81",
+      "type": "ownership",
+      "senderId": "SA8",
+      "personId": "PA8",
+      "from": "2028-05-01",
+      "to": "2028-05-31"
+    },
+    {
+      "rowId": "E82",
+      "type": "relationship",
+      "personId": "PA8",
+      "recipientPersonId": "PR8",
+      "role": "spouse",
+      "from": "2028-05-01",
+      "to": "2028-05-31"
+    }
+  ]
+}

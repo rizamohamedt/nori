@@ -116,3 +116,43 @@ test('approval is final and repeated submission returns the same receipt', t => 
   assert.deepEqual(store.submit(handle, proposalId), receipt)
   assert.deepEqual(store.view(handle).receipt, receipt)
 })
+
+test('verified history follows a single case without duplicating retried commands', t => {
+  let at = Date.parse('2026-12-01T00:00:00Z');
+  const store = createBankStore(':memory:', () => at);
+  t.after(() => store.close());
+  const handle = store.load(ordinary);
+  const second = store.load(ordinary);
+  assert.notEqual(store.history(handle)[0].hash, store.history(second)[0].hash);
+  at += 1000;
+  const proposal = store.preview(handle, 'review');
+  store.preview(handle, 'review');
+  at += 1000;
+  store.submit(handle, proposal.proposalId);
+  store.submit(handle, proposal.proposalId);
+  const entries = store.history(handle);
+  assert.deepEqual(entries.map(e => e.event), ['loaded', 'previewed', 'filed']);
+  entries.forEach((e, i) => {
+    assert.equal(e.sequence, i + 1);
+    assert.equal(e.previousHash, i === 0 ? null : entries[i - 1].hash);
+    assert.match(e.hash, /^[a-f0-9]{64}$/);
+    assert.equal(e.at, new Date(at + (i - 2) * 1000).toISOString());
+    assert.deepEqual(Object.keys(e).sort(), ['at', 'event', 'hash', 'previousHash', 'sequence']);
+  });
+  const rejected = store.preview(second, 'review');
+  store.deny(second, rejected.proposalId);
+  store.deny(second, rejected.proposalId);
+  assert.deepEqual(store.history(second).map(e => e.event), ['loaded', 'previewed', 'denied']);
+  assert.throws(() => store.history('unknown'));
+});
+
+test('a packet saved with a UTF-8 byte order mark loads, previews and files', t => {
+  const store = createBankStore()
+  t.after(() => store.close())
+  const handle = store.load('﻿' + ordinary)
+  const { report } = store.view(handle)
+  assert.equal(report.ledgerPaise, 16000000)
+  assert.equal(report.familyPaise, 16000000)
+  const preview = store.preview(handle, report.actions[0].id)
+  assert.equal(store.submit(handle, preview.proposalId).applied, true)
+})

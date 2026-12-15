@@ -1,14 +1,9 @@
 // Both practice and live sessions use the case instruction in workflow.js.
-export const model = 'qwen3.5:9b';
-export const provider = {
-  manifest: {
-    type: 'custom', name: 'ollama', base_url: 'http://127.0.0.1:11434/v1',
-    models: [{
-      name: 'qwen-local', model_id: model,
-      properties: { context_length: 32768, max_output_tokens: 3000, reasoning_efforts: ['none'] },
-    }],
-  },
-};
+import { modelSettings } from './model-provider.js';
+
+export const testedModelDigest = '56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90';
+export const modelConfig = modelSettings();
+export const { model, provider } = modelConfig;
 
 export const agent = {
   name: 'creditmatch',
@@ -26,7 +21,7 @@ export const agent = {
       'Copy verifiedPaise and gross unassignedPaise exactly, citing bank IDs. Cite unmatchedReversalIds separately for review. Exclude all reversals from gross credit totals. List applied registrations and receipt ID only if applied.',
     ].join('\n'),
     model: {
-      type: 'fixed', name: 'ollama/qwen-local',
+      type: 'fixed', name: modelConfig.fixedName,
       params: { temperature: 0, max_tokens: 3000, reasoning_effort: 'none', parallel_tool_calls: false },
     },
     config: {

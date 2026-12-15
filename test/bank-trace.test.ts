@@ -66,7 +66,36 @@ test('trace binds exact evidence, proposal, connector, native vote and readback'
     copy.find(e => e.tool_call_id === field).content = '{}';
     assert.equal(bankTrace(copy, snapshot).decision, null);
   }
+  const early = structuredClone(events);
+  const filing = early.splice(9, 1)[0];
+  early.splice(8, 0, filing);
+  assert.equal(bankTrace(early, snapshot).decision, null);
+  const extra = structuredClone(events[0]);
+  extra.tool_calls[0].id = 'unexpected';
+  assert.equal(bankTrace([...events, extra], snapshot).decision, null);
+  for (const index of [0, 2, 10]) {
+    const altered = structuredClone(events);
+    altered[index].tool_calls[0].function.arguments = '{"caseId":"other"}';
+    assert.equal(bankTrace(altered, snapshot).decision, null);
+  }
+  const duplicate = structuredClone(events);
+  duplicate[0].tool_calls[0].id = duplicate[2].tool_calls[0].id;
+  assert.equal(bankTrace(duplicate, snapshot).decision, null);
+  assert.equal(bankTrace([...events, events[1]], snapshot).decision, null);
+  const emptyId = structuredClone(events);
+  emptyId[0].tool_calls[0].id = emptyId[1].tool_call_id = '';
+  assert.equal(bankTrace(emptyId, snapshot).decision, null);
   const vote = events.find(e => e.type === 'user.tool_approval');
+  const pause = events.find(e => e.type === 'tool.approval_required');
+  assert.equal(bankTrace([vote, ...events], snapshot).decision, null);
+  assert.equal(bankTrace([...events, pause], snapshot).decision, null);
+  for (const replacement of [
+    { ...pause, thread_id: 'other' },
+    { ...pause, tool_calls: [...pause.tool_calls, { id: 'extra' }] },
+    { ...pause, tool_calls: [{ ...pause.tool_calls[0], source_event_id: 'earlier' }] },
+  ]) {
+    assert.equal(bankTrace(events.map(e => e === pause ? replacement : e), snapshot).decision, null);
+  }
   assert.equal(bankTrace([...events, vote], snapshot).decision, null);
   vote.tool_call_id = 'unrelated';
   assert.equal(bankTrace(events, snapshot).decision, null);
@@ -89,4 +118,19 @@ test('proposal lifetime ends at ten minutes and untrusted prose stays outside mo
   now += 600000;
   assert.throws(() => store.submit(handle, proposalId), /expired/);
   assert.equal(store.view(handle).receipt.applied, false);
+});
+
+test('the agent cannot downrank a missing flagged transaction behind an ownership gap', t => {
+  const packet = JSON.parse(sample);
+  packet.flaggedIds.push('T5');
+  const db = createBankStore();
+  t.after(() => db.close());
+  const handle = db.load(JSON.stringify(packet));
+  const { call } = bankConnector(db, handle);
+  call('inspect_case');
+  call('inspect_evidence');
+  assert.throws(() => call('preview_report', { actionId: 'missing_owner' }), /first priority/);
+  assert.equal(db.view(handle).preview, null);
+  call('preview_report', { actionId: 'missing_flag' });
+  assert.deepEqual(db.view(handle).preview?.action.sources, ['/flaggedIds/4']);
 });

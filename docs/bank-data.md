@@ -21,7 +21,7 @@ Source row IDs are unique across both lists. Distinct source rows may describe t
 
 [The builder](../eval/bank-fixtures.ts) uses seed `20261216` for the display name and synthetic case ID. The financial facts and evidence dates are fixed by design. The paired name check changes the seed by one and restores the original case ID. From the repository root, `node eval/bank-fixtures.ts` regenerates the three published files. The two variations preserve the case label to isolate the edited fields. Load each separately for an independent handle.
 
-| Packet | Counted INR | Family INR | Without family attribution INR | What to check |
+| Packet | Counted (INR) | Documented family (INR) | Without documented family link (INR) | What to check |
 | --- | ---: | ---: | ---: | --- |
 | [Ordinary](../examples/bank/ordinary.json) | 1,60,000 | 1,60,000 | 0 | All four transfers use account AC1. O1 establishes ownership by P1 and R1 documents the parent relationship to P9. Keep the alert for analyst review. |
 | [Same name](../examples/bank/decoy.json) | 1,60,000 | 1,20,000 | 40,000 | Only `/credits/3/senderId` changes to AC2. T4 has no owner link. Request dated ownership evidence for C4. |
@@ -42,5 +42,7 @@ The suite includes date-limited owners and relationships, changes of ownership, 
 | Unsupported attribution | Count transfers with an unwarranted person, role or family verdict. Require zero. |
 | Follow-up | Match the entire set of action IDs and their targeted source IDs or pointers. Free-form prose is outside this measure. |
 | Store | Verify a pending receipt before filing, the packet digest, stored report, submission status and read-back. A denial must have no filing ID. Retry must return the same receipt and report IDs. |
+
+**Rubric fuzz.** Run `npm run fuzz` (`node eval/bank-fuzz.ts [cases] [seeds]`, default 3,000 cases for each of seeds 1, 2 and 3). It generates random packets and checks them against an independent oracle written only from the [rubric](bank-rubric.md); the oracle does not import the review engine. Each case compares the three totals, the partial flag, every transfer verdict, exclusions, missing flags and the first follow-up, and exits non-zero on any mismatch. Measured: 9,000 cases, 0 mismatches. A mutation check that injected 4 separate engine bugs produced 40–1,148 mismatches each, so the oracle detects errors.
 
 These are public development cases, including repeated inputs used for different decisions. The scores measure deterministic tools and local state. Keep independent holdouts, native approval outcomes, timed review comparisons and the three-session repeats in separate results. Never infer them from these fixtures.

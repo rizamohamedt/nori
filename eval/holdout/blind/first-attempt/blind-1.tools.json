@@ -1,0 +1,229 @@
+{
+  "case": "blind-1",
+  "packet": "../b-inbox/blind-1.json",
+  "rejected": false,
+  "calls": [
+    {
+      "name": "inspect_case",
+      "arguments": {},
+      "output": {
+        "caseId": "HOLD-H1",
+        "from": "2028-02-28",
+        "to": "2028-03-01",
+        "recipientId": "RCV1",
+        "recipientPersonId": "PR1",
+        "flaggedIds": [
+          "TX11",
+          "TX12",
+          "TX13"
+        ],
+        "alertSource": "/alertReason",
+        "ledgerPaise": 6300074,
+        "familyPaise": 6300074,
+        "unattributedPaise": 0,
+        "partial": false,
+        "fundsOrigin": "unverified",
+        "alert": "open",
+        "exclusions": [],
+        "missingFlags": [],
+        "columns": [
+          "transactionId",
+          "date",
+          "senderId",
+          "paise",
+          "flagged",
+          "creditIds"
+        ],
+        "credits": [
+          [
+            "TX11",
+            "2028-02-28",
+            "SA1",
+            2150000,
+            true,
+            [
+              "K11"
+            ]
+          ],
+          [
+            "TX12",
+            "2028-02-29",
+            "SA1",
+            2150075,
+            true,
+            [
+              "K12"
+            ]
+          ],
+          [
+            "TX13",
+            "2028-03-01",
+            "SA1",
+            1999999,
+            true,
+            [
+              "K13"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "inspect_evidence",
+      "arguments": {},
+      "output": {
+        "links": [
+          [
+            "TX11",
+            0
+          ],
+          [
+            "TX12",
+            1
+          ],
+          [
+            "TX13",
+            2
+          ]
+        ],
+        "columns": [
+          "verdict",
+          "personId",
+          "role",
+          "ownership",
+          "relationship",
+          "assertionOnly"
+        ],
+        "paths": [
+          [
+            "family",
+            "PA1",
+            "parent",
+            [
+              "E11"
+            ],
+            [
+              "E14"
+            ],
+            []
+          ],
+          [
+            "family",
+            "PA1",
+            "parent",
+            [
+              "E11"
+            ],
+            [
+              "E13"
+            ],
+            []
+          ],
+          [
+            "family",
+            "PA1",
+            "parent",
+            [
+              "E12"
+            ],
+            [
+              "E13"
+            ],
+            []
+          ]
+        ],
+        "evidenceRows": [
+          [
+            "E11",
+            "/evidence/0",
+            "2028-02-28",
+            "2028-02-29"
+          ],
+          [
+            "E12",
+            "/evidence/1",
+            "2028-03-01",
+            "2028-03-01"
+          ],
+          [
+            "E13",
+            "/evidence/2",
+            "2028-02-29",
+            "2028-03-01"
+          ],
+          [
+            "E14",
+            "/evidence/3",
+            "2028-02-01",
+            "2028-02-28"
+          ]
+        ],
+        "unusedEvidenceIds": [],
+        "actions": [
+          {
+            "id": "review",
+            "text": "Review the documented links and request separate evidence of funds origin if needed.",
+            "sources": [
+              "/caseId"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "preview_report",
+      "arguments": {
+        "actionId": "review"
+      },
+      "output": {
+        "proposalId": "dd8b29e8-cc77-4888-adaf-de9a02505649",
+        "digest": "419f1a7314d34cfcbb562c807734be97f08af4294f3b03f12a08e65c7a996ec9",
+        "action": {
+          "id": "review",
+          "text": "Review the documented links and request separate evidence of funds origin if needed.",
+          "sources": [
+            "/caseId"
+          ]
+        },
+        "status": "documented",
+        "reportDigest": "86e10c3fa7a776c0df85f7280f2d1fc16d9ec9b488c864371f6fac3b9645d683",
+        "expiresAt": "2026-12-15T21:54:31.525Z",
+        "ledgerPaise": 6300074,
+        "familyPaise": 6300074,
+        "unattributedPaise": 0,
+        "partial": false,
+        "fundsOrigin": "unverified",
+        "alert": "open"
+      }
+    },
+    {
+      "name": "submit_case_report",
+      "arguments": {
+        "proposalId": "dd8b29e8-cc77-4888-adaf-de9a02505649"
+      },
+      "output": {
+        "applied": true,
+        "proposalId": "dd8b29e8-cc77-4888-adaf-de9a02505649",
+        "digest": "419f1a7314d34cfcbb562c807734be97f08af4294f3b03f12a08e65c7a996ec9",
+        "reportDigest": "86e10c3fa7a776c0df85f7280f2d1fc16d9ec9b488c864371f6fac3b9645d683",
+        "status": "documented",
+        "receiptId": "27fffb7b-b80d-4f61-92fd-80fd8f96e234",
+        "reportId": "21b4921d-f4fb-4de7-a2ba-666385e1d9be"
+      }
+    },
+    {
+      "name": "read_receipt",
+      "arguments": {},
+      "output": {
+        "applied": true,
+        "proposalId": "dd8b29e8-cc77-4888-adaf-de9a02505649",
+        "digest": "419f1a7314d34cfcbb562c807734be97f08af4294f3b03f12a08e65c7a996ec9",
+        "reportDigest": "86e10c3fa7a776c0df85f7280f2d1fc16d9ec9b488c864371f6fac3b9645d683",
+        "status": "documented",
+        "receiptId": "27fffb7b-b80d-4f61-92fd-80fd8f96e234",
+        "reportId": "21b4921d-f4fb-4de7-a2ba-666385e1d9be",
+        "reviewText": "Counted 6300074 paise [K11, K12, K13].\nDocumented family 6300074 paise. Without that link 0 paise [E11, E14, E13, E12, /credits].\nReview the documented links and request separate evidence of funds origin if needed. [/caseId]\nOrigin of funds unverified. Alert remains open.\nFiled as documented. Receipt 27fffb7b-b80d-4f61-92fd-80fd8f96e234."
+      }
+    }
+  ]
+}

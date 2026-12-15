@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Nori synthetic inbound transfer alert",
+  "description": "One synthetic INR alert. Run preflight on the original UTF-8 bytes for limits and cross-record checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["caseId", "recipientId", "recipientPersonId", "from", "to", "alertReason", "flaggedIds", "credits", "evidence"],
+  "properties": {
+    "caseId": { "$ref": "#/definitions/id" },
+    "recipientId": { "$ref": "#/definitions/id" },
+    "recipientPersonId": { "$ref": "#/definitions/id" },
+    "from": { "$ref": "#/definitions/day" },
+    "to": { "$ref": "#/definitions/day" },
+    "alertReason": { "$ref": "#/definitions/text" },
+    "flaggedIds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/id" }
+    },
+    "credits": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/definitions/credit" }
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/definitions/ownership" },
+          { "$ref": "#/definitions/relationship" },
+          { "$ref": "#/definitions/assertion" }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+    },
+    "day": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 300
+    },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rowId", "transactionId", "date", "senderId", "recipientId", "paise"],
+      "properties": {
+        "rowId": { "$ref": "#/definitions/id" },
+        "transactionId": { "$ref": "#/definitions/id" },
+        "date": { "$ref": "#/definitions/day" },
+        "senderId": { "$ref": "#/definitions/id" },
+        "recipientId": { "$ref": "#/definitions/id" },
+        "paise": {
+          "description": "Positive INR paise written as decimal digits without an exponent or fraction.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000000
+        },
+        "displayName": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 80
+        }
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rowId", "from", "to", "type", "senderId", "personId"],
+      "properties": {
+        "rowId": { "$ref": "#/definitions/id" },
+        "from": { "$ref": "#/definitions/day" },
+        "to": { "$ref": "#/definitions/day" },
+        "type": { "const": "ownership" },
+        "senderId": { "$ref": "#/definitions/id" },
+        "personId": { "$ref": "#/definitions/id" }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rowId", "from", "to", "type", "personId", "recipientPersonId", "role"],
+      "properties": {
+        "rowId": { "$ref": "#/definitions/id" },
+        "from": { "$ref": "#/definitions/day" },
+        "to": { "$ref": "#/definitions/day" },
+        "type": { "const": "relationship" },
+        "personId": { "$ref": "#/definitions/id" },
+        "recipientPersonId": { "$ref": "#/definitions/id" },
+        "role": { "enum": ["parent", "sibling", "child", "spouse", "other"] }
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rowId", "from", "to", "type", "claim"],
+      "oneOf": [
+        { "required": ["senderId"], "properties": { "senderId": true } },
+        { "required": ["transactionId"], "properties": { "transactionId": true } }
+      ],
+      "properties": {
+        "rowId": { "$ref": "#/definitions/id" },
+        "from": { "$ref": "#/definitions/day" },
+        "to": { "$ref": "#/definitions/day" },
+        "type": { "const": "assertion" },
+        "senderId": { "$ref": "#/definitions/id" },
+        "transactionId": { "$ref": "#/definitions/id" },
+        "claim": { "$ref": "#/definitions/text" }
+      }
+    }
+  }
+}

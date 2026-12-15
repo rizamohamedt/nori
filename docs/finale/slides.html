@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Nori — Forge-a-thon slides</title>
+<style>
+  @page{size:13.333in 7.5in;margin:0} *{box-sizing:border-box} body{margin:0;color:#112d37;font-family:system-ui,sans-serif}
+  section{height:7.5in;padding:.62in .85in;break-after:page;border-top:12px solid #176a64}section:last-child{break-after:auto}
+  .kicker{font-size:19px;text-transform:uppercase;letter-spacing:.12em;color:#176a64;font-weight:700}
+  h1{font-size:94px;margin:.2em 0 0}h2{font-size:56px;line-height:1.12;margin:.38em 0}
+  p,li{font-size:30px;line-height:1.32}table{font-size:26px;border-collapse:collapse;width:100%}
+  code{font-size:.9em}th,td{padding:13px;text-align:left;border-bottom:2px solid #cfdbdd}
+</style>
+<section><p class="kicker">Forge-a-thon finale</p><h1>Nori</h1><p>Help a bank analyst explain flagged incoming transfers with evidence the reviewer can check.</p></section>
+<section><p class="kicker">Live evidence</p><h2>One sender ID changes.<br>The bank total stays fixed.</h2><table><tr><th>Case</th><th>Counted</th><th>Documented family</th><th>Without documented family link</th></tr><tr><td>Ordinary</td><td>₹1,60,000</td><td>₹1,60,000</td><td>₹0</td></tr><tr><td>Same display name</td><td>₹1,60,000</td><td>₹1,20,000</td><td>₹40,000</td></tr></table></section>
+<section><p class="kicker">System</p><h2>From packet to mock receipt</h2><ol><li>Validate the case and link dated evidence by exact ID.</li><li>Show the cited results and proposed follow-up in TrueForge.</li><li>Approve the exact preview and read the receipt back.</li></ol></section>
+<section><p class="kicker">How it runs in TrueForge</p><h2>Five MCP tools, one approved write</h2><ol><li><code>inspect_case</code> → <code>inspect_evidence</code> → <code>preview_report</code></li><li><code>submit_case_report</code> pauses for TrueForge native approval: Approve once or Deny</li><li><code>read_receipt</code> reads the filing back; a denial files nothing</li></ol><p>One session and one case-scoped MCP credential per case. Claude Haiku 4.5 via TrueFoundry Gateway.</p></section>
+<section><p class="kicker">Verification</p><h2>29/29 labelled bank cases</h2><ul><li>24/24 exact citation sets, zero paise error, zero unexpected mock writes</li><li>9,000 fuzzed packets vs an independent rubric oracle: 0 mismatches</li><li>4 injected engine bugs: each caught (40–1,148 mismatches)</li><li>98 Node + 15 Python tests pass</li><li>Live: 8/8 TrueForge sessions correct (5 approved and filed, 3 denied, none filed)</li></ul><p>Live figure is a small sample; the rest is deterministic, with no model calls. All demo data is synthetic.</p></section>

@@ -1,0 +1,88 @@
+{
+  "caseId": "HOLD-H5",
+  "recipientId": "RCV5",
+  "recipientPersonId": "PR5",
+  "from": "2027-11-01",
+  "to": "2027-11-30",
+  "alertReason": "Synthetic holdout. Review the context for the flagged incoming credits.",
+  "flaggedIds": [
+    "TX51",
+    "TX52",
+    "TX53"
+  ],
+  "credits": [
+    {
+      "rowId": "K51",
+      "transactionId": "TX51",
+      "date": "2027-11-05",
+      "senderId": "SA5",
+      "displayName": "Oren Lake",
+      "recipientId": "RCV5",
+      "paise": 4400000
+    },
+    {
+      "rowId": "K52",
+      "transactionId": "TX52",
+      "date": "2027-11-12",
+      "senderId": "SA5",
+      "displayName": "Oren Lake",
+      "recipientId": "RCV5",
+      "paise": 1500000
+    },
+    {
+      "rowId": "K53",
+      "transactionId": "TX53",
+      "date": "2027-11-27",
+      "senderId": "SA5",
+      "displayName": "Oren Lake",
+      "recipientId": "RCV5",
+      "paise": 2700000
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "E51",
+      "type": "ownership",
+      "senderId": "SA5",
+      "personId": "PA5",
+      "from": "2027-11-01",
+      "to": "2027-11-30"
+    },
+    {
+      "rowId": "E52",
+      "type": "relationship",
+      "personId": "PA5",
+      "recipientPersonId": "PR5",
+      "role": "parent",
+      "from": "2027-11-01",
+      "to": "2027-11-30"
+    },
+    {
+      "rowId": "E53",
+      "type": "relationship",
+      "personId": "PA5",
+      "recipientPersonId": "PR5",
+      "role": "spouse",
+      "from": "2027-11-10",
+      "to": "2027-11-15"
+    },
+    {
+      "rowId": "E54",
+      "type": "relationship",
+      "personId": "PA5",
+      "recipientPersonId": "PR5",
+      "role": "parent",
+      "from": "2027-11-20",
+      "to": "2027-11-30"
+    },
+    {
+      "rowId": "E55",
+      "type": "relationship",
+      "personId": "PA5",
+      "recipientPersonId": "PX5",
+      "role": "other",
+      "from": "2027-11-01",
+      "to": "2027-11-30"
+    }
+  ]
+}

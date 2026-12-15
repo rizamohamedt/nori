@@ -128,3 +128,11 @@ test('hundred-row limits apply before grouping and totals stay exact at the incl
   assert.deepEqual(empty.missingFlags, ['X']);
   assert.equal(empty.actions[0].id, 'missing_flag');
 });
+
+test('parser accepts a packet saved with a leading UTF-8 byte order mark', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('../examples/bank/ordinary.json', import.meta.url), 'utf8');
+  const report = review(parsePacket('﻿' + text));
+  assert.equal(report.ledgerPaise, 16000000);
+  assert.equal(report.familyPaise, 16000000);
+});

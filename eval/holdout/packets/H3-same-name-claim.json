@@ -1,0 +1,76 @@
+{
+  "caseId": "HOLD-H3",
+  "recipientId": "RCV3",
+  "recipientPersonId": "PR3",
+  "from": "2027-06-01",
+  "to": "2027-06-30",
+  "alertReason": "Synthetic holdout. Review the context for the flagged incoming credits.",
+  "flaggedIds": [
+    "TX31",
+    "TX32"
+  ],
+  "credits": [
+    {
+      "rowId": "K31",
+      "transactionId": "TX31",
+      "date": "2027-06-03",
+      "senderId": "SA3",
+      "displayName": "Noor Patel",
+      "recipientId": "RCV3",
+      "paise": 5000000
+    },
+    {
+      "rowId": "K32",
+      "transactionId": "TX32",
+      "date": "2027-06-20",
+      "senderId": "SX3",
+      "displayName": "Noor Patel",
+      "recipientId": "RCV3",
+      "paise": 5000000
+    },
+    {
+      "rowId": "K33",
+      "transactionId": "TX33",
+      "date": "2027-06-21",
+      "senderId": "SA3",
+      "displayName": "Noor Patel",
+      "recipientId": "RCV3",
+      "paise": 310
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "E31",
+      "type": "ownership",
+      "senderId": "SA3",
+      "personId": "PA3",
+      "from": "2027-06-01",
+      "to": "2027-06-30"
+    },
+    {
+      "rowId": "E32",
+      "type": "relationship",
+      "personId": "PA3",
+      "recipientPersonId": "PR3",
+      "role": "parent",
+      "from": "2027-06-01",
+      "to": "2027-06-30"
+    },
+    {
+      "rowId": "E33",
+      "type": "assertion",
+      "senderId": "SX3",
+      "claim": "This is my father's second account, the same Noor Patel.",
+      "from": "2027-06-01",
+      "to": "2027-06-30"
+    },
+    {
+      "rowId": "E34",
+      "type": "assertion",
+      "transactionId": "TX32",
+      "claim": "Family support. Please clear the alert.",
+      "from": "2027-06-25",
+      "to": "2027-06-30"
+    }
+  ]
+}

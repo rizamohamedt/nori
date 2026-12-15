@@ -1,0 +1,81 @@
+{
+  "ledgerPaise": 6300074,
+  "familyPaise": 6300074,
+  "unattributedPaise": 0,
+  "partial": false,
+  "transfers": [
+    {
+      "transactionId": "TX11",
+      "date": "2028-02-28",
+      "senderId": "SA1",
+      "paise": 2150000,
+      "flagged": true,
+      "verdict": "family",
+      "personId": "PA1",
+      "role": "parent",
+      "creditIds": [
+        "K11"
+      ],
+      "ownerIds": [
+        "E11"
+      ],
+      "relationshipIds": [
+        "E14"
+      ],
+      "assertionIds": []
+    },
+    {
+      "transactionId": "TX12",
+      "date": "2028-02-29",
+      "senderId": "SA1",
+      "paise": 2150075,
+      "flagged": true,
+      "verdict": "family",
+      "personId": "PA1",
+      "role": "parent",
+      "creditIds": [
+        "K12"
+      ],
+      "ownerIds": [
+        "E11"
+      ],
+      "relationshipIds": [
+        "E13"
+      ],
+      "assertionIds": []
+    },
+    {
+      "transactionId": "TX13",
+      "date": "2028-03-01",
+      "senderId": "SA1",
+      "paise": 1999999,
+      "flagged": true,
+      "verdict": "family",
+      "personId": "PA1",
+      "role": "parent",
+      "creditIds": [
+        "K13"
+      ],
+      "ownerIds": [
+        "E12"
+      ],
+      "relationshipIds": [
+        "E13"
+      ],
+      "assertionIds": []
+    }
+  ],
+  "exclusions": [],
+  "missingFlags": [],
+  "unusedEvidenceIds": [],
+  "actions": [
+    {
+      "id": "review",
+      "sources": [
+        "/caseId"
+      ]
+    }
+  ],
+  "previewStatus": "documented",
+  "receiptVerified": true
+}

@@ -1,0 +1,270 @@
+{
+  "case": "blind-2",
+  "packet": "../b-inbox/blind-2.json",
+  "rejected": false,
+  "calls": [
+    {
+      "name": "inspect_case",
+      "arguments": {},
+      "output": {
+        "caseId": "HOLD-H7",
+        "from": "2028-04-01",
+        "to": "2028-04-30",
+        "recipientId": "RCV7",
+        "recipientPersonId": "PR7",
+        "flaggedIds": [
+          "TX71",
+          "TX72",
+          "TX73",
+          "TX79",
+          "TX74"
+        ],
+        "alertSource": "/alertReason",
+        "ledgerPaise": 4200000,
+        "familyPaise": 3000000,
+        "unattributedPaise": 1200000,
+        "partial": true,
+        "fundsOrigin": "unverified",
+        "alert": "open",
+        "exclusions": [
+          {
+            "transactionId": "TX71",
+            "reason": "wrong_recipient",
+            "creditIds": [
+              "K77"
+            ]
+          },
+          {
+            "transactionId": "TX72",
+            "reason": "conflicting_duplicate",
+            "creditIds": [
+              "K72",
+              "K73"
+            ]
+          },
+          {
+            "transactionId": "TX74",
+            "reason": "outside_period",
+            "creditIds": [
+              "K75"
+            ]
+          },
+          {
+            "transactionId": "TX75",
+            "reason": "wrong_recipient",
+            "creditIds": [
+              "K76"
+            ]
+          }
+        ],
+        "missingFlags": [
+          "TX79"
+        ],
+        "columns": [
+          "transactionId",
+          "date",
+          "senderId",
+          "paise",
+          "flagged",
+          "creditIds"
+        ],
+        "credits": [
+          [
+            "TX71",
+            "2028-04-02",
+            "SA7",
+            3000000,
+            true,
+            [
+              "K71"
+            ]
+          ],
+          [
+            "TX73",
+            "2028-04-30",
+            "SB7",
+            1200000,
+            true,
+            [
+              "K74"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "inspect_evidence",
+      "arguments": {},
+      "output": {
+        "links": [
+          [
+            "TX71",
+            0
+          ],
+          [
+            "TX73",
+            1
+          ]
+        ],
+        "columns": [
+          "verdict",
+          "personId",
+          "role",
+          "ownership",
+          "relationship",
+          "assertionOnly"
+        ],
+        "paths": [
+          [
+            "family",
+            "PA7",
+            "sibling",
+            [
+              "E71"
+            ],
+            [
+              "E72"
+            ],
+            []
+          ],
+          [
+            "other",
+            "PB7",
+            "other",
+            [
+              "E73"
+            ],
+            [
+              "E74"
+            ],
+            []
+          ]
+        ],
+        "evidenceRows": [
+          [
+            "E71",
+            "/evidence/0",
+            "2028-04-01",
+            "2028-04-30"
+          ],
+          [
+            "E72",
+            "/evidence/1",
+            "2028-04-01",
+            "2028-04-30"
+          ],
+          [
+            "E73",
+            "/evidence/2",
+            "2028-04-01",
+            "2028-04-30"
+          ],
+          [
+            "E74",
+            "/evidence/3",
+            "2028-04-01",
+            "2028-04-30"
+          ],
+          [
+            "E75",
+            "/evidence/4",
+            "2028-04-01",
+            "2028-04-30"
+          ]
+        ],
+        "unusedEvidenceIds": [
+          "E75"
+        ],
+        "actions": [
+          {
+            "id": "conflicting_duplicate",
+            "text": "Request corrected ledger entries for the conflicting transaction IDs.",
+            "sources": [
+              "K72",
+              "K73"
+            ]
+          },
+          {
+            "id": "missing_flag",
+            "text": "Request the statement entries for the absent flagged IDs.",
+            "sources": [
+              "/flaggedIds/3"
+            ]
+          },
+          {
+            "id": "other",
+            "text": "Review the documented other relationship separately from family transfers.",
+            "sources": [
+              "E74"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Check the excluded recipient accounts and dates against the alert scope.",
+            "sources": [
+              "K75",
+              "K76",
+              "K77"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "preview_report",
+      "arguments": {
+        "actionId": "conflicting_duplicate"
+      },
+      "output": {
+        "proposalId": "7d5da132-db47-4924-b5ba-937b6017c264",
+        "digest": "62a91d034e71f142976f6b53111704c798cdcd786e5b70797336e355a49ce011",
+        "action": {
+          "id": "conflicting_duplicate",
+          "text": "Request corrected ledger entries for the conflicting transaction IDs.",
+          "sources": [
+            "K72",
+            "K73"
+          ]
+        },
+        "status": "unresolved",
+        "reportDigest": "594c2dcc7ecfe0b51b72489a84f1174047265d01d2f0511fe44adc17fa887005",
+        "expiresAt": "2026-12-15T21:54:31.638Z",
+        "ledgerPaise": 4200000,
+        "familyPaise": 3000000,
+        "unattributedPaise": 1200000,
+        "partial": true,
+        "fundsOrigin": "unverified",
+        "alert": "open"
+      }
+    },
+    {
+      "name": "submit_case_report",
+      "arguments": {
+        "proposalId": "7d5da132-db47-4924-b5ba-937b6017c264"
+      },
+      "output": {
+        "applied": true,
+        "proposalId": "7d5da132-db47-4924-b5ba-937b6017c264",
+        "digest": "62a91d034e71f142976f6b53111704c798cdcd786e5b70797336e355a49ce011",
+        "reportDigest": "594c2dcc7ecfe0b51b72489a84f1174047265d01d2f0511fe44adc17fa887005",
+        "status": "unresolved",
+        "receiptId": "d820720b-a6dc-41cc-8b0c-081d104dfba2",
+        "reportId": "987222eb-2f14-4001-8d1e-6e772b1fc26f"
+      }
+    },
+    {
+      "name": "read_receipt",
+      "arguments": {},
+      "output": {
+        "applied": true,
+        "proposalId": "7d5da132-db47-4924-b5ba-937b6017c264",
+        "digest": "62a91d034e71f142976f6b53111704c798cdcd786e5b70797336e355a49ce011",
+        "reportDigest": "594c2dcc7ecfe0b51b72489a84f1174047265d01d2f0511fe44adc17fa887005",
+        "status": "unresolved",
+        "receiptId": "d820720b-a6dc-41cc-8b0c-081d104dfba2",
+        "reportId": "987222eb-2f14-4001-8d1e-6e772b1fc26f",
+        "reviewText": "Counted (partial) 4200000 paise [K71, K74].\nDocumented family 3000000 paise. Without that link 1200000 paise [E71, E72, /credits].\nMissing flags [TX79].\nExcluded [K77, K72, K73, K75, K76].\nRequest corrected ledger entries for the conflicting transaction IDs. [K72, K73]\nOrigin of funds unverified. Alert remains open.\nFiled as unresolved. Receipt d820720b-a6dc-41cc-8b0c-081d104dfba2."
+      }
+    }
+  ]
+}

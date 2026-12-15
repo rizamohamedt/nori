@@ -30,17 +30,27 @@ const files = new Map([
   ]),
 ]);
 
-export function createApp({ register = createRegister(), token, launch = null, progress = null, launchLoan = null, launchBank, bankPath } = {}) {
+export function createApp({ register = createRegister(), token, modelMode = null, launch = null, progress = null, launchLoan = null, launchBank, bankPath, bankNow, ready = () => true } = {}) {
   const mode = { live: Boolean(token) };
   const sessions = new Map();
   const loans = createLoanDesk();
   const loanView = id => ({ ...mode, ...loans.view(id) });
   const view = id => describeCase(register, id, { ...mode, ...sessions.get(id) });
-  const bank = bankRoutes({ ...mode, bankPath, launchBank, progress });
+  const bank = bankRoutes({ ...mode, bankPath, launchBank, progress, bankNow });
   const server = createServer(async (req, res) => {
     try {
       guard(req, res);
       const path = req.url.split('?')[0];
+      if (req.method === 'GET' && path === '/api/ready') {
+        const available = Boolean(ready());
+        return json(res, available ? 200 : 503, { ...mode, ready: available });
+      }
+      // The runtime needs its discovery endpoint before it can confirm the
+      // approval policy. Do not create sessions during that interval.
+      if (req.method === 'POST' && ['/api/bank', '/api/loanlens', '/api/cases'].includes(path) && !ready()) {
+        res.setHeader('retry-after', '2');
+        throw new HttpError(503, 'The review service is not ready. No case started.');
+      }
       if (path === '/bank-mcp' || path === '/api/bank' || path.startsWith('/api/bank/')) {
         return await bank.route(req, res, path);
       }
@@ -90,7 +100,12 @@ export function createApp({ register = createRegister(), token, launch = null, p
         return handleMcp(req, res, register, req.method === 'POST' ? await readJson(req) : null);
       }
       if (req.method === 'GET') {
-        if (path === '/api/mode') return json(res, 200, mode);
+        if (path === '/api/mode') {
+          // Only expose routing labels, never the provider manifest or tenant settings.
+          const provider = mode.live && ['gateway', 'ollama'].includes(modelMode) ? modelMode : null;
+          const ontology = process.env.NORI_BANK_ONTOLOGY === 'rust' ? 'rust' : 'typescript';
+          return json(res, 200, { ...mode, provider, ontology });
+        }
         const id = path.match(/^\/api\/cases\/([a-f0-9-]{36})$/)?.[1];
         if (id) {
           const result = view(id);

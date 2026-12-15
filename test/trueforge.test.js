@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { toolDefinitions } from '../src/tools.js';
-import { agent, model } from '../src/agent.js';
+import { agent, model, testedModelDigest } from '../src/agent.js';
 import { configure, desk, forge, launchSession, sessionProgress } from '../src/trueforge.js';
 
 test('setup checks the stored write policy and exact tool inventory', async () => {
@@ -62,4 +62,49 @@ test('only state, decision, wall time and usage leave the session event feed', a
   assert.deepEqual(await sessionProgress(forge + '/sessions/demo', null, send), {
     status: 'done', decision: 'deny', verification: null, hasSummary: true, seconds: 20, inputTokens: 300, outputTokens: 40,
   });
+});
+
+test('bank progress never combines turns or reads an unrelated session origin', async () => {
+  const bank = { handle: 'scoped' };
+  const created = { turn_id: 'T1', event: { type: 'turn.created' } };
+  const other = { turn_id: 'T2', event: { type: 'turn.update' } };
+  const url = forge + '/sessions/demo';
+  for (const feed of [[created, other], [created, created], [null], {}]) {
+    await assert.rejects(sessionProgress(url, bank, async () => feed), /single bank|event feed/);
+  }
+  for (const target of [url + '?options=true', desk + '/sessions/demo', url + '#partial']) {
+    await assert.rejects(sessionProgress(target, bank, async () => assert.fail('unexpected read')), /origin/);
+  }
+});
+
+test('bank metrics separate decision time and reject inconsistent clocks', async () => {
+  const { bankMetrics } = await import('../src/bank/metrics.js');
+  const event = (type, sec) => ({ type, created_at: new Date(sec * 1000).toISOString() });
+  const events = [
+    event('turn.created', 0), { ...event('model.message', 2), tool_calls: [{}, {}] },
+    event('tool.approval_required', 2.5), event('user.tool_approval', 8.25),
+    event('model.message', 9), event('turn.done', 10),
+  ];
+  assert.deepEqual(bankMetrics(events, 'allow'), { modelCalls: 2, toolCalls: 2,
+    timeToApprovalSeconds: 2.5, reviewSeconds: 5.75, processingSeconds: 4.25 });
+  assert.equal(bankMetrics(events.slice(0, -1), 'deny').processingSeconds, null);
+  assert.equal(bankMetrics(events, null).reviewSeconds, null);
+  events[3] = event('user.tool_approval', 2);
+  assert.equal(bankMetrics(events, 'allow').reviewSeconds, null);
+});
+
+test('live inference checks the tested local model identity using metadata only', async () => {
+  const { checkModel } = await import('../src/live.js');
+  const metadata = models => async (url, options) => {
+    assert.equal(url, 'http://127.0.0.1:11434/api/tags');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.body, undefined);
+    return Response.json({ models });
+  };
+  await assert.rejects(checkModel(async () => Response.error()), /metadata unavailable/);
+  await assert.rejects(checkModel(metadata([])), /missing/);
+  const drift = await checkModel(metadata([{ name: model, digest: '56671c2ab938' + 'a'.repeat(52) }]));
+  assert.equal(drift.matchesTestedBuild, false);
+  const installed = await checkModel(metadata([{ name: model, digest: testedModelDigest }]));
+  assert.equal(installed.matchesTestedBuild, true);
 });

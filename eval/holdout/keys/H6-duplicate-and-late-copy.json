@@ -1,0 +1,14 @@
+{
+  "case": "H6", "label": "holdout", "packet": "packets/H6-duplicate-and-late-copy.json", "valid": true,
+  "ledgerPaise": 6825000, "familyPaise": 6825000, "unattributedPaise": 0, "partial": false,
+  "transfers": [
+    { "transactionId": "TX61", "date": "2028-01-10", "senderId": "SA6", "paise": 6100000, "flagged": true, "verdict": "family", "personId": "PA6", "role": "child", "creditIds": ["K61"], "ownerIds": ["E61"], "relationshipIds": ["E62"], "assertionIds": [] },
+    { "transactionId": "TX62", "date": "2028-01-31", "senderId": "SA6", "paise": 725000, "flagged": true, "verdict": "family", "personId": "PA6", "role": "child", "creditIds": ["K62", "K63"], "ownerIds": ["E61"], "relationshipIds": ["E62"], "assertionIds": [] }
+  ],
+  "exclusions": [ { "transactionId": "TX62", "reason": "outside_period", "creditIds": ["K64"] } ],
+  "missingFlags": [],
+  "unusedEvidenceIds": [],
+  "actions": [ { "id": "scope", "sources": ["K64"] } ],
+  "previewStatus": "unresolved",
+  "pointers": { "K61": "/credits/0", "K62": "/credits/1", "K63": "/credits/2", "K64": "/credits/3", "E61": "/evidence/0", "E62": "/evidence/1" }
+}

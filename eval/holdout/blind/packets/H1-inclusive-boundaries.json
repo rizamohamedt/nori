@@ -1,0 +1,78 @@
+{
+  "caseId": "HOLD-H1",
+  "recipientId": "RCV1",
+  "recipientPersonId": "PR1",
+  "from": "2028-02-28",
+  "to": "2028-03-01",
+  "alertReason": "Synthetic holdout. Review the context for the flagged incoming credits.",
+  "flaggedIds": [
+    "TX11",
+    "TX12",
+    "TX13"
+  ],
+  "credits": [
+    {
+      "rowId": "K11",
+      "transactionId": "TX11",
+      "date": "2028-02-28",
+      "senderId": "SA1",
+      "displayName": "Tara Moss",
+      "recipientId": "RCV1",
+      "paise": 2150000
+    },
+    {
+      "rowId": "K12",
+      "transactionId": "TX12",
+      "date": "2028-02-29",
+      "senderId": "SA1",
+      "displayName": "Tara Moss",
+      "recipientId": "RCV1",
+      "paise": 2150075
+    },
+    {
+      "rowId": "K13",
+      "transactionId": "TX13",
+      "date": "2028-03-01",
+      "senderId": "SA1",
+      "displayName": "Tara Moss",
+      "recipientId": "RCV1",
+      "paise": 1999999
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "E11",
+      "type": "ownership",
+      "senderId": "SA1",
+      "personId": "PA1",
+      "from": "2028-02-28",
+      "to": "2028-02-29"
+    },
+    {
+      "rowId": "E12",
+      "type": "ownership",
+      "senderId": "SA1",
+      "personId": "PA1",
+      "from": "2028-03-01",
+      "to": "2028-03-01"
+    },
+    {
+      "rowId": "E13",
+      "type": "relationship",
+      "personId": "PA1",
+      "recipientPersonId": "PR1",
+      "role": "parent",
+      "from": "2028-02-29",
+      "to": "2028-03-01"
+    },
+    {
+      "rowId": "E14",
+      "type": "relationship",
+      "personId": "PA1",
+      "recipientPersonId": "PR1",
+      "role": "parent",
+      "from": "2028-02-01",
+      "to": "2028-02-28"
+    }
+  ]
+}

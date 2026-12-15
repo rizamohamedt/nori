@@ -1,0 +1,78 @@
+{
+  "caseId": "HOLD-H2",
+  "recipientId": "RCV2",
+  "recipientPersonId": "PR2",
+  "from": "2027-03-01",
+  "to": "2027-03-31",
+  "alertReason": "Synthetic holdout. Review the context for the flagged incoming credits.",
+  "flaggedIds": [
+    "TX21",
+    "TX22",
+    "TX23"
+  ],
+  "credits": [
+    {
+      "rowId": "K21",
+      "transactionId": "TX21",
+      "date": "2027-03-04",
+      "senderId": "SA2",
+      "displayName": "Mira Holt",
+      "recipientId": "RCV2",
+      "paise": 1250000
+    },
+    {
+      "rowId": "K22",
+      "transactionId": "TX22",
+      "date": "2027-03-18",
+      "senderId": "SA2",
+      "displayName": "Mira Holt",
+      "recipientId": "RCV2",
+      "paise": 2275050
+    },
+    {
+      "rowId": "K23",
+      "transactionId": "TX23",
+      "date": "2027-03-25",
+      "senderId": "SB2",
+      "displayName": "Dev Arun",
+      "recipientId": "RCV2",
+      "paise": 990001
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "E21",
+      "type": "ownership",
+      "senderId": "SA2",
+      "personId": "PA2",
+      "from": "2027-01-01",
+      "to": "2027-03-17"
+    },
+    {
+      "rowId": "E22",
+      "type": "relationship",
+      "personId": "PA2",
+      "recipientPersonId": "PR2",
+      "role": "sibling",
+      "from": "2027-01-01",
+      "to": "2027-12-31"
+    },
+    {
+      "rowId": "E23",
+      "type": "ownership",
+      "senderId": "SB2",
+      "personId": "PB2",
+      "from": "2027-03-25",
+      "to": "2027-03-25"
+    },
+    {
+      "rowId": "E24",
+      "type": "relationship",
+      "personId": "PB2",
+      "recipientPersonId": "PR2",
+      "role": "child",
+      "from": "2027-03-01",
+      "to": "2027-03-25"
+    }
+  ]
+}

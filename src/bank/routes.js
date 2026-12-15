@@ -1,37 +1,106 @@
+import { byteLimit, preflight } from './contract.ts';
+import { compareRevisions } from './delta.ts';
+import { intakeQueue } from './intake.js';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { HttpError, json, readJson, readText } from '../http.js';
+import { parseSource } from '../vendor/source-map.js';
+import { HttpError, json, readText } from '../http.js';
 import { handleMcp } from '../mcp.js';
 import { bankConnector, bankTools, instruction } from './tools.ts';
+import { filing } from './filing.ts';
+import { sensitivity } from './sensitivity.ts';
+import { analyze } from './analysis.ts';
 import { createBankStore, sha } from './store.ts';
+
+// Decision envelopes must not silently choose one of two conflicting fields.
+// Do not echo field values in parse errors.
+async function readControl(req) {
+  const text = await readText(req);
+  try {
+    return parseSource(text).data;
+  } catch {
+    throw new HttpError(400, 'Expected unambiguous JSON with unique keys.');
+  }
+}
 
 export function registerPath(live) {
   mkdirSync('.live', { recursive: true, mode: 0o700 });
   return live ? '.live/bank.sqlite' : '.live/rehearsal.sqlite';
 }
 
-export function bankRoutes({ live, bankPath, launchBank, progress }) {
+export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Date.now }) {
   const store = createBankStore(bankPath);
   const connectors = new Map();
   const sessions = new Map();
-  function view(handle) {
-    return { ...store.view(handle), live, instruction, agentUrl: null, ...sessions.get(handle) };
+  function expireConnections() {
+    const now = bankNow();
+    for (const [key, connection] of connectors) {
+      if (now >= connection.expires) {
+        connectors.delete(key);
+        sessions.delete(connection.handle);
+      }
+    }
   }
-  async function refresh(handle) {
+  function view(handle) {
+    const { snapshot, entries: history } = store.inspect(handle);
+    const exportDigest = snapshot.receipt.applied ? sha(JSON.stringify(filing(snapshot, live))) : null;
+    return { ...snapshot, history, exportDigest, analysis: analyze(snapshot.packet, snapshot.report),
+      live, instruction, agentUrl: null, uncertain: live && !sessions.has(handle), ...sessions.get(handle) };
+  }
+  async function refresh(handle, recordDenial = true) {
     const current = view(handle);
     if (!current.agentUrl || !progress) return current;
     const info = await progress(current.agentUrl, current).catch(() => ({ status: 'unavailable' }));
-    if (info.decision === 'deny' && current.preview && current.receipt.status === 'pending') {
+    if (recordDenial && info.decision === 'deny' && current.preview && current.receipt.status === 'pending') {
       store.deny(handle, current.preview.proposalId);
     }
     return { ...view(handle), progress: info };
   }
+  const intake = intakeQueue(async (source, keyHash) => {
+    let handle, created;
+    try {
+      ({ handle, created } = keyHash
+        ? store.reserve(source, keyHash)
+        : { handle: store.load(source), created: true });
+    } catch (error) {
+      if (error.code === 'IDEMPOTENCY_CONFLICT') {
+        throw new HttpError(409, 'This retry key belongs to a different packet.');
+      }
+      if (error instanceof TypeError) throw new HttpError(400, error.message);
+      throw error;
+    }
+    if (!created) {
+      if (!live && !store.view(handle).preview) {
+        store.preview(handle, store.view(handle).report.actions[0].id);
+      }
+      return { handle, replayed: true };
+    }
+    if (live) {
+      const secret = randomBytes(32).toString('hex');
+      const key = sha('Bearer ' + secret);
+      const serverName = 'bank-' + randomBytes(6).toString('hex');
+      connectors.set(key, { handle, connector: bankConnector(store, handle), expires: bankNow() + 3600000 });
+      try {
+        const { agentUrl, uncertain } = await launchBank(instruction, secret, serverName);
+        if (!connectors.has(key)) throw new Error('Session expired during launch.');
+        sessions.set(handle, { agentUrl, uncertain, serverName });
+      } catch {
+        connectors.delete(key);
+        throw new HttpError(503, 'Unable to launch bank review. Check the local TrueForge runtime.');
+      }
+    } else {
+      store.preview(handle, store.view(handle).report.actions[0].id);
+    }
+    return { handle, replayed: false };
+  });
+
   async function route(req, res, path) {
+    expireConnections();
     if (path === '/bank-mcp') {
       if (!live) throw new HttpError(404, 'Connectors require live mode.');
       const scope = connectors.get(sha(req.headers.authorization ?? ''));
       if (!scope) throw new HttpError(401, 'Bank connector authentication required.');
-      const body = req.method === 'POST' ? await readJson(req) : null;
+      const body = req.method === 'POST' ? await readControl(req) : null;
       // Also verify the native session event against this exact proposal. The
       // caller cannot authorize a filing by supplying a flag in MCP arguments.
       if (body?.method === 'tools/call' && body.params?.name === 'submit_case_report') {
@@ -42,33 +111,51 @@ export function bankRoutes({ live, bankPath, launchBank, progress }) {
         }
       }
       if (body?.method === 'tools/call' && body.params?.name === 'read_receipt') await refresh(scope.handle);
+      if (bankNow() >= scope.expires) throw new HttpError(401, 'Bank connector expired.');
       return handleMcp(req, res, scope.connector, body, bankTools);
     }
+    if (path === '/api/bank/preflight' && req.method === 'POST') {
+      const source = await readText(req, byteLimit);
+      return json(res, 200, { digest: sha(source), ...preflight(source) });
+    }
     if (path === '/api/bank' && req.method === 'POST') {
-      const source = await readText(req, 131072);
-      let handle;
-      try {
-        handle = store.load(source);
-      } catch (error) {
-        if (error instanceof TypeError) throw new HttpError(400, error.message);
-        throw error;
+      const source = await readText(req, byteLimit);
+      const { handle, replayed } = await intake(source, req.headers['idempotency-key']);
+      if (replayed) res.setHeader('idempotency-replayed', 'true');
+      return json(res, replayed ? 200 : 201, view(handle));
+    }
+    // Both handles are required. No lookup by case ID or sender name.
+    if (path === '/api/bank/compare' && req.method === 'POST') {
+      const pair = await readControl(req);
+      if (!pair || Object.keys(pair).length !== 2 || !['original', 'revised'].every(k =>
+        typeof pair[k] === 'string' && /^[a-f0-9-]{36}$/.test(pair[k])) || pair.original === pair.revised) {
+        throw new HttpError(400, 'Select two different case handles.');
       }
-      if (live) {
-        const secret = randomBytes(32).toString('hex');
-        const key = sha('Bearer ' + secret);
-        const serverName = 'bank-' + randomBytes(6).toString('hex');
-        connectors.set(key, { handle, connector: bankConnector(store, handle) });
-        try {
-          const { agentUrl, uncertain } = await launchBank(instruction, secret, serverName);
-          sessions.set(handle, { agentUrl, uncertain, serverName });
-        } catch {
-          connectors.delete(key);
-          throw new HttpError(503, 'Unable to launch bank review. Check the local TrueForge runtime.');
-        }
-      } else {
-        store.preview(handle, store.view(handle).report.actions[0].id);
+      const original = store.view(pair.original);
+      const revised = store.view(pair.revised);
+      if (['caseId', 'recipientId', 'recipientPersonId', 'from', 'to'].some(k =>
+        original.packet[k] !== revised.packet[k])) {
+        throw new HttpError(409, 'Comparison requires the same alert, recipient and coverage dates.');
       }
-      return json(res, 201, view(handle));
+      const result = compareRevisions(original.packet, revised.packet);
+      return json(res, 200, { inputDigest: { before: original.digest, after: revised.digest }, ...result });
+    }
+    const simulation = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/sensitivity$/)?.[1];
+    if (simulation && req.method === 'GET') {
+      const { packet, report, digest } = store.view(simulation);
+      return json(res, 200, { handle: simulation, digest, ...sensitivity(packet, report) });
+    }
+    // Benchmark reads cannot prompt, reconcile a denial or submit anything.
+    const observation = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/observation$/)?.[1];
+    if (observation && req.method === 'GET') {
+      return json(res, 200, await refresh(observation, false));
+    }
+    const exportHandle = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/filing\.json$/)?.[1];
+    if (exportHandle && req.method === 'GET') {
+      const result = filing(store.view(exportHandle), live);
+      res.setHeader('content-digest', 'sha-256=:' + Buffer.from(sha(JSON.stringify(result)), 'hex').toString('base64') + ':');
+      res.setHeader('content-disposition', 'attachment; filename="nori-' + result.receipt.reportId + '.json"');
+      return json(res, 200, result);
     }
     const match = path.match(/^\/api\/bank\/([a-f0-9-]{36})(\/decision)?$/);
     if (match) {
@@ -76,7 +163,7 @@ export function bankRoutes({ live, bankPath, launchBank, progress }) {
       if (req.method === 'GET' && !action) return json(res, 200, await refresh(handle));
       if (req.method === 'POST' && action) {
         if (live) throw new HttpError(403, 'Decide in TrueForge.');
-        const body = await readJson(req);
+        const body = await readControl(req);
         if (typeof body?.proposalId !== 'string' || !['approve', 'deny'].includes(body.decision) ||
             Object.keys(body).length !== 2) throw new HttpError(400, 'Select a decision for this preview.');
         if (body.decision === 'approve') store.submit(handle, body.proposalId);

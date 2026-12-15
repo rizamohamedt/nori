@@ -1,0 +1,15 @@
+{
+  "case": "H2", "label": "holdout", "packet": "packets/H2-expired-owner.json", "valid": true,
+  "ledgerPaise": 4515051, "familyPaise": 2240001, "unattributedPaise": 2275050, "partial": false,
+  "transfers": [
+    { "transactionId": "TX21", "date": "2027-03-04", "senderId": "SA2", "paise": 1250000, "flagged": true, "verdict": "family", "personId": "PA2", "role": "sibling", "creditIds": ["K21"], "ownerIds": ["E21"], "relationshipIds": ["E22"], "assertionIds": [] },
+    { "transactionId": "TX22", "date": "2027-03-18", "senderId": "SA2", "paise": 2275050, "flagged": true, "verdict": "missing_owner", "personId": null, "role": null, "creditIds": ["K22"], "ownerIds": [], "relationshipIds": [], "assertionIds": [] },
+    { "transactionId": "TX23", "date": "2027-03-25", "senderId": "SB2", "paise": 990001, "flagged": true, "verdict": "family", "personId": "PB2", "role": "child", "creditIds": ["K23"], "ownerIds": ["E23"], "relationshipIds": ["E24"], "assertionIds": [] }
+  ],
+  "exclusions": [],
+  "missingFlags": [],
+  "unusedEvidenceIds": [],
+  "actions": [ { "id": "missing_owner", "sources": ["K22"] } ],
+  "previewStatus": "unresolved",
+  "pointers": { "K21": "/credits/0", "K22": "/credits/1", "K23": "/credits/2", "E21": "/evidence/0", "E22": "/evidence/1", "E23": "/evidence/2", "E24": "/evidence/3" }
+}

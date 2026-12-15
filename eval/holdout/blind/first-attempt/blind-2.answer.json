@@ -1,0 +1,116 @@
+{
+  "ledgerPaise": 4200000,
+  "familyPaise": 3000000,
+  "unattributedPaise": 1200000,
+  "partial": true,
+  "transfers": [
+    {
+      "transactionId": "TX71",
+      "date": "2028-04-02",
+      "senderId": "SA7",
+      "paise": 3000000,
+      "flagged": true,
+      "verdict": "family",
+      "personId": "PA7",
+      "role": "sibling",
+      "creditIds": [
+        "K71"
+      ],
+      "ownerIds": [
+        "E71"
+      ],
+      "relationshipIds": [
+        "E72"
+      ],
+      "assertionIds": []
+    },
+    {
+      "transactionId": "TX73",
+      "date": "2028-04-30",
+      "senderId": "SB7",
+      "paise": 1200000,
+      "flagged": true,
+      "verdict": "other",
+      "personId": "PB7",
+      "role": "other",
+      "creditIds": [
+        "K74"
+      ],
+      "ownerIds": [
+        "E73"
+      ],
+      "relationshipIds": [
+        "E74"
+      ],
+      "assertionIds": []
+    }
+  ],
+  "exclusions": [
+    {
+      "transactionId": "TX71",
+      "reason": "wrong_recipient",
+      "creditIds": [
+        "K77"
+      ]
+    },
+    {
+      "transactionId": "TX72",
+      "reason": "conflicting_duplicate",
+      "creditIds": [
+        "K72",
+        "K73"
+      ]
+    },
+    {
+      "transactionId": "TX74",
+      "reason": "outside_period",
+      "creditIds": [
+        "K75"
+      ]
+    },
+    {
+      "transactionId": "TX75",
+      "reason": "wrong_recipient",
+      "creditIds": [
+        "K76"
+      ]
+    }
+  ],
+  "missingFlags": [
+    "TX79"
+  ],
+  "unusedEvidenceIds": [
+    "E75"
+  ],
+  "actions": [
+    {
+      "id": "conflicting_duplicate",
+      "sources": [
+        "K72",
+        "K73"
+      ]
+    },
+    {
+      "id": "missing_flag",
+      "sources": [
+        "/flaggedIds/3"
+      ]
+    },
+    {
+      "id": "other",
+      "sources": [
+        "E74"
+      ]
+    },
+    {
+      "id": "scope",
+      "sources": [
+        "K75",
+        "K76",
+        "K77"
+      ]
+    }
+  ],
+  "previewStatus": "unresolved",
+  "receiptVerified": true
+}

@@ -10,10 +10,16 @@
   "scripts": {
     "test": "node --test && python3 -I -B -m unittest discover -s loanlens/backend/tests",
     "start": "node src/server.js",
-    "review:wallet": "node src/wallet/cli.ts",
-    "score": "node eval/bank-score.ts && node eval/score.js && node eval/dossiers.js",
+    "score": "node eval/bank-score.ts && node eval/holdout/grade.ts --with-blind && node eval/score.js && node eval/dossiers.js",
+    "score:live": "node eval/bank-live.ts",
+    "fuzz": "node eval/bank-fuzz.ts",
+    "benchmark": "node eval/bank-benchmark.ts",
     "setup:forge": "npm install --prefix .live/runtime --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @truefoundry/trueforge@0.189.0",
     "live": "node src/live.js",
-    "setup:desk": "npm ci --prefix loanlens/frontend --ignore-scripts --no-audit --no-fund && npm --prefix loanlens/frontend run build"
+    "setup:gateway": "bash scripts/setup-gateway.sh",
+    "live:gateway": "node --env-file=.env.gateway src/live.js",
+    "setup:desk": "npm ci --prefix loanlens/frontend --ignore-scripts --no-audit --no-fund && npm --prefix loanlens/frontend run build",
+    "build:ontology": "cargo build --locked --release --manifest-path rust/bank-ontology/Cargo.toml --target wasm32-unknown-unknown --target-dir .live/ontology-build && mkdir -p .live/bank-ontology && cp .live/ontology-build/wasm32-unknown-unknown/release/nori_bank_ontology.wasm .live/bank-ontology/",
+    "review:wallet": "node src/wallet/cli.ts"
   }
 }

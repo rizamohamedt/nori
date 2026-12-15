@@ -1,0 +1,83 @@
+{
+  "caseId": "HOLD-H4",
+  "recipientId": "RCV4",
+  "recipientPersonId": "PR4",
+  "from": "2027-09-01",
+  "to": "2027-09-30",
+  "alertReason": "Synthetic holdout. Review the context for the flagged incoming credits.",
+  "flaggedIds": [
+    "TX41",
+    "TX42",
+    "TX43"
+  ],
+  "credits": [
+    {
+      "rowId": "K41",
+      "transactionId": "TX41",
+      "date": "2027-09-02",
+      "senderId": "SA4",
+      "recipientId": "RCV4",
+      "paise": 1800000
+    },
+    {
+      "rowId": "K42",
+      "transactionId": "TX42",
+      "date": "2027-09-15",
+      "senderId": "SA4",
+      "recipientId": "RCV4",
+      "paise": 2600000
+    },
+    {
+      "rowId": "K43",
+      "transactionId": "TX43",
+      "date": "2027-09-29",
+      "senderId": "SA4",
+      "recipientId": "RCV4",
+      "paise": 3333333
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "E41",
+      "type": "ownership",
+      "senderId": "SA4",
+      "personId": "PA4",
+      "from": "2027-09-01",
+      "to": "2027-09-30"
+    },
+    {
+      "rowId": "E42",
+      "type": "ownership",
+      "senderId": "SA4",
+      "personId": "PB4",
+      "from": "2027-09-10",
+      "to": "2027-09-20"
+    },
+    {
+      "rowId": "E43",
+      "type": "ownership",
+      "senderId": "SA4",
+      "personId": "PA4",
+      "from": "2027-09-25",
+      "to": "2027-09-30"
+    },
+    {
+      "rowId": "E44",
+      "type": "relationship",
+      "personId": "PA4",
+      "recipientPersonId": "PR4",
+      "role": "spouse",
+      "from": "2027-09-01",
+      "to": "2027-09-30"
+    },
+    {
+      "rowId": "E45",
+      "type": "relationship",
+      "personId": "PB4",
+      "recipientPersonId": "PR4",
+      "role": "parent",
+      "from": "2027-09-01",
+      "to": "2027-09-30"
+    }
+  ]
+}

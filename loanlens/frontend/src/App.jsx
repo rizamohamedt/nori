@@ -28,9 +28,10 @@ function App() {
   const [slot, setSlot] = useState(0);
   const [mode, setMode] = useState("Checking mode…");
   useEffect(() => {
-    fetch('/api/mode').then(r => r.json()).then(data =>
-      setMode(data.live ? 'TrueForge · Local preview' : 'Local rehearsal · No AI')
-    ).catch(() => setMode("Mode unavailable"));
+    fetch('/api/mode').then(r => r.json()).then(data => {
+      const provider = data.provider === 'gateway' ? 'Gateway' : data.provider === 'ollama' ? 'Ollama' : 'Live session';
+      setMode(data.live ? 'TrueForge · ' + provider : 'Local rehearsal · No AI');
+    }).catch(() => setMode("Mode unavailable"));
   }, []);
   return <>
     <Navbar mode={mode}/>

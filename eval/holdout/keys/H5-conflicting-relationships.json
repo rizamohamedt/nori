@@ -1,0 +1,15 @@
+{
+  "case": "H5", "label": "holdout", "packet": "packets/H5-conflicting-relationships.json", "valid": true,
+  "ledgerPaise": 8600000, "familyPaise": 7100000, "unattributedPaise": 1500000, "partial": false,
+  "transfers": [
+    { "transactionId": "TX51", "date": "2027-11-05", "senderId": "SA5", "paise": 4400000, "flagged": true, "verdict": "family", "personId": "PA5", "role": "parent", "creditIds": ["K51"], "ownerIds": ["E51"], "relationshipIds": ["E52"], "assertionIds": [] },
+    { "transactionId": "TX52", "date": "2027-11-12", "senderId": "SA5", "paise": 1500000, "flagged": true, "verdict": "relationship_conflict", "personId": "PA5", "role": null, "creditIds": ["K52"], "ownerIds": ["E51"], "relationshipIds": ["E52", "E53"], "assertionIds": [] },
+    { "transactionId": "TX53", "date": "2027-11-27", "senderId": "SA5", "paise": 2700000, "flagged": true, "verdict": "family", "personId": "PA5", "role": "parent", "creditIds": ["K53"], "ownerIds": ["E51"], "relationshipIds": ["E52", "E54"], "assertionIds": [] }
+  ],
+  "exclusions": [],
+  "missingFlags": [],
+  "unusedEvidenceIds": ["E55"],
+  "actions": [ { "id": "relationship_conflict", "sources": ["E52", "E53"] } ],
+  "previewStatus": "unresolved",
+  "pointers": { "K51": "/credits/0", "K52": "/credits/1", "K53": "/credits/2", "E51": "/evidence/0", "E52": "/evidence/1", "E53": "/evidence/2", "E54": "/evidence/3", "E55": "/evidence/4" }
+}

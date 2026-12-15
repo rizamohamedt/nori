@@ -1,0 +1,15 @@
+{
+  "case": "H4", "label": "holdout", "packet": "packets/H4-simultaneous-owners.json", "valid": true,
+  "ledgerPaise": 7733333, "familyPaise": 5133333, "unattributedPaise": 2600000, "partial": false,
+  "transfers": [
+    { "transactionId": "TX41", "date": "2027-09-02", "senderId": "SA4", "paise": 1800000, "flagged": true, "verdict": "family", "personId": "PA4", "role": "spouse", "creditIds": ["K41"], "ownerIds": ["E41"], "relationshipIds": ["E44"], "assertionIds": [] },
+    { "transactionId": "TX42", "date": "2027-09-15", "senderId": "SA4", "paise": 2600000, "flagged": true, "verdict": "owner_conflict", "personId": null, "role": null, "creditIds": ["K42"], "ownerIds": ["E41", "E42"], "relationshipIds": [], "assertionIds": [] },
+    { "transactionId": "TX43", "date": "2027-09-29", "senderId": "SA4", "paise": 3333333, "flagged": true, "verdict": "family", "personId": "PA4", "role": "spouse", "creditIds": ["K43"], "ownerIds": ["E41", "E43"], "relationshipIds": ["E44"], "assertionIds": [] }
+  ],
+  "exclusions": [],
+  "missingFlags": [],
+  "unusedEvidenceIds": ["E45"],
+  "actions": [ { "id": "owner_conflict", "sources": ["E41", "E42"] } ],
+  "previewStatus": "unresolved",
+  "pointers": { "K41": "/credits/0", "K42": "/credits/1", "K43": "/credits/2", "E41": "/evidence/0", "E42": "/evidence/1", "E43": "/evidence/2", "E44": "/evidence/3", "E45": "/evidence/4" }
+}

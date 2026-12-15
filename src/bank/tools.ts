@@ -36,11 +36,29 @@ function figures({ report: r }: Snapshot) {
 export function inspectCase(s: Snapshot) {
   const { caseId, from, to, recipientId, recipientPersonId, flaggedIds } = s.packet;
   const { transfers, exclusions, missingFlags } = s.report;
-  return {
+  const ledger = {
     caseId, from, to, recipientId, recipientPersonId, flaggedIds, alertSource: '/alertReason',
     ...figures(s), exclusions, missingFlags,
     columns: ['transactionId', 'date', 'senderId', 'paise', 'flagged', 'creditIds'],
     credits: transfers.map(t => [t.transactionId, t.date, t.senderId, t.paise, t.flagged, t.creditIds]),
+  };
+  if (Buffer.byteLength(JSON.stringify(ledger)) <= 7168) return ledger;
+  // Long identifiers can consume the entire model context. Keep complete
+  // records in the desk and explicitly label bounded MCP views.
+  return {
+    caseId, from, to, recipientId, recipientPersonId, ...figures(s),
+    detail: 'Summary only. Check all rows and exclusions in the case desk before approval.',
+    sources: ['/credits', '/flaggedIds', '/recipientId', '/from', '/to'],
+    coverage: {
+      inputCredits: s.packet.credits.length, countedTransfers: transfers.length,
+      countedFlags: transfers.filter(t => t.flagged).length, flags: flaggedIds.length,
+      missingFlags: missingFlags.length,
+      outsidePeriod: exclusions.filter(e => e.reason === 'outside_period').length,
+      wrongRecipient: exclusions.filter(e => e.reason === 'wrong_recipient').length,
+      withheldGroups: exclusions.filter(e => e.reason === 'conflicting_duplicate').length,
+    },
+    firstExcluded: exclusions.slice(0, 3).map(e => ({ ...e, creditIds: e.creditIds.slice(0, 3) })),
+    firstMissingFlags: missingFlags.slice(0, 3),
   };
 }
 
@@ -52,11 +70,25 @@ export function inspectEvidence({ packet, report }: Snapshot) {
     if (!paths.has(path)) paths.set(path, paths.size);
     return [t.transactionId, paths.get(path)];
   });
-  return {
+  const evidence = {
     links, columns: ['verdict', 'personId', 'role', 'ownership', 'relationship', 'assertionOnly'],
     paths: Array.from(paths.keys(), path => JSON.parse(path)),
     evidenceRows: packet.evidence.map((e, i) => [e.rowId, '/evidence/' + i, e.from, e.to]),
     unusedEvidenceIds: report.unusedEvidenceIds, actions: report.actions,
+  };
+  if (Buffer.byteLength(JSON.stringify(evidence)) <= 8192) return evidence;
+  const outcomes = Map.groupBy(report.transfers, t => t.verdict);
+  return {
+    detail: 'Summary only. Use the full dated evidence paths and action sources in the case desk.',
+    sources: ['/credits', '/evidence'], evidenceCount: packet.evidence.length,
+    unusedEvidenceCount: report.unusedEvidenceIds.length,
+    byVerdict: [...outcomes].map(([verdict, rows]) => ({
+      verdict, count: rows.length, paise: rows.reduce((sum, row) => sum + row.paise, 0),
+      firstTransaction: rows[0].transactionId, firstCredit: rows[0].creditIds[0],
+    })),
+    actions: report.actions.map(({ id, text, sources }) => ({
+      id, text, sourceCount: sources.length, firstSources: sources.slice(0, 4),
+    })),
   };
 }
 
@@ -103,7 +135,12 @@ export function bankConnector(store: BankStore, handle: string) {
         return inspectEvidence(s);
       }
       if (!traced) throw new ToolError('Inspect the evidence first.');
-      if (name === 'preview_report') return { ...store.preview(handle, String(value)), ...figures(s) };
+      if (name === 'preview_report') {
+        if (s.report.actions[0]?.id !== value) {
+          throw new ToolError('Use the first priority returned by inspect_evidence. No proposal prepared.');
+        }
+        return { ...store.preview(handle, String(value)), ...figures(s) };
+      }
       if (name === 'submit_case_report') return store.submit(handle, String(value));
       throw new ToolError('Unknown bank tool.');
     },

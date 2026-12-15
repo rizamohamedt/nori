@@ -1,0 +1,33 @@
+name: Verify Nori
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        ontology: [typescript, rust]
+    env:
+      NORI_BANK_ONTOLOGY: ${{ matrix.ontology }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.ontology == 'rust'
+        run: rustup target add wasm32-unknown-unknown
+      - if: matrix.ontology == 'rust'
+        run: |
+          cargo test --locked --manifest-path rust/bank-ontology/Cargo.toml --target-dir .live/ontology-build
+          npm run build:ontology
+      - run: npm test
+      - run: npm run score

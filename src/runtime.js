@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { forge } from './trueforge.js';
+import { modelConfig } from './agent.js';
 
 const cli = fileURLToPath(new URL('../.live/runtime/node_modules/@truefoundry/trueforge/dist/cli.js', import.meta.url));
 
@@ -33,7 +34,7 @@ export async function startRuntime() {
       HOME: home, PATH: process.env.PATH, HOST: '127.0.0.1',
       // Concurrent local sessions can queue behind a long inference.
       MODEL_HTTP_HEADERS_TIMEOUT_MS: '120000',
-      SQLITE_PATH: join(home, 'session.db'), OUTBOUND_URL_ALLOWED_HOSTS: '["127.0.0.1"]',
+      SQLITE_PATH: join(home, 'session.db'), OUTBOUND_URL_ALLOWED_HOSTS: JSON.stringify(modelConfig.allowedHosts),
     },
   });
   const ended = new Promise(resolve => child.once('close', resolve));

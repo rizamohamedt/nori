@@ -1,0 +1,124 @@
+{
+  "caseId": "HOLD-H7",
+  "recipientId": "RCV7",
+  "recipientPersonId": "PR7",
+  "from": "2028-04-01",
+  "to": "2028-04-30",
+  "alertReason": "Synthetic holdout. Review the context for the flagged incoming credits.",
+  "flaggedIds": [
+    "TX71",
+    "TX72",
+    "TX73",
+    "TX79",
+    "TX74"
+  ],
+  "credits": [
+    {
+      "rowId": "K71",
+      "transactionId": "TX71",
+      "date": "2028-04-02",
+      "senderId": "SA7",
+      "displayName": "Sol Vega",
+      "recipientId": "RCV7",
+      "paise": 3000000
+    },
+    {
+      "rowId": "K72",
+      "transactionId": "TX72",
+      "date": "2028-04-15",
+      "senderId": "SA7",
+      "displayName": "Sol Vega",
+      "recipientId": "RCV7",
+      "paise": 4500000
+    },
+    {
+      "rowId": "K73",
+      "transactionId": "TX72",
+      "date": "2028-04-15",
+      "senderId": "SA7",
+      "displayName": "Sol Vega",
+      "recipientId": "RCV7",
+      "paise": 4500100
+    },
+    {
+      "rowId": "K74",
+      "transactionId": "TX73",
+      "date": "2028-04-30",
+      "senderId": "SB7",
+      "displayName": "Ana Quill",
+      "recipientId": "RCV7",
+      "paise": 1200000
+    },
+    {
+      "rowId": "K75",
+      "transactionId": "TX74",
+      "date": "2028-03-31",
+      "senderId": "SA7",
+      "displayName": "Sol Vega",
+      "recipientId": "RCV7",
+      "paise": 800000
+    },
+    {
+      "rowId": "K76",
+      "transactionId": "TX75",
+      "date": "2028-04-20",
+      "senderId": "SA7",
+      "displayName": "Sol Vega",
+      "recipientId": "RCV8",
+      "paise": 650000
+    },
+    {
+      "rowId": "K77",
+      "transactionId": "TX71",
+      "date": "2028-04-02",
+      "senderId": "SA7",
+      "displayName": "Sol Vega",
+      "recipientId": "RCV8",
+      "paise": 3000000
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "E71",
+      "type": "ownership",
+      "senderId": "SA7",
+      "personId": "PA7",
+      "from": "2028-04-01",
+      "to": "2028-04-30"
+    },
+    {
+      "rowId": "E72",
+      "type": "relationship",
+      "personId": "PA7",
+      "recipientPersonId": "PR7",
+      "role": "sibling",
+      "from": "2028-04-01",
+      "to": "2028-04-30"
+    },
+    {
+      "rowId": "E73",
+      "type": "ownership",
+      "senderId": "SB7",
+      "personId": "PB7",
+      "from": "2028-04-01",
+      "to": "2028-04-30"
+    },
+    {
+      "rowId": "E74",
+      "type": "relationship",
+      "personId": "PB7",
+      "recipientPersonId": "PR7",
+      "role": "other",
+      "from": "2028-04-01",
+      "to": "2028-04-30"
+    },
+    {
+      "rowId": "E75",
+      "type": "assertion",
+      "transactionId": "TX72",
+      "claim": "Both rows are the same gift.",
+      "from": "2028-04-01",
+      "to": "2028-04-30"
+    }
+  ]
+}

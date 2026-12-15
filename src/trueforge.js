@@ -1,3 +1,4 @@
+import { bankMetrics } from './bank/metrics.js';
 import { bankTrace } from './bank/trace.js';
 import { bankTools, reviewText } from './bank/tools.ts';
 import { checkNote } from './note-trace.js';
@@ -81,9 +82,22 @@ export async function launchSession(instruction, send = request, name = agent.na
 // The dedicated session starts with one submitted turn. Do not expose model text,
 // tool payloads or approval messages through this compact status endpoint.
 export async function sessionProgress(agentUrl, snapshot, send = request) {
-  const path = new URL(agentUrl).pathname;
+  const target = new URL(agentUrl);
+  if (target.origin !== forge || target.username || target.password || target.search || target.hash) {
+    throw new Error('Unexpected session origin or parameters.');
+  }
+  const path = target.pathname;
   if (!/^\/sessions\/[a-zA-Z0-9_-]+$/.test(path)) throw new Error('Invalid session link.');
   const entries = await send(path.slice(1) + '/events');
+  if (!Array.isArray(entries) || entries.some(e => !e?.event || typeof e.event.type !== 'string')) {
+    throw new Error('Incomplete session event feed.');
+  }
+  if (snapshot?.handle) {
+    const turns = new Set(entries.map(entry => entry.turn_id));
+    if (turns.size > 1 || entries.filter(e => e.event.type === 'turn.created').length > 1) {
+      throw new Error('Expected a single bank review turn.');
+    }
+  }
   const events = entries.map(entry => entry.event).toReversed();
   const start = events.find(e => e.type === 'turn.created');
   const state = events.findLast(e => e.type === 'turn.created' || e.type === 'turn.update' || e.type === 'turn.done');
@@ -97,6 +111,7 @@ export async function sessionProgress(agentUrl, snapshot, send = request) {
     status: state?.state?.status ?? 'unknown',
     decision: bank ? bank.decision : approval?.approval?.status ?? null,
     verification: completed ? (bank?.verification ?? (loan ? checkNote : verifyTrace)(events, snapshot)) : null,
+    ...(bank ? bankMetrics(events, bank.decision) : {}),
     ...(completed && bank ? { textMatches: clean(state.state?.output?.content) === clean(reviewText(snapshot)) } : {}),
     ...(loan ? { textMatches: clean(state.state?.output?.content) === clean(snapshot.reviewText) } : {}),
     hasSummary: state?.type === 'turn.done' ? Boolean(state.state?.output?.content?.trim()) : null,

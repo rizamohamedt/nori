@@ -99,11 +99,18 @@ function readSource(source: string) {
   }
 }
 
+// A marker is part of the original bytes used for limits, retries and filing hashes.
+// Ignore exactly one at the start of the JSON view.
+export function packetJson(source: string): string {
+  return source.startsWith('\uFEFF') ? source.slice(1) : source;
+}
+
 export function parsePacket(source: string): Packet {
   if (typeof source !== 'string' || Buffer.byteLength(source, 'utf8') > 131072) {
     reject('', 'Expected a JSON document up to 128 KiB.');
   }
-  const { data, pointers } = readSource(source);
+  const json = packetJson(source);
+  const { data, pointers } = readSource(json);
   const packet = checkObject(data, '', ['caseId', 'recipientId', 'recipientPersonId', 'from', 'to',
     'alertReason', 'flaggedIds', 'credits', 'evidence']);
   checkPeriod(packet, '');
@@ -121,7 +128,7 @@ export function parsePacket(source: string): Packet {
     checkDay(row.date, path + '/date');
     // Reject decimal or exponent notation even if JSON.parse rounded it to an integer.
     const location = pointers[path + '/paise'];
-    const token = source.slice(location.value.pos, location.valueEnd.pos);
+    const token = json.slice(location.value.pos, location.valueEnd.pos);
     if (!/^[1-9][0-9]*$/.test(token) || typeof row.paise !== 'number' || row.paise > 10_000_000_000) {
       reject(path + '/paise', 'Use an integer from 1 to 10000000000 written in decimal digits.');
     }

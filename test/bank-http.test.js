@@ -25,7 +25,16 @@ async function fixture(t, options = {}) {
   const load = async name => request('/api/bank', await sample(name), 201);
   const view = handle => request('/api/bank/' + handle);
   const decide = (handle, body, status) => request('/api/bank/' + handle + '/decision', body, status);
-  return { request, sample, load, view, decide };
+  async function retry(key, packet, status = 200) {
+    const result = await fetch(origin + '/api/bank', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': key },
+      body: JSON.stringify(packet),
+    });
+    assert.equal(result.status, status);
+    assert.equal(result.headers.get('idempotency-replayed'), status === 200 ? 'true' : null);
+    return result.json();
+  }
+  return { request, sample, load, view, decide, retry };
 }
 
 test('bank intake counts UTF-8 bytes and rejects invalid packets before launch', async t => {
@@ -172,4 +181,187 @@ test('approval files only the exact preview, with identical MCP and HTTP receipt
   assert.ok(reviewText.includes(receipt.receiptId));
   assert.deepEqual(readBack, receipt);
   assert.deepEqual((await view(loaded.handle)).receipt, receipt);
+});
+
+test('bank case and readback expose the same reconciled exposure without attributing by name', async t => {
+  const { load, view } = await fixture(t);
+  const { handle, analysis } = await load('decoy');
+  assert.deepEqual((await view(handle)).analysis, analysis);
+  assert.equal(analysis.flagged.ledgerPaise, 16000000);
+  assert.equal(analysis.unflagged.count, 0);
+  assert.equal(analysis.collisions.length, 1);
+  assert.deepEqual(analysis.collisions[0].senderIds, ['AC1', 'AC2']);
+  assert.equal(analysis.requests[0].paise, 4000000);
+  const conflict = await load('conflict');
+  assert.equal(conflict.analysis.checks.withheldRows, 2);
+  assert.equal(conflict.analysis.flagged.ledgerPaise, 12000000);
+});
+
+test('export is limited to a confirmed filing and omits case handles and untrusted prose', async t => {
+  const { request, sample, decide } = await fixture(t);
+  const packet = await sample('decoy');
+  packet.alertReason = packet.credits[0].displayName = 'synthetic-private-text';
+  for (const decision of ['deny', 'approve']) {
+    const { handle, preview } = await request('/api/bank', packet, 201);
+    const url = '/api/bank/' + handle + '/filing.json';
+    await request(url, undefined, 422);
+    const { receipt, exportDigest } = await decide(handle, { proposalId: preview.proposalId, decision });
+    if (decision === 'deny') {
+      await request(url, undefined, 422);
+      continue;
+    }
+    const result = await request(url);
+    assert.equal(exportDigest, createHash('sha256').update(JSON.stringify(result)).digest('hex'));
+    assert.equal(result.mode, 'rehearsal');
+    assert.equal(result.content.status, 'unresolved');
+    assert.equal(result.content.alertDisposition, 'open');
+    assert.equal(result.content.fundsOrigin, 'unverified');
+    assert.equal(result.receipt.reportDigest, createHash('sha256').update(JSON.stringify(result.content)).digest('hex'));
+    assert.deepEqual(result.receipt, receipt);
+    assert.ok(!JSON.stringify(result).includes(handle));
+    assert.ok(!JSON.stringify(result).includes('synthetic-private-text'));
+    assert.deepEqual(await request(url), result);
+  }
+});
+
+test('bank snapshots present the ordered history without turning reads into events', async t => {
+  const { load, view, decide } = await fixture(t);
+  for (const decision of ['approve', 'deny']) {
+    const { handle, preview, history } = await load('ordinary');
+    assert.deepEqual(history.map(e => e.event), ['loaded', 'previewed']);
+    const result = await decide(handle, { decision, proposalId: preview.proposalId });
+    assert.deepEqual(result.history.slice(0, 2), history);
+    assert.equal(result.history[2].event, decision === 'approve' ? 'filed' : 'denied');
+    assert.equal(result.history[2].previousHash, history[1].hash);
+    assert.deepEqual((await view(handle)).history, result.history);
+  }
+});
+
+test('ambiguous approval envelopes cannot silently select a decision', async t => {
+  const { load, request, view } = await fixture(t);
+  const { handle, preview } = await load('ordinary');
+  const body = '{"decision":"deny","deci\\u0073ion":"approve","proposalId":"' + preview.proposalId + '"}';
+  await request('/api/bank/' + handle + '/decision', body, 400);
+  assert.equal((await view(handle)).receipt.status, 'pending');
+  const live = await runtime(t);
+  const { session } = await live.open('ordinary');
+  await live.request('/bank-mcp',
+    '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"inspect_case","name":"read_receipt"}}',
+    400, session.secret);
+});
+
+test('expired live connectors lose access while durable case readback survives', async t => {
+  let now = 0;
+  let key;
+  const { request, load, view } = await fixture(t, {
+    token: randomUUID(), bankNow: () => now,
+    async launchBank(_instruction, secret) {
+      key = secret;
+      return { agentUrl: 'http://127.0.0.1:18891/sessions/test' };
+    },
+  });
+  const s = await load('ordinary');
+  const list = { id: 1, jsonrpc: '2.0', method: 'tools/list' };
+  now = 3599999;
+  await request('/bank-mcp', list, 200, key);
+  now++;
+  await request('/bank-mcp', list, 401, key);
+  const saved = await view(s.handle);
+  assert.equal(saved.agentUrl, null);
+  assert.deepEqual(saved.report, s.report);
+  assert.deepEqual(saved.receipt, s.receipt);
+});
+
+test('keyed upload retains the same approval result and rejects changed input bytes', async t => {
+  const { sample, decide, retry } = await fixture(t);
+  const key = randomUUID();
+  const packet = await sample('ordinary');
+  const loaded = await retry(key, packet, 201);
+  const result = await decide(loaded.handle, { proposalId: loaded.preview.proposalId, decision: 'approve' });
+  const replay = await retry(key, packet);
+  assert.deepEqual(replay, result);
+  assert.ok(!JSON.stringify(replay).includes(key));
+  await retry(key, { ...packet, alertReason: 'different' }, 409);
+  assert.notEqual((await retry(randomUUID(), packet, 201)).handle, loaded.handle);
+});
+
+test('an ambiguous live launch returns the same session and cannot trigger a duplicate turn', async t => {
+  const launchBank = t.mock.fn(async () => ({ agentUrl: 'http://127.0.0.1:18891/sessions/test', uncertain: true }));
+  const { sample, retry } = await fixture(t, { token: randomUUID(), launchBank });
+  const packet = await sample('decoy');
+  const key = randomUUID();
+  const loaded = await retry(key, packet, 201);
+  const attempts = await Promise.all(Array.from({ length: 5 }, () => retry(key, packet)));
+  for (const entry of attempts) assert.deepEqual(entry, loaded);
+  assert.equal(launchBank.mock.callCount(), 1);
+});
+
+test('benchmark observation reports a native veto without reconciling it or invoking a write', async t => {
+  const { request, open, view } = await runtime(t);
+  const { loaded, session, call } = await open('ordinary');
+  await call('inspect_case');
+  await call('inspect_evidence');
+  await call('preview_report', { actionId: 'review' });
+  session.decision = 'deny';
+  const url = '/api/bank/' + loaded.handle + '/observation';
+  const sample = await request(url);
+  assert.equal(sample.progress.decision, 'deny');
+  assert.equal(sample.receipt.status, 'pending');
+  assert.equal((await request(url)).history.length, 2);
+  await request(url, { decision: 'approve' }, 404);
+  assert.equal((await view(loaded.handle)).receipt.status, 'denied');
+});
+
+test('hypothetical evidence removal never edits a filed report or changes its receipt', async t => {
+  const { request, load, decide, view } = await fixture(t);
+  const { handle, digest, preview } = await load('ordinary');
+  const filed = await decide(handle, { decision: 'approve', proposalId: preview.proposalId });
+  const url = '/api/bank/' + handle + '/sensitivity';
+  const projection = await request(url);
+  assert.equal(projection.handle, handle);
+  assert.equal(projection.digest, digest);
+  assert.equal(projection.ledgerPaise, 16000000);
+  assert.equal(projection.rows.find(r => r.rowId === 'O1').deltaFamilyPaise, -16000000);
+  assert.equal(projection.rows.find(r => r.rowId === 'R1').affected.length, 4);
+  await request(url, { remove: 'O1' }, 404);
+  assert.deepEqual(await view(handle), filed);
+});
+
+test('preflight evaluates the exact draft without creating a case, launch or preview', async t => {
+  const launchBank = t.mock.fn(() => assert.fail('no launch expected'));
+  const { sample, request } = await fixture(t, { token: randomUUID(), launchBank });
+  const packet = await sample('decoy');
+  packet.alertReason = 'sensitive-synthetic-text';
+  const draft = JSON.stringify(packet, null, 2);
+  const result = await request('/api/bank/preflight', draft);
+  assert.equal(result.digest, createHash('sha256').update(draft).digest('hex'));
+  assert.deepEqual(Object.keys(result).sort(), ['digest', 'valid', 'warnings']);
+  assert.ok(result.warnings.some(w => w.code === 'missing_owner'));
+  assert.ok(!JSON.stringify(result).includes(packet.alertReason));
+  const failed = await request('/api/bank/preflight', draft.replace('4000000', '1.5'));
+  assert.equal(failed.valid, false);
+  assert.equal(failed.error.code, 'invalid_paise');
+  assert.ok(failed.error.line > 0);
+  assert.equal(launchBank.mock.callCount(), 0);
+});
+
+test('paired revisions require both original handles and the same recipient and period', async t => {
+  const { request, load, view, sample } = await fixture(t);
+  const a = await load('ordinary');
+  const b = await load('decoy');
+  const compare = (id, status = 200) => request('/api/bank/compare', { original: a.handle, revised: id }, status);
+  const result = await compare(b.handle);
+  assert.deepEqual(result.inputDigest, { before: a.digest, after: b.digest });
+  assert.equal(result.change.ledgerPaise, 0);
+  assert.equal(result.change.familyPaise, -4000000);
+  assert.ok(!JSON.stringify(result).includes(a.handle));
+  assert.ok(!JSON.stringify(result).includes(a.packet.alertReason));
+  await compare(a.handle, 400);
+  await compare(a.packet.caseId, 400);
+  for (const patch of [{ caseId: 'OTHER' }, { recipientPersonId: 'P8' }, { to: '2026-12-20' }]) {
+    const other = await request('/api/bank', { ...await sample('ordinary'), ...patch }, 201);
+    await compare(other.handle, 409);
+  }
+  assert.deepEqual(await view(a.handle), a);
+  assert.deepEqual(await view(b.handle), b);
 });

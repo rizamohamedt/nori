@@ -12,7 +12,7 @@ function html(parts, ...args) {
   return new Markup(parts.reduce((out, part, i) => out + part + escape(args[i]), ''))
 }
 
-const $ = selector => document.querySelector(selector)
+const $ = selector => globalThis.document?.querySelector(selector)
 const inspector = $('#inspector')
 const choices = { ordinary:'Ordinary', decoy:'Same name', conflict:'Conflicting rows' }
 const verdicts = {
@@ -35,41 +35,71 @@ const delta = amount => (amount > 0 ? '+' : '') + money(amount)
 const unique = ids => [...new Set(ids)]
 const linked = t => t.verdict === 'family'
 const rowsFor = t => [...t.creditIds, ...t.ownerIds, ...t.relationshipIds, ...t.assertionIds]
-const parse = raw => { try { return JSON.parse(raw) } catch { return null } }
+const parse = raw => { try { return JSON.parse(raw.replace(/^\uFEFF/, '')) } catch { return null } }
 const limit = 128 * 1024
 
-async function request(url, body, text = false) {
-  const response = await fetch(url, body === undefined ? {} : {
-    method:'POST', headers:{'Content-Type':'application/json'}, body
+async function request(url, body, text = false, requestKey) {
+  const response = await fetch(url, {
+    signal:AbortSignal.timeout(requestKey ? 150000 : 30000),
+    ...(body === undefined ? {} : {
+      method:'POST', body,
+      headers:{'Content-Type':'application/json', ...(requestKey ? {'Idempotency-Key':requestKey} : {})}
+    })
   })
   if (!response.ok) {
     const detail = await response.json().catch(() => null)
-    throw new Error(detail?.error || 'The local service could not complete this request.')
+    const error = new Error(detail?.error || 'The local service could not complete this request.')
+    error.status = response.status
+    throw error
   }
-  return text ? response.text() : response.json()
+  if (text) return response.text()
+  const data = await response.json()
+  if (requestKey && response.headers.get('idempotency-replayed')==='true') data.replayed = true
+  return data
 }
 
+let runtimeMode
 function modeLabel(live) {
-  $('#mode').textContent = live ? 'TrueForge · Local evidence view' : 'Local rehearsal · No AI'
+  const provider = runtimeMode?.provider
+  const model = provider === 'gateway' ? 'Gateway' : provider === 'ollama' ? 'Ollama' : 'Live session'
+  const evidence = runtimeMode?.ontology === 'rust' ? 'Rust' : 'TypeScript'
+  const label = live ? 'TrueForge · ' + model : 'Local rehearsal · No AI'
+  $('#mode').textContent = runtimeMode?.ontology ? label + ' · ' + evidence : label
 }
 
-function setDraft(c, text, name) {
+export function setDraft(c, text, name) {
+  c.requestKey = null
+  c.preflight = null
   c.draft = text
   c.name = name
   c.data = null
   c.flagOnly = false
+  c.filter = c.query = ''
   c.denied = c.unknown = false
   c.error = ''
 }
 
 async function perform(c, message, work) {
   if (c.busy) return
+  const focused = document.activeElement
+  const owned = c.el.contains(focused)
+  const inReview = focused.closest('.review')
+  const oldAction = focused.dataset.act
   c.busy = message
   c.error = ''
   render(c)
   try { await work() }
   catch (error) { c.error = error.message }
-  finally { c.busy = false; render(c) }
+  finally {
+    c.busy = false
+    render(c)
+    // Do not pull focus away from a different panel while its analyst works.
+    if (owned && document.activeElement===document.body) {
+      const target = c.error ? '.failure' : inReview ? '.review' :
+        oldAction==='run' ? '.alert' : '[data-act=run]'
+      c.el.querySelector(target)?.focus({preventScroll:true})
+    }
+  }
 }
 
 function sample(c, key) {
@@ -88,27 +118,88 @@ function readFile(c, file) {
   })
 }
 
+// An ambiguous submission may already have a native session. Preserve its
+// client key in this tab until acknowledgement or an explicit draft replacement.
+export async function submitDraft(c) {
+  c.requestKey ??= crypto.randomUUID()
+  try {
+    const data = await request('/api/bank',c.draft,false,c.requestKey)
+    const bytes = new TextEncoder().encode(c.draft)
+    if (await sha256(bytes) !== data.digest) throw new Error('Input digest mismatch. Check the original packet.')
+    c.requestKey = null
+    return data
+  } catch (error) {
+    if ([400,413,415,422].includes(error.status)) c.requestKey = null
+    throw error
+  }
+}
+
 function run(c) {
   perform(c,'Reviewing packet…',async () => {
     if (!c.draft.trim() || new TextEncoder().encode(c.draft).length > limit)
       throw new Error('Provide a UTF-8 JSON packet of up to 128 KiB.')
-    c.data = await request('/api/bank',c.draft)
+    c.data = await submitDraft(c)
     c.previous = null
     modeLabel(c.data.live)
   })
 }
 
+// Keep the last confirmed snapshot on a failed refresh. A changed proposal
+// or receipt cannot be presented as a continuation of the original decision.
+export function consistentUpdate(current, next) {
+  if (next.handle !== current.handle || next.digest !== current.digest || next.live !== current.live) return false
+  const {receipt,preview} = next
+  if (current.preview && (!preview || ['proposalId','status','expiresAt','reportDigest'].some(
+    key => current.preview[key] !== preview[key]))) return false
+  if (preview?.digest && preview.digest !== current.digest) return false
+  if (current.receipt.status === 'denied' && receipt.status !== 'denied') return false
+  if (current.receipt.applied && (!receipt.applied || receipt.receiptId !== current.receipt.receiptId ||
+      receipt.reportId !== current.receipt.reportId)) return false
+  if (!receipt.applied) return true
+  return Boolean(preview && receipt.reportId && receipt.receiptId && receipt.digest === current.digest &&
+    receipt.status === preview.status && receipt.proposalId === preview.proposalId &&
+    receipt.reportDigest === preview.reportDigest)
+}
+
+export function previewExpired(data, now = Date.now()) {
+  if (!data?.preview || data.receipt.status !== 'pending') return false
+  const end = Date.parse(data.preview.expiresAt)
+  return !Number.isFinite(end) || now >= end
+}
+
+// The server is authoritative. Check again at the click boundary in case
+// the tab slept across the deadline and its wake-up timer fired late.
+function watchDeadline(c) {
+  clearTimeout(c.timer)
+  if (!c.data?.preview || c.data.receipt.status !== 'pending' || c.busy) return
+  const check = () => {
+    if (previewExpired(c.data)) {
+      const alert = c.el.querySelector('[data-expiry]')
+      if (alert) alert.hidden = false
+      const approve = c.el.querySelector('[data-act=approve]')
+      if (approve) approve.disabled = true
+    } else {
+      c.timer = setTimeout(check, Math.min(600000, Date.parse(c.data.preview.expiresAt) - Date.now()))
+    }
+  }
+  check()
+}
+
 function update(c, decision) {
   const {handle,live,preview,receipt} = c.data
+  if (decision === 'approve' && previewExpired(c.data)) return watchDeadline(c)
   if (decision && (live || !preview || receipt.applied || c.denied || c.unknown)) return
   perform(c, decision ? 'Checking decision…' : 'Reading receipt…', async () => {
-    if (decision === 'approve') c.unknown = true
+    if (decision) c.unknown = true
     const url = '/api/bank/'+encodeURIComponent(handle)
     const next = decision ? await request(url+'/decision',JSON.stringify({
       proposalId:preview.proposalId, decision
     })) : await request(url)
-    if (next.handle !== handle || next.digest !== c.data.digest) throw new Error('Snapshot mismatch. Inspect the original session.')
-    c.data = next
+    if (!consistentUpdate(c.data,next)) {
+      c.unknown = true
+      throw new Error('Snapshot or receipt mismatch. Showing the last confirmed state. Inspect the original session.')
+    }
+    c.data = {...next, replayed:c.data.replayed}
     if (decision === 'deny') c.denied = true
     c.unknown = false
   })
@@ -134,6 +225,31 @@ function ribbon(c) {
       ${data ? action('new','Change file','quiet') : action('reset','Reset','quiet')}
     </div>
   </div>`
+}
+
+export function validationPanel(result) {
+  if (!result) return ''
+  const findings = result.valid ? result.warnings : [result.error]
+  const title = !result.valid ? 'Correct this draft before review'
+    : findings.length ? 'Valid input with review items' : 'Input checks passed'
+  return html`<div class="validation" role="status">
+    <b>${title}</b>
+    ${findings.map(f=>html`<details ${!result.valid?'open':''}>
+      <summary>${f.code.replaceAll('_',' ')} ${f.line ? '· line '+f.line+(f.column?' column '+f.column:''):''}</summary>
+      <code>${f.pointers.filter(Boolean).join(' · ') || 'Packet'}</code>
+    </details>`)}
+    <small>No case started. No data filed.</small>
+  </div>`
+}
+
+async function checkDraft(c) {
+  return perform(c,'Checking input…',async () => {
+    const bytes = new TextEncoder().encode(c.draft)
+    if (!bytes.length || bytes.length > limit) throw new Error('Choose a packet up to 128 KiB.')
+    const result = await request('/api/bank/preflight',c.draft)
+    if (result.digest !== await sha256(bytes)) throw new Error('The input check did not match this draft.')
+    c.preflight = result
+  })
 }
 
 function intake(c) {
@@ -166,8 +282,11 @@ function intake(c) {
         <span>Drop a JSON file or browse<small>Synthetic input only · 128 KiB max</small></span>
       </button>
       <input type="file" accept=".json,application/json" hidden>
+      ${c.draft ? action('preflight','Check input without starting a case','text') : ''}
+      ${validationPanel(c.preflight)}
       ${c.previous ? action('previous','Return to previous report','text') : ''}
-      ${action('run','Run case '+c.slot+'  →','primary run')}
+      ${c.requestKey ? html`<small class="warn">Review unconfirmed. Retrying this draft keeps the same request key. Replacing the draft starts a separate case.</small>` : ''}
+      ${action('run',c.requestKey?'Retry case '+c.slot:'Run case '+c.slot+'  →','primary run')}
     </div>`
 }
 
@@ -212,12 +331,65 @@ function sourceRecord(data, id) {
       <h3>${row.rowId} · ${row.type === 'assertion' ? 'Customer assertion · unverified' : row.type || 'Ledger credit'}</h3>
       ${row.from ? html`<p>Effective ${row.from} to ${row.to}</p>` : ''}
       ${recordGrid(row,'/'+table+'/'+index)}
+      ${table==='evidence'?html`<button class="text" data-impact="${id}" data-snapshot="${data.handle}" aria-expanded="false">What depends on this evidence?</button>
+        <div class="impact" aria-live="polite" hidden></div>`:''}
     </section>`
   }
   const segments = id.split('/').slice(1)
   let value = packet
   for (const key of segments) value = Object.hasOwn(value || {},key) ? value[key] : undefined
   return html`<section class="record"><h3>${id}</h3><pre>${JSON.stringify(value,null,2)}</pre></section>`
+}
+
+const impacts = new WeakMap()
+
+export function impactDetail(data,result,id) {
+  const row = result.rows.find(item=>item.rowId===id)
+  if (!row || !result.digest || !result.handle || result.digest!==data.digest || result.handle!==data.handle ||
+      result.ledgerPaise!==data.report.ledgerPaise || result.familyPaise!==data.report.familyPaise ||
+      result.partial!==data.report.partial) throw new Error('Sensitivity snapshot mismatch.')
+  const explanation = {
+    verdict_change:'Transfer classifications would change.',
+    redundant_support:'The remaining evidence supports the same classifications.',
+    assertion_only:'This statement supplies context only and cannot prove a relationship.',
+    unused:'No counted transfer relies on this row.'
+  }
+  return html`
+    <h3>Hypothetical review without ${row.rowId}</h3>
+    <p>${explanation[row.effect]} Original transfers citing this row · ${row.supportCount}.</p>
+    <p>Documented family · ${money(result.familyPaise)} → ${money(result.familyPaise+row.deltaFamilyPaise)} (${delta(row.deltaFamilyPaise)})</p>
+    ${row.gainedFamilyPaise && row.lostFamilyPaise ? html`
+      <p class="warn">Changes in both directions. Newly linked · ${money(row.gainedFamilyPaise)}. No longer linked · ${money(row.lostFamilyPaise)}.</p>`:''}
+    <p>Counted amount stays ${money(result.ledgerPaise)}${result.partial?' (partial)':''}.</p>
+    ${row.conflictsRemoved.length?html`<p class="warn">Removing a record would hide a conflict on ${row.conflictsRemoved.join(', ')}. Reconcile all originals before drawing a conclusion.</p>`:''}
+    ${row.affected.map(t=>html`<p><b>${t.transactionId} · ${money(t.paise)}</b> [${t.creditIds.join(', ')}]<br>
+      ${verdicts[t.from]} → ${verdicts[t.to]}</p>`)}
+    <small>Single-row simulation. Effects can overlap. Do not add them. The original evidence, report and register are unchanged.</small>`
+}
+
+async function showImpact(button) {
+  const detail = button.nextElementSibling
+  const data = cases.find(c=>c.data?.handle===button.dataset.snapshot)?.data
+  if (!data) return
+  if (!detail.hidden) {
+    detail.hidden = true
+    button.setAttribute('aria-expanded','false')
+    return
+  }
+  detail.hidden = false
+  detail.textContent = 'Replaying the evidence check…'
+  button.setAttribute('aria-expanded','true')
+  button.disabled = true
+  try {
+    if (!impacts.has(data)) impacts.set(data,request('/api/bank/'+encodeURIComponent(data.handle)+'/sensitivity'))
+    const result = await impacts.get(data)
+    if (button.isConnected) detail.innerHTML = impactDetail(data,result,button.dataset.impact).value
+  } catch {
+    impacts.delete(data)
+    detail.textContent = 'Cannot verify the simulation for this packet. Use the original report.'
+  } finally {
+    button.disabled = false
+  }
 }
 
 function trace(data,t) {
@@ -236,13 +408,43 @@ function trace(data,t) {
     ${sourceRecord(data,'/recipientPersonId')}`
 }
 
+export function transferSelection(report,{flagOnly,filter,query}) {
+  const term = query?.trim()
+  const indexes = new Set()
+  let paise = 0
+  report.transfers.forEach((t,index)=>{
+    if (flagOnly && !t.flagged) return
+    if (filter && (filter==='remainder' ? linked(t) : filter!==t.verdict)) return
+    if (term && ![t.transactionId,t.senderId,t.personId,t.date,...rowsFor(t)].some(v=>v?.includes(term))) return
+    indexes.add(index)
+    paise += t.paise
+  })
+  return {indexes,paise}
+}
+
+function filterLedger(c) {
+  const {report} = c.data
+  const {indexes,paise} = transferSelection(report,c)
+  for (const row of c.el.querySelectorAll('.transfer')) row.hidden = !indexes.has(Number(row.dataset.trace))
+  c.el.querySelector('[data-subtotal]').textContent = indexes.size
+    ? indexes.size+' of '+report.transfers.length+' shown · '+money(paise)+' in view'
+    : 'No counted transfers in this view.'
+}
+
 function ledger(c) {
   const {report} = c.data
+  const options = {'':'All results',remainder:'Other or unverified', ...verdicts}
   return html`<section class="block timeline">
     <div class="bar"><h3>Counted transfers</h3>
       <label><input type="checkbox" data-flag ${c.flagOnly?'checked':''}> Flagged only</label></div>
-    ${report.transfers.filter(t=>!c.flagOnly || t.flagged).length ? '' : html`<p>No counted transfers in this view.</p>`}
-    ${report.transfers.map((t,i)=>c.flagOnly && !t.flagged ? '' : html`
+    <div class="filters">
+      <input type="search" aria-label="Find ID or booking date, case sensitive" placeholder="ID or YYYY-MM-DD" value="${c.query}" data-query autocomplete="off" spellcheck="false">
+      <select data-filter aria-label="Filter by evidence result">
+        ${Object.entries(options).map(([value,label])=>html`<option value="${value}" ${c.filter===value?'selected':''}>${label}</option>`)}
+      </select>
+    </div>
+    <small data-subtotal aria-live="polite"></small>
+    ${report.transfers.map((t,i)=>html`
       <button class="transfer" data-trace="${i}">
         <span class="date"><b>${t.flagged?'⚑ ':''}${t.transactionId}</b><small>${t.date}</small></span>
         <span><b>${t.senderId}</b><small>${namesFor(c.data,t).join(', ') || 'No display name'}</small></span>
@@ -254,7 +456,7 @@ function ledger(c) {
   </section>`
 }
 
-function extras({packet,report}) {
+function extras({packet,report,analysis}) {
   const {exclusions,missingFlags,unusedEvidenceIds} = report
   return html`<section class="block extras">
     <h3>Outside the total</h3>
@@ -264,29 +466,106 @@ function extras({packet,report}) {
     ${exclusions.map(issue=>html`<div><b>${issue.transactionId}</b>
       ${packet.flaggedIds.includes(issue.transactionId)?' · Flagged':''} · ${exclusionLabels[issue.reason]}
       ${refs(issue.creditIds)}</div>`)}
-    ${unusedEvidenceIds.length?html`<h3>Unused evidence</h3>${refs(unusedEvidenceIds)}`:''}
+    ${unusedEvidenceIds.length?html`<div class="bar">
+      <h3>Unused evidence</h3>
+      ${analysis?.coverage?.length?html`<button class="text" data-panel="coverage" aria-haspopup="dialog">Why unused? ↗</button>`:''}
+    </div>${refs(unusedEvidenceIds)}`:''}
   </section>`
 }
 
-function controls(c) {
+function timeline(entries) {
+  if (!entries?.length) return ''
+  const labels = {loaded:'Packet loaded',previewed:'Report previewed',denied:'Filing denied',
+    filed:'Report filed',imported:'Earlier snapshot imported'}
+  return html`<details class="events"><summary>Register history · ${entries.length}</summary>
+    <p>Local events in UTC. An import records migration time. Earlier actions may predate this history.</p>
+    <ol>${entries.map(e=>html`<li>
+      <b>${labels[e.event] || e.event}</b>
+      <time datetime="${e.at}">${e.at}</time>
+      <details><summary>Event ${e.sequence} digests</summary>
+        <small>SHA-256 <code>${e.hash}</code></small>
+        <small>Previous <code>${e.previousHash ?? 'First recorded event'}</code></small>
+      </details>
+    </li>`)}</ol>
+  </details>`
+}
+
+function metrics(progress) {
+  const measured = [
+    ['Processing',progress.processingSeconds,'s'],
+    ['Approval wait',progress.reviewSeconds,'s'],
+    ['Tool calls',progress.toolCalls,''],
+    ['Model calls',progress.modelCalls,'']
+  ].filter(([,value])=>Number.isFinite(value))
+  return measured.length ? html`<dl class="timing">${measured.map(([label,value,unit])=>html`
+    <div><dt>${label}</dt><dd>${value}${unit}</dd></div>`)}</dl>` : ''
+}
+
+function fileCheck(digest) {
+  if (!digest) return ''
+  return html`<div class="file-check">
+    <small>Export file · SHA-256 <code>${digest}</code></small>
+    <p>Check a saved copy against this digest on this device. The file stays in this tab.</p>
+    ${action('verify','Check saved report','quiet')}
+    <input type="file" data-verify accept=".json,application/json" hidden>
+    <output aria-live="polite"></output>
+  </div>`
+}
+
+async function sha256(bytes) {
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+  return [...hash].map(byte=>byte.toString(16).padStart(2,'0')).join('')
+}
+
+export async function fileMatches(file,digest) {
+  if (file.size > 2*1024*1024) throw new Error('Select a Nori filing up to 2 MiB.')
+  return await sha256(await file.arrayBuffer())===digest
+}
+
+async function verifyFile(c,input) {
+  const panel = input.closest('.file-check')
+  const button = panel.querySelector('button')
+  const result = panel.querySelector('output')
+  const file = input.files[0]
+  input.value = ''
+  button.disabled = true
+  result.textContent = 'Checking file…'
+  try {
+    const match = await fileMatches(file,c.data.exportDigest)
+    result.textContent = match ? 'Exact byte match for this export.' : 'Digest mismatch. Do not rely on this copy.'
+    result.className = match?'ok':'warn'
+  } catch (error) {
+    result.textContent = 'File check unavailable. '+error.message
+    result.className = 'warn'
+  } finally {
+    button.disabled = false
+  }
+}
+
+export function controls(c) {
   const {live,agentUrl,preview,receipt,progress:p,uncertain,handle,digest,instruction} = c.data
   const denied = receipt.status === 'denied' || c.denied || p?.decision === 'deny'
   return html`<section class="block review" tabindex="-1">
     <div class="bar"><h3>Mock register</h3>${action('refresh','Refresh','quiet')}</div>
     ${live && agentUrl && /^https?:\/\//i.test(agentUrl) ? html`
       <a href="${agentUrl}" target="_blank" rel="noopener noreferrer">Open TrueForge session ↗</a>` : ''}
-    ${uncertain?html`<p role="alert">Session launch unconfirmed. Check TrueForge before continuing. Do not resubmit.</p>`:''}
+    ${c.data.replayed?html`<p role="status">Recovered the existing case after a retry. Refresh its receipt before deciding.</p>`:''}
+    ${uncertain?html`<p role="alert">Session link unconfirmed or expired. Review the register before continuing. Do not resubmit.</p>`:''}
     ${receipt.applied ? html`
       <div class="receipt" role="status">
         <b>Receipt confirmed · ${receipt.status}</b>
-        <dl>${['reportId','receiptId','proposalId','digest'].map(key=>html`<div>
+        <dl>${['reportId','receiptId','proposalId','digest','reportDigest'].map(key=>html`<div>
           <dt>${key}</dt><dd>${receipt[key] || 'Unavailable'}</dd></div>`)}</dl>
-      </div>` : denied ? html`<p role="status"><b>Denied.</b> No report filed.</p>` :
-      c.unknown || p?.decision === 'allow' ? html`<p role="alert">Filing unconfirmed. Refresh to read the receipt before taking further action.</p>` :
+      </div>
+      <a class="export" href="/api/bank/${encodeURIComponent(handle)}/filing.json" download>Export filed report ↓</a>
+      <small>Keep the local evidence file private. Match its input and report digests to the receipt above.</small>
+      ${fileCheck(c.data.exportDigest)}` : denied ? html`<p role="status"><b>Denied.</b> No report filed.</p>` :
+      c.unknown || p?.decision === 'allow' ? html`<p role="alert">Decision unconfirmed. Refresh to read the receipt before taking further action.</p>` :
       html`
         ${preview ? html`<p>Proposed status · <b>${preview.status}</b></p>
           <small>Proposal ID · <code>${preview.proposalId}</code></small>
-          <small>Expires ${new Date(preview.expiresAt).toLocaleString()}</small>` : ''}
+          <small>Expires ${new Date(preview.expiresAt).toLocaleString()}</small>
+          <p role="alert" hidden data-expiry>Preview expired or deadline unavailable. Do not approve. Refresh the receipt and check for an existing filing before starting a new review.</p>` : ''}
         ${live ? html`<p>${preview ? 'Compare the proposal ID and input digest with the TrueForge preview. Choose Approve once or deny there, then refresh here to check the receipt.' : 'Refresh this panel after the agent previews its report. Compare the proposal ID and input digest before choosing Approve once or denying in TrueForge. Refresh again to check the receipt.'}</p>
           <small>Input digest · SHA-256 <code>${digest}</code></small>` :
           preview ? html`<div class="tools">
@@ -295,9 +574,12 @@ function controls(c) {
     ${p ? html`<p>TrueForge · ${p.status}
       ${p.seconds == null ? '' : ' · '+p.seconds+'s including review'}
       ${p.inputTokens==null || p.outputTokens==null?'':' · '+p.inputTokens+' input / '+p.outputTokens+' output tokens'}</p>
+      ${metrics(p)}
+      ${p.status==='unavailable' ? html`<p class="warn">Session status unavailable. Check the register and the original TrueForge tab. Do not resubmit.</p>` : ''}
       ${p.verification?html`<p>${p.verification}</p>`:''}
       ${p.hasSummary===false?html`<p class="warn">Final summary unavailable. Check the tool trace.</p>`:''}
       ${p.textMatches===false?html`<p class="warn">Model summary differs from the report. Use the source rows above.</p>`:''}` : ''}
+    ${timeline(c.data.history)}
     <details><summary>Snapshot and fixed instruction</summary>
       <small>Local snapshot · ${handle}</small>
       <small>SHA-256 · ${digest}</small>
@@ -306,12 +588,153 @@ function controls(c) {
   </section>`
 }
 
+const panels = {
+  scope: { label:'Flag scope', draw:scopePanel },
+  senders: { label:'Senders', draw:senderPanel },
+  days: { label:'By day', draw:dayPanel },
+  requests: { label:'Follow-ups', draw:requestsPanel },
+}
+
+export function analysisMenu(data) {
+  if (!data.analysis) return ''
+  return html`<section class="block analysis">
+    <div class="bar"><h3>Evidence breakdown</h3>
+      <small>${data.analysis.checks.rawRows} rows · ${data.analysis.checks.counted} counted transfers</small>
+    </div>
+    <div class="panels">${Object.entries(panels).map(([name,panel])=>
+      html`<button class="quiet" data-panel="${name}" aria-haspopup="dialog">${panel.label} ↗</button>`)}</div>
+  </section>`
+}
+
+function attribution(t) {
+  return html`<p>${t.count} counted · Family ${money(t.familyPaise)} · Other or unverified ${money(t.unattributedPaise)}</p>`
+}
+
+export function scopePanel({analysis:a}) {
+  const {checks:x} = a
+  return html`<div class="trace">
+    <b>${x.rawRows} credit rows accounted for</b>
+    <p>${x.counted} counted once + ${x.duplicateRows} repeat copies + ${x.withheldRows} withheld for conflict + ${x.excludedRows} outside scope.</p>
+  </div>
+  ${[a.flagged,a.unflagged].map((t,i)=>html`<section class="record">
+    <h3>${i?'Unflagged':'Flagged'} · ${money(t.ledgerPaise)}</h3>
+    ${attribution(t)}${refs(t.sources)}
+  </section>`)}
+  <h3>Supplied flags</h3>
+  ${a.flags.map(f=>html`<section class="record">
+    <b>${f.transactionId} · ${f.status}</b>${refs(f.sources)}
+  </section>`)}`
+}
+
+export function senderPanel({analysis:{senders,collisions}}) {
+  if (!senders.length) return html`<p>No sender accounts with counted credits.</p>`
+  return html`
+    <p>Shares use the counted total. Percentages are rounded to two decimals and can hide very small credits. Verify amounts against the cited rows.</p>
+    ${collisions.map(c=>html`<section class="record">
+      <h3 class="warn">Shared display name · <bdi>${c.displayName}</bdi></h3>
+      <p>${c.senderIds.join(', ')} remain separate accounts. The name cannot verify an owner.</p>
+      ${refs(c.sources)}
+    </section>`)}
+    ${senders.map(t=>html`<section class="record">
+      <div class="bar"><h3>${t.senderId} · ${money(t.ledgerPaise)}</h3><b>${(t.shareBps/100).toFixed(2)}%</b></div>
+      <svg class="distribution" width="100%" height="9" viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="${t.shareBps/100}" height="9" fill="#345872"/>
+      </svg>
+      ${attribution(t)}
+      <p>Documented owners on one or more dates · ${t.personIds.join(', ') || 'None'}</p>
+      ${refs(t.sources)}
+      ${t.owners?.length ? html`<details>
+        <summary>Ownership by booking date</summary>
+        <small>Only bookings with one documented owner appear below. Other dates remain unverified.</small>
+        ${t.owners.map(owner=>html`<p><b>${owner.personId} · ${money(owner.paise)}</b></p>
+          <small>${owner.dates.join(', ')}</small>${refs(owner.sources)}`)}
+      </details>`:''}
+    </section>`)}`
+}
+
+export function requestsPanel({analysis:{requests},report}) {
+  return html`<p>Read-only checklist for the analyst. Follow-ups apply to the listed records and dates. Nothing is sent to the customer.</p>
+    ${report.actions.map(action=>{
+      const rows = requests.filter(item=>item.reason===action.id)
+      return html`<section class="record">
+        <h3>${action.text}</h3>
+        ${rows.length ? rows.map(row=>html`
+          <p><b>${row.senderId}${row.personId ? ' · '+row.personId:''} · ${money(row.paise)}</b></p>
+          <small>${verdicts[row.reason]} · ${row.dates.join(', ')}</small>
+          ${refs(row.sources)}`) : refs(action.sources)}
+      </section>`
+    })}`
+}
+
+export function dayPanel({analysis:{days}}) {
+  if (!days.length) return html`<p>No dates with counted credits.</p>`
+  const peak = Math.max(...days.map(day=>day.ledgerPaise))
+  return html`
+    <p>Only dates with counted credits appear. Each bar is relative to the largest day. The running sum excludes withheld rows.</p>
+    <div class="key"><span>Family link</span><span>Other or unverified</span></div>
+    ${days.map(day=>html`<section class="record">
+      <div class="bar"><h3>${day.date}</h3><b>${money(day.ledgerPaise)}</b></div>
+      <svg class="distribution" width="100%" height="9" viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="${100*day.ledgerPaise/peak}" height="9" fill="#f1b668"/>
+        <rect width="${100*day.familyPaise/peak}" height="9" fill="#157458"/>
+      </svg>
+      ${attribution(day)}
+      <p>Flagged · ${money(day.flaggedPaise)} · Running sum ${money(day.cumulativePaise)}</p>
+      ${refs(day.sources)}
+    </section>`)}`
+}
+
+const coverageReasons = {
+  other_recipient:'Relationship points to a different recipient',
+  no_sender:'No counted credit from this sender account',
+  no_transaction:'No counted transfer with this transaction ID',
+  no_owner:'No counted booking with this documented owner',
+  expired:'Evidence ended before the candidate bookings',
+  future:'Evidence starts after the candidate bookings',
+  between_dates:'Evidence misses all candidate dates between bookings'
+}
+
+export function coveragePanel({analysis:{coverage}}) {
+  return html`<p>Evidence periods are inclusive. These records could not contribute to a counted transfer.</p>
+    ${coverage.map(row=>html`<section class="record">
+      <h3>${row.rowId} · ${coverageReasons[row.reason]}</h3>
+      <p>Effective ${row.from} to ${row.to}</p>
+      ${row.dates.length?html`<p>Candidate dates · ${row.dates.join(', ')}</p>`:''}
+      ${refs(row.sources)}
+    </section>`)}`
+}
+
+function inspectPanel(c, name) {
+  const {data} = c
+  const panel = name==='coverage' ? {label:'Unused evidence',draw:coveragePanel} : panels[name]
+  const {from,to,caseId} = data.packet
+  open('Case '+c.slot+' · '+panel.label,html`
+    <small>${caseId} · ${from} to ${to}</small>
+    ${data.report.partial?html`<p role="alert">Partial total. Conflicting duplicates are withheld.</p>`:''}
+    ${panel.draw(data)}`)
+  // References inside a drilldown always belong to that panel's own snapshot.
+  for (const group of inspector.querySelectorAll('.refs')) {
+    const detail = document.createElement('div')
+    group.after(detail)
+    detail.setAttribute('aria-live','polite')
+    for (const source of group.children) source.setAttribute('aria-expanded','false')
+    group.onclick = event => {
+      const button = event.target.closest('button[data-source]')
+      if (!button) return
+      const expanded = button.getAttribute('aria-expanded')==='true'
+      for (const sibling of group.children) sibling.setAttribute('aria-expanded','false')
+      button.setAttribute('aria-expanded',String(!expanded))
+      detail.innerHTML = expanded ? '' : sourceRecord(data,button.dataset.source).value
+    }
+  }
+}
+
 function outcome(c) {
   const {packet,report,preview} = c.data
   const top = preview?.action || report.actions[0]
   const rest = report.actions.filter(item=>item.id!==top?.id)
   return html`
-    <div class="alert">
+    <div class="alert" tabindex="-1">
       <div class="bar">
         <button class="text" data-act="header">Original alert ↗</button>
         <small>${c.data.receipt.applied?'Filed · alert open':'Alert open'}</small>
@@ -327,12 +750,22 @@ function outcome(c) {
       ${rest.length?html`<details><summary>More actions</summary>${rest.map(item=>html`<p>${item.text}</p>${refs(item.sources)}`)}</details>`:''}
     </div>`:''}
     ${report.partial || report.missingFlags.length ? extras(c.data):''}
+    ${analysisMenu(c.data)}
     ${ledger(c)}
     ${report.partial || report.missingFlags.length ? '':extras(c.data)}
-    ${controls(c)}`
+    ${controls(c)}
+    <nav class="case-jump" aria-label="Case ${c.slot} shortcuts">
+      <a href="#case-${c.key}">Back to case ${c.slot} ↑</a>
+      <a href="#case-${c.key==='a'?'b':'a'}">Go to case ${c.slot==='A'?'B':'A'}</a>
+    </nav>`
 }
 
-function lines({packet,report}) {
+// Compare the effective source fields, independently of array and JSON key order.
+// Only rows attached to this transaction participate in its change indicator.
+const recordKey = row => JSON.stringify(Object.keys(row).sort().map(k => [k,row[k]]))
+
+export function lines({packet,report}) {
+  const evidence = new Map(packet.evidence.map(row=>[row.rowId, recordKey(row)]))
   const groups = new Map()
   for(const row of packet.credits) {
     if (!groups.has(row.transactionId)) groups.set(row.transactionId,[])
@@ -343,12 +776,61 @@ function lines({packet,report}) {
     const t = report.transfers.find(t=>t.transactionId===id)
     const senders = unique(rows.map(r=>r.senderId)).sort()
     const names = unique(rows.map(r=>r.displayName).filter(Boolean)).sort()
-    const state = t ? verdicts[t.verdict] : rows.length ? 'Excluded' : 'Absent'
-    const keys = rows.map(row=>[row.senderId,row.recipientId,row.date,row.paise,row.displayName]).sort()
-    const sig = JSON.stringify([keys,state,t?.role,t?.personId,packet.flaggedIds.includes(id),
-      report.exclusions.filter(e=>e.transactionId===id).map(e=>e.reason).sort()])
-    return [id,{rows,t,senders,names,state,sig}]
+    const issues = report.exclusions.filter(e=>e.transactionId===id)
+    const state = t ? verdicts[t.verdict] : issues.some(e=>e.reason==='conflicting_duplicate')
+      ? 'Withheld' : rows.length ? 'Excluded' : 'Absent'
+    const flag = packet.flaggedIds.indexOf(id)
+    const keys = rows.map(recordKey).sort()
+    const links = t ? [...t.ownerIds,...t.relationshipIds,...t.assertionIds].map(key=>evidence.get(key)).sort() : []
+    const sig = JSON.stringify([keys,links,state,t?.role,t?.personId,flag >= 0, issues.map(e=>e.reason).sort()])
+    return [id,{rows,t,senders,names,state,sig,issues,flag}]
   }))
+}
+
+export function lineSummary(line) {
+  if (!line) return 'No record'
+  const parts = [line.state]
+  if (line.t) parts.push(money(line.t.paise))
+  if (line.flag >= 0) parts.push('Flagged')
+  return parts.join(' · ')
+}
+
+export function matchingScope(left, right) {
+  return ['caseId','recipientId','recipientPersonId','from','to'].every(k=>left[k]===right[k])
+}
+
+export function revisionDetails(result) {
+  const {change,turnover,exposureChange,before,after,followUps} = result
+  const rows = [['Counted','ledgerPaise'],['Family','familyPaise'],['Remainder','unattributedPaise']]
+  return html`<p>Case A is the baseline. Case B is the revision. Increases and decreases show changes in counted amounts, never cash movements.</p>
+    ${before.partial||after.partial?html`<p class="warn">At least one ledger is partial. Withheld entries have no assigned value.</p>`:''}
+    ${rows.map(([title,field])=>html`<section class="block">
+      <h3>${title} · ${delta(change[field])}</h3>
+      <p>Increases ${money(turnover.added[field])} · Decreases ${money(turnover.removed[field])}</p>
+      <p>Flagged ${delta(exposureChange.flagged[field])} · Other credits ${delta(exposureChange.unflagged[field])}</p>
+    </section>`)}
+    <h3>Priority change</h3>
+    <p>${followUps.before[0].id.replaceAll('_',' ')} → ${followUps.after[0].id.replaceAll('_',' ')}</p>
+    <p>${followUps.targetsChanged?'The requested records changed.':'The same supporting records are requested.'}</p>`
+}
+
+async function reconcilePair(button) {
+  const [a,b] = cases.map(c=>c.data)
+  button.disabled = true
+  button.textContent = 'Reconciling…'
+  try {
+    const result = await request('/api/bank/compare',JSON.stringify({original:a.handle,revised:b.handle}))
+    if (!button.isConnected || cases[0].data!==a || cases[1].data!==b) return
+    if (result.inputDigest?.before!==a.digest || result.inputDigest?.after!==b.digest) {
+      throw new Error('Source digests changed. Refresh both cases.')
+    }
+    open('Reconcile revisions · B − A',revisionDetails(result))
+  } catch (error) {
+    if (button.isConnected) open('Reconciliation unavailable',html`<p role="alert">${error.message}</p>`)
+  } finally {
+    button.disabled = false
+    button.textContent = 'Reconcile revisions'
+  }
 }
 
 function compare() {
@@ -364,7 +846,7 @@ function compare() {
     const nameDiff = sameName && left.senders.join()!==right.senders.join()
     return html`<button class="difference" data-pair="${id}">
       <b>${id} ${nameDiff?'· Same name, different sender ID':'· Inspect difference ↗'}${nameDiff ? html`<small>${left.names[0]}</small>` : ''}</b>
-      ${[left,right].map((line,i)=>html`<span>${i?'B':'A'} · ${line?.rows.map(r=>r.rowId).join(', ')||'—'} · ${line?.senders.join(', ')||'—'} · ${line?.state||'No row'}</span>`)}
+      ${[left,right].map((line,i)=>html`<span>${i?'B':'A'} · ${line?.rows.map(r=>r.rowId).join(', ')||'—'} · ${line?.senders.join(', ')||'—'} · ${lineSummary(line)}</span>`)}
     </button>`
   })
   box.innerHTML = html`
@@ -384,7 +866,10 @@ function compare() {
           <tr><th>${label}</th><td>${money(a[key])}</td><td>${money(b[key])}</td></tr>`)}</tbody>
       </table>
       <p>Compared by transaction ID only. Shared IDs do not establish that two cases describe the same payment.${a.partial||b.partial?' At least one counted total is partial.':''}</p>
-      ${list.length?list.slice(0,2):html`<p>Counted fields and relationship results show no differences.</p>`}
+      ${matchingScope(cases[0].data.packet,cases[1].data.packet)
+        ? html`<button data-revision class="quiet">Reconcile revisions</button>`
+        : html`<p class="warn">These packets have different scopes. Treat them as separate alerts.</p>`}
+      ${list.length?list.slice(0,2):html`<p>No differences in credit rows, flags or linked evidence.</p>`}
       ${list.length>2?html`<details><summary>Other differences</summary>${list.slice(2)}</details>`:''}
     </section>`.value
 }
@@ -393,11 +878,13 @@ function render(c) {
   const focus = c.el.contains(document.activeElement)
   c.el.innerHTML = html`
     ${ribbon(c)}
-    ${c.error?html`<p role="alert">${c.error}</p>`:''}
+    ${c.error?html`<p class="failure" role="alert" tabindex="-1">${c.error}</p>`:''}
     <div role="status">${c.busy||''}</div>
     ${c.data ? outcome(c) : intake(c)}`.value
   c.el.setAttribute('aria-busy',String(Boolean(c.busy)))
-  if (c.busy) c.el.querySelectorAll('button,input').forEach(el=>el.disabled=true)
+  if (c.data) filterLedger(c)
+  if (c.busy) c.el.querySelectorAll('button,input,select').forEach(el=>el.disabled=true)
+  watchDeadline(c)
   if (focus && !c.busy) c.el.focus({preventScroll:true})
   compare()
 }
@@ -408,7 +895,6 @@ function open(title, content) {
   inspector.showModal()
   inspector.scrollTop = 0
 }
-$('#close').onclick = () => inspector.close()
 
 function inspectMath(c) {
   const report = c.data.report
@@ -441,27 +927,40 @@ function edit(c) {
   }
 }
 
-$('#comparison').addEventListener('click',e=>{
+function comparePair(e) {
+  const revision = e.target.closest('[data-revision]')
+  if (revision) return reconcilePair(revision)
   const target = e.target.closest('[data-pair]')
   if (!target) return
   const id = target.dataset.pair
   open('Compare · '+id,html`<div class="paired">${cases.map(c=>{
     const {data} = c, line = lines(data).get(id)
     return html`<div><h2>Case ${c.slot}</h2>
-      ${line?.t ? trace(data,line.t):html`<p>${line?.state || 'No row'}</p>`}
+      ${line?.t ? trace(data,line.t):html`<p>${lineSummary(line)}</p>`}
+      ${line && line.flag >= 0 && !line.t ? sourceRecord(data,'/flaggedIds/'+line.flag) : ''}
+      ${line?.issues.map(issue=>html`<p>${issue.creditIds.join(', ')} · ${exclusionLabels[issue.reason]}</p>`)}
       ${line?.rows.filter(r=>!line.t?.creditIds.includes(r.rowId)).map(row=>sourceRecord(data,row.rowId))}</div>`
   })}</div>`)
-})
+}
 
-for (const c of cases) {
+function setup(c) {
   c.el.tabIndex = -1
   c.el.addEventListener('change', e=>{
+    if (e.target.files?.length && e.target.hasAttribute('data-verify')) return verifyFile(c,e.target)
     if (e.target.files?.length) readFile(c,e.target.files[0])
     if (e.target.hasAttribute('data-flag')) {
       c.flagOnly = e.target.checked
-      render(c)
-      c.el.querySelector('[data-flag]').focus({preventScroll:true})
+      filterLedger(c)
     }
+    if (e.target.hasAttribute('data-filter')) {
+      c.filter = e.target.value
+      filterLedger(c)
+    }
+  })
+  c.el.addEventListener('input',e=>{
+    if (!e.target.hasAttribute('data-query')) return
+    c.query = e.target.value
+    filterLedger(c)
   })
   c.el.addEventListener('dragover',e=>{e.preventDefault(); c.el.classList.add('over')})
   c.el.addEventListener('dragleave',e=>{if(!c.el.contains(e.relatedTarget)) c.el.classList.remove('over')})
@@ -476,14 +975,15 @@ for (const c of cases) {
     const {act,example,trace:index,source} = button.dataset
     const data = c.data
     if (example) return sample(c,example)
+    if (button.dataset.panel) return inspectPanel(c,button.dataset.panel)
     if (source) return open('Case '+c.slot+' · Source',sourceRecord(data,source))
     if (index !== undefined) {
       const t = data.report.transfers[index]
       return open('Case '+c.slot+' · Transfer evidence',trace(data,t))
     }
     if (act==='new') {
-      const {data,draft,name,denied,unknown,flagOnly} = c
-      c.previous = {data,draft,name,denied,unknown,flagOnly}
+      const {data,draft,name,denied,unknown,flagOnly,filter,query} = c
+      c.previous = {data,draft,name,denied,unknown,flagOnly,filter,query}
       setDraft(c,draft,name)
       render(c)
     }
@@ -500,7 +1000,9 @@ for (const c of cases) {
       const {credits,evidence,...header} = data.packet
       open('Case '+c.slot+' · Alert and coverage',recordGrid(header,''))
     }
+    if (act==='preflight') return checkDraft(c)
     if (act==='input') open('Case '+c.slot+' · Submitted packet',html`<pre>${c.draft}</pre>`)
+    if (act==='verify') c.el.querySelector('[data-verify]').click()
     if (act==='upload') c.el.querySelector('input[type=file]').click()
     if (act==='edit') edit(c)
     if (act==='reset') sample(c,c.sample)
@@ -511,5 +1013,17 @@ for (const c of cases) {
   })
   sample(c,c.sample)
 }
-request('/api/mode').then(({live})=>modeLabel(live))
-  .catch(()=>{ $('#mode').textContent='Mode unavailable' })
+if (inspector) {
+  $('#close').onclick = () => inspector.close()
+  inspector.addEventListener('click',event=>{
+    const button = event.target.closest('[data-impact]')
+    if (button) showImpact(button)
+  })
+  $('#comparison').addEventListener('click',comparePair)
+  cases.forEach(setup)
+  request('/api/mode').then(value => {
+    runtimeMode = value
+    modeLabel(value.live)
+  })
+    .catch(()=>{ $('#mode').textContent='Mode unavailable' })
+}

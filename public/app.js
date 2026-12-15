@@ -465,7 +465,7 @@ root.addEventListener('click', async e => {
 let mode
 function modeLabel(value) {
   document.querySelector('.mode').textContent = value ? value.live
-    ? 'TrueForge · Local model'
+    ? mode?.provider === 'gateway' ? 'TrueForge · Gateway' : mode?.provider === 'ollama' ? 'TrueForge · Ollama' : 'TrueForge · Live session'
     : 'Local rehearsal · No AI' : 'Checking server mode…'
 }
 request('/api/mode').then(value => {

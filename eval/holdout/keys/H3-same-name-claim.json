@@ -1,0 +1,15 @@
+{
+  "case": "H3", "label": "holdout", "packet": "packets/H3-same-name-claim.json", "valid": true,
+  "ledgerPaise": 10000310, "familyPaise": 5000310, "unattributedPaise": 5000000, "partial": false,
+  "transfers": [
+    { "transactionId": "TX31", "date": "2027-06-03", "senderId": "SA3", "paise": 5000000, "flagged": true, "verdict": "family", "personId": "PA3", "role": "parent", "creditIds": ["K31"], "ownerIds": ["E31"], "relationshipIds": ["E32"], "assertionIds": [] },
+    { "transactionId": "TX32", "date": "2027-06-20", "senderId": "SX3", "paise": 5000000, "flagged": true, "verdict": "missing_owner", "personId": null, "role": null, "creditIds": ["K32"], "ownerIds": [], "relationshipIds": [], "assertionIds": ["E33"] },
+    { "transactionId": "TX33", "date": "2027-06-21", "senderId": "SA3", "paise": 310, "flagged": false, "verdict": "family", "personId": "PA3", "role": "parent", "creditIds": ["K33"], "ownerIds": ["E31"], "relationshipIds": ["E32"], "assertionIds": [] }
+  ],
+  "exclusions": [],
+  "missingFlags": [],
+  "unusedEvidenceIds": ["E34"],
+  "actions": [ { "id": "missing_owner", "sources": ["K32"] } ],
+  "previewStatus": "unresolved",
+  "pointers": { "K31": "/credits/0", "K32": "/credits/1", "K33": "/credits/2", "E31": "/evidence/0", "E32": "/evidence/1", "E33": "/evidence/2", "E34": "/evidence/3" }
+}
