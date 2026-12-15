@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto'
 import {analyze} from '../src/bank/analysis.ts'
 import {sensitivity} from '../src/bank/sensitivity.ts'
 import {
-  matchingScope, revisionDetails, lines, lineSummary, consistentUpdate, mergeStatus, previewExpired, controls, analysisMenu, scopePanel,
+  matchingScope, revisionDetails, lines, lineSummary, consistentUpdate, samePacket, mergeStatus, previewExpired, controls, analysisMenu, scopePanel,
   dayPanel, senderPanel, requestsPanel, coveragePanel, submitDraft, setDraft,
   fileMatches, transferSelection, impactDetail, validationPanel
 } from '../public/bank/app.js'
@@ -375,4 +375,12 @@ test('compact status can introduce a verified preview but cannot replace its pro
   assert.match(controls({data:ready}).value,/Proposed status/)
   assert.throws(()=>mergeStatus(ready,{...ready,preview:{...preview,proposalId:'P2'}}),/mismatch/)
   assert.throws(()=>mergeStatus(ready,base),/mismatch/)
+})
+
+test('a comparison survives receipt updates only for the original ordered inputs', () => {
+  const a = {handle:'A',digest:'source',live:true}
+  assert.ok(samePacket(a,{...a,progress:{status:'paused'}}))
+  for (const other of [null,{...a,handle:'B'},{...a,digest:'different'},{...a,live:false}]) {
+    assert.equal(samePacket(a,other),false)
+  }
 })

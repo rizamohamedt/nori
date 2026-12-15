@@ -146,8 +146,12 @@ function run(c) {
 
 // Keep the last confirmed snapshot on a failed refresh. A changed proposal
 // or receipt cannot be presented as a continuation of the original decision.
+export function samePacket(current, next) {
+  return Boolean(next && next.handle === current.handle && next.digest === current.digest && next.live === current.live)
+}
+
 export function consistentUpdate(current, next) {
-  if (next.handle !== current.handle || next.digest !== current.digest || next.live !== current.live) return false
+  if (!samePacket(current,next)) return false
   const {receipt,preview} = next
   if (current.preview && (!preview || ['proposalId','status','expiresAt','reportDigest'].some(
     key => current.preview[key] !== preview[key]))) return false
@@ -841,7 +845,8 @@ async function reconcilePair(button) {
   button.textContent = 'Reconciling…'
   try {
     const result = await request('/api/bank/compare',JSON.stringify({original:a.handle,revised:b.handle}))
-    if (!button.isConnected || cases[0].data!==a || cases[1].data!==b) return
+    // A receipt refresh replaces the view, but leaves these inputs intact.
+    if (!button.isConnected || !samePacket(a,cases[0].data) || !samePacket(b,cases[1].data)) return
     if (result.inputDigest?.before!==a.digest || result.inputDigest?.after!==b.digest) {
       throw new Error('Source digests changed. Refresh both cases.')
     }
@@ -1019,8 +1024,10 @@ function setup(c) {
   })
   c.el.addEventListener('click',e=>{
     const button = e.target.closest('button')
-    if (!button || c.busy) return
+    if (!button) return
     const {act,example,trace:index,source} = button.dataset
+    // Immutable evidence remains usable during a slow native status read.
+    if (c.busy && (!c.data || act==='new' || button.closest('.review'))) return
     const data = c.data
     if (example) return sample(c,example)
     if (button.dataset.panel) return inspectPanel(c,button.dataset.panel)
