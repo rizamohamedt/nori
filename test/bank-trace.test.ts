@@ -134,3 +134,32 @@ test('the agent cannot downrank a missing flagged transaction behind an ownershi
   call('preview_report', { actionId: 'missing_flag' });
   assert.deepEqual(db.view(handle).preview?.action.sources, ['/flaggedIds/4']);
 });
+
+test('trace accepts the empty argument string a hosted model sends for tools without inputs', t => {
+  for (const vote of ['allow', 'deny'] as const) {
+    const store = createBankStore();
+    t.after(() => store.close());
+    const handle = store.load(sample);
+    const { call } = bankConnector(store, handle);
+    const serverName = 'bank-synthetic';
+    const events: any[] = [];
+    const invoke = (name: string, args: Record<string, string> = {}) => {
+      const text = Object.keys(args).length ? JSON.stringify(args) : '';
+      const tool = { id: name, tool_info: { server_name: serverName }, function: { name, arguments: text } };
+      events.push({ type: 'model.message', tool_calls: [tool] });
+      if (name === 'submit_case_report') {
+        events.push({ type: 'tool.approval_required', tool_calls: [{ id: name }] },
+          { type: 'user.tool_approval', tool_call_id: name, approval: { status: vote } });
+        if (vote === 'deny') store.deny(handle, args.proposalId);
+      }
+      const value = vote === 'deny' && name === 'submit_case_report' ? { error: 'denied' } : call(name, args);
+      events.push({ type: 'tool.response', tool_call_id: name, content: JSON.stringify(value) });
+    };
+    invoke('inspect_case');
+    invoke('inspect_evidence');
+    invoke('preview_report', { actionId: 'missing_owner' });
+    invoke('submit_case_report', { proposalId: store.view(handle).preview!.proposalId });
+    invoke('read_receipt');
+    assert.equal(bankTrace(events, { ...store.view(handle), serverName }).decision, vote);
+  }
+});

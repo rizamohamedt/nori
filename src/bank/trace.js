@@ -5,6 +5,10 @@ function parse(text) {
   try { return JSON.parse(text); } catch { return null; }
 }
 
+// Hosted models send an empty string for a tool without inputs.
+const args = call => typeof call.function?.arguments === 'string' && !call.function.arguments.trim()
+  ? {} : parse(call.function?.arguments);
+
 // Only accept an explicit, correlated decision on the current proposal.
 // A later unrelated tool event or a model message is never an approval.
 export function bankTrace(events, s) {
@@ -22,7 +26,7 @@ export function bankTrace(events, s) {
   const writeCalls = calls.filter(c => c.function?.name === 'submit_case_report');
   const [write] = writeCalls;
   if (!s.preview || writeCalls.length !== 1 || !s.serverName || write.tool_info?.server_name !== s.serverName ||
-      !same(parse(write.function.arguments), { proposalId: s.preview.proposalId })) return pending;
+      !same(args(write), { proposalId: s.preview.proposalId })) return pending;
   const pauses = events.filter(e => e.type === 'tool.approval_required');
   const votes = events.filter(e => e.type === 'user.tool_approval');
   if (pauses.length !== 1 || votes.length !== 1) return pending;
@@ -40,7 +44,7 @@ export function bankTrace(events, s) {
   // vote must be the optional single receipt read for this proposal.
   if (calls.length > 5 || calls.some(c => events[c.pos].thread_id !== request.thread_id)) return pending;
   if (calls[4] && (calls[4].pos <= events.indexOf(vote) ||
-      calls[4].function?.name !== 'read_receipt' || !same(parse(calls[4].function.arguments), {}))) return pending;
+      calls[4].function?.name !== 'read_receipt' || !same(args(calls[4]), {}))) return pending;
   if (responses.has(write.id) && events.indexOf(responses.get(write.id)) <= events.indexOf(vote)) return pending;
   const reply = call => {
     const answer = responses.get(call.id);
@@ -53,10 +57,10 @@ export function bankTrace(events, s) {
     fundsOrigin: 'unverified', alert: 'open' };
   if (submit !== write || calls.some(c => c.tool_info?.server_name !== s.serverName) ||
     ledger.function?.name !== 'inspect_case' || evidence.function?.name !== 'inspect_evidence' ||
-    !same(parse(ledger.function.arguments), {}) || !same(parse(evidence.function.arguments), {}) ||
+    !same(args(ledger), {}) || !same(args(evidence), {}) ||
     plan.function?.name !== 'preview_report' || !matches(ledger, inspectCase(s)) ||
     !matches(evidence, inspectEvidence(s)) || !matches(plan, preview) ||
-    !same(parse(plan.function.arguments), { actionId: s.preview.action.id }) ||
+    !same(args(plan), { actionId: s.preview.action.id }) ||
     events.indexOf(reply(ledger)) >= evidence.pos || events.indexOf(reply(evidence)) >= plan.pos ||
     events.indexOf(reply(plan)) >= write.pos) {
     return { decision: null, verification: 'Evidence and preview sequence unconfirmed' };
