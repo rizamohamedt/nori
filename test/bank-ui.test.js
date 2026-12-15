@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto'
 import {analyze} from '../src/bank/analysis.ts'
 import {sensitivity} from '../src/bank/sensitivity.ts'
 import {
-  matchingScope, revisionDetails, lines, lineSummary, consistentUpdate, previewExpired, controls, analysisMenu, scopePanel,
+  matchingScope, revisionDetails, lines, lineSummary, consistentUpdate, mergeStatus, previewExpired, controls, analysisMenu, scopePanel,
   dayPanel, senderPanel, requestsPanel, coveragePanel, submitDraft, setDraft,
   fileMatches, transferSelection, impactDetail, validationPanel
 } from '../public/bank/app.js'
@@ -342,4 +342,37 @@ test('revision breakdown splits net change and never equates unmatched alert sco
   assert.match(output,/40,000/)
   assert.match(output,/missing owner/)
   assert.match(revisionDetails(compareRevisions(a,sample('conflict'))).value,/partial/)
+})
+
+test('a compact refresh preserves the loaded evidence and clears obsolete session details', () => {
+  const packet = sample()
+  const report = review(packet)
+  const pending = {applied:false,status:'pending'}
+  const current = {packet,report,analysis:analyze(packet,report),live:true,digest:'A',handle:'H',
+    instruction:'Read',serverName:'local',replayed:true,agentUrl:'local',progress:{status:'running'},
+    preview:null,receipt:pending}
+  const status = {live:true,digest:'A',handle:'H',receipt:pending,preview:null,history:[],
+    exportDigest:null,uncertain:true,agentUrl:null}
+  const next = mergeStatus(current,{...status,packet:{},report:{},analysis:{}})
+  for (const key of ['packet','report','analysis','serverName','instruction','replayed']) {
+    assert.equal(next[key],current[key])
+  }
+  assert.equal(next.progress,undefined)
+  assert.equal(next.agentUrl,null)
+  assert.equal(next.uncertain,true)
+  assert.equal(current.progress.status,'running')
+  for (const patch of [{handle:'other'}, {digest:'B'}, {live:false}, {receipt:null},
+    {receipt:{applied:true}}, {preview:{digest:'B'}}]) {
+    assert.throws(()=>mergeStatus(current,{...status,...patch}),/mismatch/)
+  }
+})
+
+test('compact status can introduce a verified preview but cannot replace its proposal', () => {
+  const base = {live:true,digest:'A',handle:'H',receipt:{applied:false,status:'pending'},preview:null}
+  const preview = {proposalId:'P1',reportDigest:'R',digest:'A',status:'documented',action:{id:'review'}}
+  const ready = mergeStatus(base,{...base,preview,progress:{status:'paused'}})
+  assert.equal(ready.preview.action.id,'review')
+  assert.match(controls({data:ready}).value,/Proposed status/)
+  assert.throws(()=>mergeStatus(ready,{...ready,preview:{...preview,proposalId:'P2'}}),/mismatch/)
+  assert.throws(()=>mergeStatus(ready,base),/mismatch/)
 })

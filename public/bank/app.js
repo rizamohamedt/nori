@@ -79,7 +79,7 @@ export function setDraft(c, text, name) {
   c.error = ''
 }
 
-async function perform(c, message, work) {
+async function perform(c, message, work, paint = render) {
   if (c.busy) return
   const focused = document.activeElement
   const owned = c.el.contains(focused)
@@ -87,12 +87,12 @@ async function perform(c, message, work) {
   const oldAction = focused.dataset.act
   c.busy = message
   c.error = ''
-  render(c)
+  paint(c)
   try { await work() }
   catch (error) { c.error = error.message }
   finally {
     c.busy = false
-    render(c)
+    paint(c)
     // Do not pull focus away from a different panel while its analyst works.
     if (owned && document.activeElement===document.body) {
       const target = c.error ? '.failure' : inReview ? '.review' :
@@ -185,6 +185,26 @@ function watchDeadline(c) {
   check()
 }
 
+// The user can reload this page while an older live process still owns the
+// session. Only fall back on a missing status route, never retry a decision.
+async function readStatus(url) {
+  try { return await request(url+'/status') }
+  catch (error) {
+    if (error.status !== 404) throw error
+    return request(url)
+  }
+}
+
+export function mergeStatus(current, next) {
+  if (!next?.receipt || !consistentUpdate(current,next)) {
+    throw new Error('Snapshot or receipt mismatch. Showing the last confirmed state. Inspect the original session.')
+  }
+  // Never replace a loaded packet, its evidence or the comparison in a status
+  // update. Missing session fields must clear old links and progress.
+  const {receipt, preview, history, exportDigest, agentUrl, uncertain, progress} = next
+  return {...current, receipt, preview, history, exportDigest, agentUrl, uncertain, progress}
+}
+
 function update(c, decision) {
   const {handle,live,preview,receipt} = c.data
   if (decision === 'approve' && previewExpired(c.data)) return watchDeadline(c)
@@ -194,15 +214,12 @@ function update(c, decision) {
     const url = '/api/bank/'+encodeURIComponent(handle)
     const next = decision ? await request(url+'/decision',JSON.stringify({
       proposalId:preview.proposalId, decision
-    })) : await request(url)
-    if (!consistentUpdate(c.data,next)) {
-      c.unknown = true
-      throw new Error('Snapshot or receipt mismatch. Showing the last confirmed state. Inspect the original session.')
-    }
-    c.data = {...next, replayed:c.data.replayed}
+    })) : await readStatus(url)
+    try { c.data = mergeStatus(c.data,next) }
+    catch (error) { c.unknown = true; throw error }
     if (decision === 'deny') c.denied = true
     c.unknown = false
-  })
+  }, renderRegister)
 }
 
 function action(act, text, css='') {
@@ -729,10 +746,18 @@ function inspectPanel(c, name) {
   }
 }
 
-function outcome(c) {
-  const {packet,report,preview} = c.data
+function followUp({report,preview}) {
   const top = preview?.action || report.actions[0]
   const rest = report.actions.filter(item=>item.id!==top?.id)
+  return top ? html`<div class="next">
+      <div class="kicker">${preview?'Proposed follow-up':'Suggested follow-up'}</div>
+      <p>${top.text}</p>${refs(top.sources)}
+      ${rest.length?html`<details><summary>More actions</summary>${rest.map(item=>html`<p>${item.text}</p>${refs(item.sources)}`)}</details>`:''}
+    </div>`:''
+}
+
+function outcome(c) {
+  const {packet,report} = c.data
   return html`
     <div class="alert" tabindex="-1">
       <div class="bar">
@@ -744,11 +769,7 @@ function outcome(c) {
       <small>Flagged · ${packet.flaggedIds.join(', ')}</small>
     </div>
     ${totals(report)}
-    ${top ? html`<div class="next">
-      <div class="kicker">${preview?'Proposed follow-up':'Suggested follow-up'}</div>
-      <p>${top.text}</p>${refs(top.sources)}
-      ${rest.length?html`<details><summary>More actions</summary>${rest.map(item=>html`<p>${item.text}</p>${refs(item.sources)}`)}</details>`:''}
-    </div>`:''}
+    ${followUp(c.data)}
     ${report.partial || report.missingFlags.length ? extras(c.data):''}
     ${analysisMenu(c.data)}
     ${ledger(c)}
@@ -872,6 +893,33 @@ function compare() {
       ${list.length?list.slice(0,2):html`<p>No differences in credit rows, flags or linked evidence.</p>`}
       ${list.length>2?html`<details><summary>Other differences</summary>${list.slice(2)}</details>`:''}
     </section>`.value
+}
+
+// Keep the ledger, comparison and active filters mounted across receipt reads.
+// The preview can change the recommended action while the evidence stays fixed.
+function renderRegister(c) {
+  const panel = c.el.querySelector('.review')
+  const busy = Boolean(c.busy)
+  c.el.setAttribute('aria-busy',String(busy))
+  c.el.querySelector('.failure')?.remove()
+  const swap = c.el.querySelector('[data-act=new]')
+  swap.disabled = busy
+  if (busy) {
+    clearTimeout(c.timer)
+    panel.querySelector('[data-act=refresh]').textContent = c.busy
+    panel.querySelectorAll('button').forEach(el=>el.disabled=true)
+    return
+  }
+  if (c.error) panel.insertAdjacentHTML('beforebegin',
+    html`<p class="failure" role="alert" tabindex="-1">${c.error}</p>`.value)
+  if (c.data.receipt.applied) {
+    c.el.querySelector('.alert .bar small').textContent = 'Filed · alert open'
+    c.el.querySelector('[data-act=register]').textContent = 'Receipt ↓'
+  }
+  const next = c.el.querySelector('.next')
+  if (next && c.data.preview) next.outerHTML = followUp(c.data).value
+  panel.outerHTML = controls(c).value
+  watchDeadline(c)
 }
 
 function render(c) {
