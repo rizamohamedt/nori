@@ -1,0 +1,9 @@
+[package]
+name = "nori-uriel-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dev-dependencies]
+tempfile = "3.27.0"
+uriel-core = { git = "https://github.com/teerthsharma/uriel.git", rev = "1518c48b13a3f533fb5004924c4bd53b6031e5de" }

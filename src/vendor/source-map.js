@@ -3,7 +3,7 @@
 // MIT terms in ../../notices/json-source-map-MIT.txt.
 // Native JSON.parse validates the grammar and supplies values. This reduced
 // walker only maps locations, detects duplicate keys and bounds nesting.
-export function parseSource(source) {
+export function parseSource(source, maxDepth = 4) {
   const data = JSON.parse(source);
   const pointers = Object.create(null);
   let line = 0;
@@ -13,7 +13,7 @@ export function parseSource(source) {
   return { data, pointers };
 
   function walk(ptr, depth) {
-    if (depth > 4) throw new SyntaxError('Nested beyond the batch schema.');
+    if (depth > maxDepth) throw new SyntaxError('Nested beyond the batch schema.');
     whitespace();
     map(ptr, 'value');
     const char = getChar();

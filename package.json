@@ -19,6 +19,7 @@
     "setup:gateway": "bash scripts/setup-gateway.sh",
     "live:gateway": "node --env-file=.env.gateway src/live.js",
     "setup:desk": "npm ci --prefix loanlens/frontend --ignore-scripts --no-audit --no-fund && npm --prefix loanlens/frontend run build",
-    "build:ontology": "cargo build --locked --release --manifest-path rust/bank-ontology/Cargo.toml --target wasm32-unknown-unknown --target-dir .live/ontology-build && mkdir -p .live/bank-ontology && cp .live/ontology-build/wasm32-unknown-unknown/release/nori_bank_ontology.wasm .live/bank-ontology/"
+    "build:ontology": "cargo build --locked --release --manifest-path rust/bank-ontology/Cargo.toml --target wasm32-unknown-unknown --target-dir .live/ontology-build && mkdir -p .live/bank-ontology && cp .live/ontology-build/wasm32-unknown-unknown/release/nori_bank_ontology.wasm .live/bank-ontology/",
+    "review:wallet": "node src/wallet/cli.ts"
   }
 }
