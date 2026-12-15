@@ -1,0 +1,56 @@
+{
+  "node": "v22.23.2",
+  "platform": "win32",
+  "rows": [
+    {
+      "credits": 1,
+      "bytes": 2695,
+      "iterations": 200,
+      "p50": 1.997,
+      "p95": 3.464,
+      "p99": 4.127,
+      "max": 4.375,
+      "perSecond": 452
+    },
+    {
+      "credits": 10,
+      "bytes": 3959,
+      "iterations": 200,
+      "p50": 2.675,
+      "p95": 4.763,
+      "p99": 5.752,
+      "max": 6.552,
+      "perSecond": 336
+    },
+    {
+      "credits": 25,
+      "bytes": 6104,
+      "iterations": 200,
+      "p50": 3.622,
+      "p95": 5.357,
+      "p99": 6.091,
+      "max": 6.936,
+      "perSecond": 261
+    },
+    {
+      "credits": 50,
+      "bytes": 9679,
+      "iterations": 200,
+      "p50": 5.228,
+      "p95": 7.3,
+      "p99": 8.073,
+      "max": 11.483,
+      "perSecond": 182
+    },
+    {
+      "credits": 100,
+      "bytes": 16833,
+      "iterations": 200,
+      "p50": 8.364,
+      "p95": 11.537,
+      "p99": 13.613,
+      "max": 14.551,
+      "perSecond": 113
+    }
+  ]
+}

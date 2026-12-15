@@ -1,0 +1,39 @@
+name: Benchmark Nori
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['src/bank/**', 'eval/**', '.github/workflows/benchmark.yml']
+  push:
+    branches: [main]
+    paths: ['src/bank/**', 'eval/**', '.github/workflows/benchmark.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch JSONTestSuite (MIT, pinned)
+        run: |
+          git clone --quiet https://github.com/nst/JSONTestSuite.git "$RUNNER_TEMP/JSONTestSuite"
+          git -C "$RUNNER_TEMP/JSONTestSuite" checkout --quiet 1ef36fa01286573e846ac449e8683f8833c5b26a
+      - name: Accuracy (labelled cases, holdout, rubric fuzz, context benchmark)
+        run: node eval/bank-report.ts docs/benchmarks/results/offline.json
+      - name: Robustness (JSONTestSuite through bank intake)
+        run: node eval/bank-jsonsuite.ts "$RUNNER_TEMP/JSONTestSuite/test_parsing" --json docs/benchmarks/results/jsonsuite.json
+      - name: Test strength (mutation testing)
+        run: node eval/bank-mutation.ts --json docs/benchmarks/results/mutation.json
+      - name: Latency by packet size
+        run: node eval/bank-latency.ts 200 --json docs/benchmarks/results/latency.json
+      - name: Charts
+        run: node eval/bank-charts.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nori-benchmarks
+          path: docs/benchmarks

@@ -12,7 +12,7 @@ In the [ordinary packet](examples/bank/ordinary.json), all four credits come fro
 
 **Use synthetic data only.** A documented family link cannot establish the ultimate source of funds. Filing a report leaves the alert open. Nori cannot move money, contact customers, clear alerts or file regulatory reports.
 
-[Run the live demo](#run-the-live-demo) · [Code guide](docs/code-guide.md) · [Bank input and judging guide](docs/bank-rubric.md) · [Data and scoring](docs/bank-data.md) · [Live results](docs/finale/live-results.md) · [Worked examples](#check-the-bank-examples) · [Other workflows](#other-workflows) · [Dependencies and licenses](docs/dependencies.md)
+[Run the live demo](#run-the-live-demo) · [Code guide](docs/code-guide.md) · [Bank input and judging guide](docs/bank-rubric.md) · [Data and scoring](docs/bank-data.md) · [Benchmarks](docs/benchmarks/README.md) · [Live results](docs/finale/live-results.md) · [Worked examples](#check-the-bank-examples) · [Other workflows](#other-workflows) · [Dependencies and licenses](docs/dependencies.md)
 
 ## Check the bank examples
 
@@ -129,6 +129,8 @@ Measured on synthetic data at [04957f6](https://github.com/rizamohamedt/nori/com
 | `npm run benchmark` | [Paired inputs](docs/bank-benchmark.md) under three evidence conditions | With all supplied evidence, 120/120 exact cases and 4,512/4,512 links |
 
 The [bank scorer](eval/bank-score.ts) checks 24 valid packets and five expected intake failures. All 275 expected links matched with zero extra links and zero paise error. The [desk measurements](docs/desk-performance.md) cover page load, refresh and response size separately.
+
+[Benchmarks](docs/benchmarks/README.md) adds industry-standard checks with charts: JSONTestSuite through the upload path (188/188 invalid files rejected, no crashes), mutation testing (13 of 14 injected rule bugs caught), latency by packet size, and 24 live TrueForge sessions with Claude Haiku 4.5 through Gateway, including two prompt-injection packets. All 24 live sessions were correct (pass^3 8/8) at ≈ $0.013 and 7 to 8 seconds per case.
 
 The current `npm run score` also checks [eight frozen cases](eval/holdout/README.md). They include seven valid packets and one invalid amount. H1 and H7 have published keys and now serve as regression tests. To regrade the saved two-case rehearsal separately, run the command below. It reads earlier answers without starting an agent.
 

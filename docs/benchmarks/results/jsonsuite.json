@@ -1,0 +1,39 @@
+{
+  "files": 318,
+  "summary": {
+    "y": {
+      "total": 95,
+      "decode": 0,
+      "syntax": 2,
+      "schema": 93,
+      "accepted": 0,
+      "crash": 0
+    },
+    "n": {
+      "total": 188,
+      "decode": 12,
+      "syntax": 176,
+      "schema": 0,
+      "accepted": 0,
+      "crash": 0
+    },
+    "i": {
+      "total": 35,
+      "decode": 13,
+      "syntax": 1,
+      "schema": 21,
+      "accepted": 0,
+      "crash": 0
+    }
+  },
+  "invalidRejected": 188,
+  "validAsSyntax": [
+    "y_object_duplicated_key.json",
+    "y_object_duplicated_key_and_value.json"
+  ],
+  "crashes": [],
+  "slowest": {
+    "file": "n_structure_100000_opening_arrays.json",
+    "ms": 6.48
+  }
+}
