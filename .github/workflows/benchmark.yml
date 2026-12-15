@@ -2,6 +2,8 @@ name: Benchmark Nori
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['src/bank/**', 'eval/**', '.github/workflows/benchmark.yml']
   push:
     branches: [main]
     paths: ['src/bank/**', 'eval/**', '.github/workflows/benchmark.yml']
