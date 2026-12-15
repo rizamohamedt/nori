@@ -1,0 +1,80 @@
+{
+  "node": "v22.23.2",
+  "labelled": {
+    "cases": 29,
+    "caseTotal": 29,
+    "citations": 24,
+    "citationTotal": 24,
+    "links": 275,
+    "linkTotal": 275,
+    "extra": 0
+  },
+  "holdout": {
+    "passed": 7,
+    "total": 7
+  },
+  "fuzz": [
+    {
+      "seed": 1,
+      "cases": 3000,
+      "mismatches": 0,
+      "msPerCase": 25.03
+    },
+    {
+      "seed": 2,
+      "cases": 3000,
+      "mismatches": 0,
+      "msPerCase": 23.66
+    },
+    {
+      "seed": 3,
+      "cases": 3000,
+      "mismatches": 0,
+      "msPerCase": 2.15
+    }
+  ],
+  "context": [
+    {
+      "condition": "alert-only",
+      "split": "development",
+      "gross": 0,
+      "family": 12,
+      "total": 60
+    },
+    {
+      "condition": "alert-only",
+      "split": "challenge",
+      "gross": 6,
+      "family": 0,
+      "total": 60
+    },
+    {
+      "condition": "ledger-only",
+      "split": "development",
+      "gross": 60,
+      "family": 12,
+      "total": 60
+    },
+    {
+      "condition": "ledger-only",
+      "split": "challenge",
+      "gross": 60,
+      "family": 0,
+      "total": 60
+    },
+    {
+      "condition": "full-evidence",
+      "split": "development",
+      "gross": 60,
+      "family": 60,
+      "total": 60
+    },
+    {
+      "condition": "full-evidence",
+      "split": "challenge",
+      "gross": 60,
+      "family": 60,
+      "total": 60
+    }
+  ]
+}

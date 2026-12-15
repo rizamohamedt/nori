@@ -1,0 +1,139 @@
+{
+  "mutants": 14,
+  "killed": 13,
+  "byCheck": {
+    "score": 12,
+    "holdout": 8,
+    "fuzz": 12,
+    "benchmark": 12
+  },
+  "results": [
+    {
+      "mutant": "Review period start becomes exclusive",
+      "killedBy": [
+        "score",
+        "holdout",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4.3
+    },
+    {
+      "mutant": "Review period end becomes exclusive",
+      "killedBy": [
+        "score",
+        "holdout",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 3.9
+    },
+    {
+      "mutant": "Evidence dates ignored",
+      "killedBy": [
+        "score",
+        "holdout",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4.1
+    },
+    {
+      "mutant": "Two owners no longer a conflict",
+      "killedBy": [
+        "score",
+        "holdout",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4.1
+    },
+    {
+      "mutant": "Relationship to any recipient accepted",
+      "killedBy": [
+        "holdout",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4.4
+    },
+    {
+      "mutant": "Conflicting roles no longer a conflict",
+      "killedBy": [
+        "score",
+        "holdout",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4.3
+    },
+    {
+      "mutant": "Other relationship counted as family",
+      "killedBy": [
+        "score",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4.2
+    },
+    {
+      "mutant": "Customer claims accepted as ownership",
+      "killedBy": [
+        "score",
+        "holdout",
+        "fuzz"
+      ],
+      "seconds": 4
+    },
+    {
+      "mutant": "Wrong recipient counted",
+      "killedBy": [
+        "score",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4
+    },
+    {
+      "mutant": "Copies differing by one paise treated as identical",
+      "killedBy": [
+        "score",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4
+    },
+    {
+      "mutant": "Partial total never reported",
+      "killedBy": [
+        "score",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4.1
+    },
+    {
+      "mutant": "Missing flagged IDs ignored",
+      "killedBy": [
+        "score",
+        "fuzz",
+        "benchmark"
+      ],
+      "seconds": 4
+    },
+    {
+      "mutant": "Review action always added",
+      "killedBy": [
+        "score",
+        "holdout",
+        "benchmark"
+      ],
+      "seconds": 3.8
+    },
+    {
+      "mutant": "Citations left unsorted",
+      "killedBy": [],
+      "seconds": 4
+    }
+  ]
+}

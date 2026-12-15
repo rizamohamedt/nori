@@ -4,7 +4,7 @@ Nori helps a bank analyst review an existing alert about incoming transfers. It 
 
 **Use synthetic data only.** A documented family link cannot establish the ultimate source of funds. Filing a report leaves the alert open. Nori cannot move money, contact customers, clear alerts or file regulatory reports.
 
-[Run the live demo](#run-the-live-demo) · [Code guide](docs/code-guide.md) · [Bank input and judging guide](docs/bank-rubric.md) · [Data and scoring](docs/bank-data.md) · [Live results](docs/finale/live-results.md) · [Worked examples](#check-the-bank-examples) · [Other workflows](#other-workflows) · [Dependencies and licenses](docs/dependencies.md)
+[Run the live demo](#run-the-live-demo) · [Code guide](docs/code-guide.md) · [Bank input and judging guide](docs/bank-rubric.md) · [Data and scoring](docs/bank-data.md) · [Benchmarks](docs/benchmarks/README.md) · [Live results](docs/finale/live-results.md) · [Worked examples](#check-the-bank-examples) · [Other workflows](#other-workflows) · [Dependencies and licenses](docs/dependencies.md)
 
 ## Check the bank examples
 
@@ -107,17 +107,18 @@ The live register persists in local SQLite under `.live/`. Treat that directory 
 
 [Embedded Rust evidence backend and component roadmap](docs/bank-ontology.md)
 
-The following checks run offline on synthetic data. The table records the earlier finale results.
+The following checks run offline on synthetic data. [Benchmarks](docs/benchmarks/README.md) has the full results, the industry-standard checks (JSONTestSuite, mutation testing, pass^3 live reliability, prompt injection) and charts.
 
-| Command | What it checks | Earlier finale result |
+| Command | What it checks | Result on 16 Dec 2026 |
 | --- | --- | --- |
-| `npm test` | Parser, engine, register, trace and desk tests, plus the [independent holdout](eval/holdout/README.md) and the LoanLens Python tests | 98 Node + 15 Python tests pass |
+| `npm test` | Parser, engine, register, trace and desk tests, plus the [independent holdout](eval/holdout/README.md) and the LoanLens Python tests | 292 Node + 15 Python tests pass on Node 24 (GitHub Actions) |
 | `npm run score` | [29 bank cases](eval/bank-cases.ts) (24 valid, 5 expected intake failures), [25 CreditMatch cases](eval/cases.js) and [15 LoanLens cases](eval/dossiers.js) | 29/29, 25/25, 15/15 |
-| `npm run fuzz` | [Random packets](eval/bank-fuzz.ts) against an answer key written only from the [judge's guide](docs/bank-rubric.md), not from the engine | 9,000 packets, 0 mismatches, about 0.7 ms each |
+| `npm run fuzz` | [Random packets](eval/bank-fuzz.ts) against an answer key written only from the [judge's guide](docs/bank-rubric.md), not from the engine | 9,000 packets, 0 mismatches, about 2 ms each |
+| `npm run benchmark` | [Context benchmark](docs/bank-benchmark.md): 120 generated cases reviewed with flagged credits only, the full ledger, or the ledger plus dated evidence | 120/120 exact with dated evidence |
 
-The [bank scorer](eval/bank-score.ts) compares evidence links, follow-up actions and sources, exact paise, unsupported attributions, unexpected writes and receipt consistency on retry: 24/24 exact citation sets (275 links, none extra) and zero paise error. The fuzz check caught each of four deliberately injected engine bugs (40 to 1,148 mismatches).
+The [bank scorer](eval/bank-score.ts) compares evidence links, follow-up actions and sources, exact paise, unsupported attributions, unexpected writes and receipt consistency on retry: 24/24 exact citation sets (275 links, none extra) and zero paise error. [Mutation testing](docs/benchmarks/README.md#test-strength-mutation-testing) injected 14 rule bugs; the offline checks caught 13.
 
-Native approval, model explanations and session timing need live TrueForge sessions. [Live results](docs/finale/live-results.md) records ten sessions with Claude Haiku 4.5 through TrueFoundry Gateway: 10/10 correct, 6 approved and filed with the receipt verified, 4 denied with nothing filed, about 11,300 input and 380 output tokens and 7 to 8 seconds per case, not counting the human decision. That is a small sample.
+Native approval, model explanations and session timing need live TrueForge sessions. The [live benchmark](docs/benchmarks/README.md#live-trueforge-sessions) ran 24 sessions with Claude Haiku 4.5 through TrueFoundry Gateway: 8 cases, including two prompt-injection packets, three times each. All 24 were correct (pass^3 8/8), at about 11,300 input and 380 output tokens, ≈ $0.013 and 7 to 8 seconds per case, not counting the human decision. That is a small sample.
 
 The current `npm run score` also checks [eight frozen cases](eval/holdout/README.md). They include seven valid packets and one invalid amount. H1 and H7 have published keys and now serve as regression tests. To regrade the saved two-case rehearsal separately, run the command below. It reads earlier answers without starting an agent.
 
