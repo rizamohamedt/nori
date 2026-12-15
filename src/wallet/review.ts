@@ -26,9 +26,14 @@ function hex(value: unknown, regex: RegExp, label: string): string {
   return value.toLowerCase();
 }
 
-function parseEvent(value: unknown): Event {
+// A fractional or exponent token can round to a different event's integer key.
+function unsignedId(value: unknown, token: string): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && String(value) === token;
+}
+
+function parseEvent(value: unknown, indexToken: string): Event {
   const { txHash, logIndex, token, from, to, amountBaseUnits, timestamp } = record(value, fields, 'event');
-  if (typeof logIndex !== 'number' || !Number.isSafeInteger(logIndex) || logIndex < 0) {
+  if (!unsignedId(logIndex, indexToken)) {
     throw new TypeError('Invalid log index');
   }
   if (typeof amountBaseUnits !== 'string' || !quantity.test(amountBaseUnits) || BigInt(amountBaseUnits) > uint256) {
@@ -46,25 +51,36 @@ function parseEvent(value: unknown): Event {
 
 function parseExports(source: string): { chainId: number; exports: Export[] } {
   if (Buffer.byteLength(source) > 131072) throw new TypeError('Wallet packet exceeds 128 KiB');
-  const { chainId, exports } = record(parseSource(source, 5).data, ['chainId', 'exports'], 'packet');
-  if (typeof chainId !== 'number' || !Number.isSafeInteger(chainId) || chainId < 1) {
+  const json = source.replace(/^\uFEFF/, '');
+  const { data, pointers } = parseSource(json, 5);
+  const tokenAt = (path: string) => {
+    const span = pointers[path];
+    return span ? json.slice(span.value.pos, span.valueEnd.pos) : '';
+  };
+  const { chainId, exports } = record(data, ['chainId', 'exports'], 'packet');
+  if (!unsignedId(chainId, tokenAt('/chainId')) || chainId === 0) {
     throw new TypeError('Invalid chain ID');
   }
   if (!Array.isArray(exports) || exports.length < 1 || exports.length > 10) {
     throw new TypeError('Expected 1–10 wallet exports');
   }
   let count = 0;
-  const parsed = exports.map(value => {
+  const parsed = exports.map((value, exportIndex) => {
     const { wallet, events } = record(value, ['wallet', 'events'], 'wallet export');
     const walletId = hex(wallet, address, 'wallet address');
     if (!Array.isArray(events) || (count += events.length) > 100) throw new TypeError('Expected at most 100 event observations');
-    const entries = events.map(parseEvent);
+    const entries = events.map((entry, eventIndex) =>
+      parseEvent(entry, tokenAt(`/exports/${exportIndex}/events/${eventIndex}/logIndex`)));
     if (entries.some(event => event.from !== walletId && event.to !== walletId)) {
       throw new TypeError('Event does not involve its export wallet');
     }
     return { wallet: walletId, events: entries };
   });
   return { chainId, exports: parsed };
+}
+
+function compareIdentity(a: Event, b: Event) {
+  return a.txHash.localeCompare(b.txHash) || a.logIndex - b.logIndex;
 }
 
 export function reviewWalletExports(source: string) {
@@ -87,8 +103,8 @@ export function reviewWalletExports(source: string) {
       transfers.push({ id, ...event, sources: rows.map(row => row.source) });
     }
   }
-  transfers.sort((a, b) => a.timestamp.localeCompare(b.timestamp) || a.id.localeCompare(b.id));
-  conflicts.sort((a, b) => a.id.localeCompare(b.id));
+  transfers.sort((a, b) => a.timestamp.localeCompare(b.timestamp) || compareIdentity(a, b));
+  conflicts.sort((a, b) => compareIdentity(a.observations[0].event, b.observations[0].event));
   const addresses = new Set(packet.exports.map(entry => entry.wallet));
   for (const { event } of [...byEvent.values()].flat()) {
     addresses.add(event.from);
