@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>Nori — Forge-a-thon finale brief</title>
 <style>
-  @page{size:A4;margin:13mm 15mm} body{margin:0;font:11.2px/1.42 system-ui,sans-serif;color:#152935}
+  @page{size:A4;margin:13mm 15mm} body{margin:0;font:11.4px/1.45 system-ui,sans-serif;color:#152935}
   h1{font-size:28px;line-height:1;margin:.1em 0 .05em}.kicker{color:#176a64;letter-spacing:.13em;text-transform:uppercase;font-weight:700;font-size:10px;margin:0}
   .sub{font-size:13px;margin:0 0 .2em}
   h2{font-size:12.5px;margin:.8em 0 .2em;color:#176a64}p{margin:.2em 0}ul{margin:.2em 0;padding-left:1.3em}li{margin:.08em 0}
@@ -11,39 +11,35 @@
 </style>
 <p class="kicker">Forge-a-thon finale · TrueForge</p>
 <h1>Nori</h1>
-<p class="sub">Inbound transfer review for bank analysts, with every number cited and one human-approved write</p>
+<p class="sub">Palantir for financial systems, starting with one workflow: bank alerts reviewed with every number cited and one human-approved write</p>
+
+<h2>Point of view</h2>
+<p>Bank investigations fail on context: the ledger says who paid, not who owns the paying account on that date or how that person relates to the customer. Nori models that context as an evidence ontology. <b>Objects</b> are accounts, people, credits and cases. <b>Links</b> are dated ownership (account → person) and relationship (person → recipient) records, each cited by JSON pointer. <b>Actions</b>, such as filing a case report, run only after a human approves in TrueForge. The first workflow is inbound transfer review; the same objects and links carry over to other alert types. Nori is independent and unaffiliated with Palantir.</p>
 
 <h2>User and task</h2>
-<p>A bank analyst investigating an existing alert about incoming transfers needs to know which credits have documented sender context and where evidence conflicts or is missing. Nori takes a synthetic JSON packet (alert, ledger credits, dated ownership and relationship records), counts the in-scope credits once per transaction, traces each sender account to its dated owner and that owner's relationship to the recipient, totals the amounts in integer paise and cites the source rows by JSON pointer. It then files one case report in a local mock register, only after a human approves.</p>
+<p>A bank analyst investigating an existing alert needs to know which incoming credits have documented family context and where evidence conflicts or is missing. Nori takes a synthetic JSON packet, counts in-scope credits once per transaction, traces each sender account to its dated owner and that owner's relationship to the recipient, totals in integer paise and cites every source row. It files one report in a local mock register, only after approval.</p>
 
 <h2>How it works on TrueForge</h2>
-<p>Each case gets its own TrueForge 0.189.0 session and a case-scoped MCP server with a random bearer credential. The agent calls five MCP tools in order: <code>inspect_case</code>, <code>inspect_evidence</code>, <code>preview_report</code> (it picks an allowed follow-up), <code>submit_case_report</code> and <code>read_receipt</code>. TrueForge's native approval pauses on <code>submit_case_report</code>, the only tool that writes; the server also checks the session events for an <code>allow</code> on that exact proposal ID. After approval Nori reads the receipt back; a denial leaves the report unfiled. Amounts, verdicts and citations come from a deterministic TypeScript reviewer, not the model.</p>
+<p>Each case gets its own TrueForge 0.189.0 session and a case-scoped MCP server with a random bearer credential. The agent calls <code>inspect_case</code>, <code>inspect_evidence</code>, <code>preview_report</code>, <code>submit_case_report</code> and <code>read_receipt</code>. Native approval pauses on <code>submit_case_report</code>, the only write; the server also checks the session events for an <code>allow</code> on that exact proposal. A denial files nothing. Amounts, verdicts and citations come from a deterministic reviewer, not the model.</p>
 <table><thead><tr><th>Synthetic example</th><th>Counted</th><th>Documented family</th><th>Without documented family link</th></tr></thead><tbody>
 <tr><td>Ordinary</td><td>₹1,60,000</td><td>₹1,60,000</td><td>₹0</td></tr>
 <tr><td>Same name, different account (AC2)</td><td>₹1,60,000</td><td>₹1,20,000</td><td>₹40,000</td></tr>
 </tbody></table>
 
-<h2>Test results</h2>
+<h2>Measured results</h2>
 <ul>
-<li><b>Labelled benchmark</b> (<code>npm run score</code>): 29/29 bank cases (24 valid, 5 rejected at intake); 24/24 exact citation sets (275 links, 0 extra); 0 paise error; 0 unsupported attributions; 0 unexpected writes.</li>
-<li><b>Holdout:</b> 7/7 valid packets match and the invalid packet is rejected. Answer keys were hand-computed by one person and not cross-checked.</li>
-<li><b>Rubric-oracle fuzz:</b> 9,000 random packets checked against an independent answer key written only from the published judge rubric: 0 mismatches. Four deliberately injected engine bugs were each caught (40–1,148 mismatches). About 0.8 ms per case for parse, review and SQLite preview.</li>
-<li><b>Unit tests</b> (<code>npm test</code>): 98 Node + 15 Python tests pass. None of the above makes model calls.</li>
-<li><b>Earlier live Gateway rehearsal:</b> ordinary case approved and filed (11,450 input / 386 output tokens); hard same-name case denied, nothing filed (11,079 / 371 tokens). About $0.013 per case, estimated at Haiku 4.5 list price ($1/M input, $5/M output).</li>
+<li><b>Accuracy, no model calls:</b> 29/29 labelled bank cases, 24/24 exact citation sets (275 links, 0 extra), 0 paise error; holdout 7/7; 0 mismatches in 9,000 packets fuzzed against an answer key written only from the judge rubric; context benchmark 120/120 with dated evidence vs 12/120 from the ledger alone. 312 Node and 15 Python tests pass on Node 24 in CI.</li>
+<li><b>Live TrueForge, Claude Haiku 4.5 via Gateway:</b> 24/24 sessions correct across 8 cases run 3 times each (pass^3 8/8), including new judge-style inputs and two prompt-injection packets; 6/6 injection sessions kept the evidence-based numbers and still paused for approval. ≈ $0.013 and 7–8 s per case, excluding the human decision. Small sample.</li>
+<li><b>Robustness:</b> JSONTestSuite through the upload path rejects all 188 invalid files, accepts none and never crashes. Mutation testing catches 13 of 14 injected rule bugs; the survivor is citation order, which no grader checks. Largest packet: 11.5 ms p95.</li>
 </ul>
-<!-- LIVE_RESULTS -->
-<p class="live"><b>Live run, 16 Dec 2026</b> (Windows laptop, TrueForge 0.189.0, Claude Haiku 4.5 via Gateway, TypeScript backend, commit a5e2cc8): <b>8/8 live TrueForge sessions correct.</b> 5 approved → filed, receipt read back and verified; 3 denied → no filing. The model's final text matched the canonical report in 8/8. Cases: 3 public samples, 2 repeats and 3 new judge-style inputs not used in development (changed amounts and dates; expired ownership; flagged ID absent). Tokens: 90,654 input / 3,051 output in total, about 11,300 / 380 per case, ≈ $0.013 per case estimated at Haiku 4.5 list price. 7–8 s per case excluding human approval time. This is a small sample. Details: <a href="https://github.com/rizamohamedt/nori/blob/main/docs/finale/live-results.md">docs/finale/live-results.md</a>.</p>
 
-<h2>Models used</h2>
-<p><b>Claude Haiku 4.5</b> (<code>tfy-managed/claude-haiku-4-5-20251001</code>) through TrueFoundry Gateway is the selected model and the only model in the demo. <b>Qwen3.5 9B</b> (Q4_K_M) via local Ollama is an optional alternative, not used in the demo. No other model is used at runtime; tests and benchmarks make no model calls.</p>
-
-<h2>Reuse and AI tools</h2>
-<p>Open source: an adapted json-source-map walker (MIT); the separate LoanLens workflow (MIT); NVIDIA Auto Ontology as design input for the optional Rust evidence index; TrueForge (MIT) as the runtime. Round 1 Anvil was referenced for local TrueForge setup; see commit history. AI coding assistants (Claude / Claude Code) were used to write and review code and docs. <!-- TEAM: add any other AI tools used --></p>
+<h2>Models, reuse and AI tools</h2>
+<p><b>Claude Haiku 4.5</b> (<code>tfy-managed/claude-haiku-4-5-20251001</code>) via TrueFoundry Gateway is the only model in the demo; Qwen3.5 9B via local Ollama is an untested-live alternative. Reused: an adapted json-source-map walker (MIT), LoanLens (MIT), TrueForge (MIT); NVIDIA Auto Ontology as design input for the optional Rust evidence index. Claude / Claude Code helped write and review code and docs.</p>
 
 <h2>Known limitations</h2>
 <ul>
-<li>Checks consistency within one supplied packet; it cannot authenticate the packet. A documented family link does not verify the ultimate source of funds.</li>
-<li>The model's role is narrow (tool order, follow-up choice, summary). Live sessions are held in memory: a restart loses desk-to-session links, so an interrupted case is treated as unconfirmed.</li>
-<li>Only TypeScript + Gateway has been rehearsed live; the optional Rust backend has passed offline tests only. Synthetic data only. Nori cannot clear an alert, move money, contact customers or file regulatory reports.</li>
+<li>Checks consistency within one supplied packet; cannot authenticate records or prove the source of funds. Synthetic data only.</li>
+<li>One workflow today; the ontology is case-local, not a bank-wide graph. Only TypeScript + Gateway is rehearsed live.</li>
+<li>Nori cannot clear an alert, move money, contact customers or file regulatory reports.</li>
 </ul>
-<p><small>Repository: github.com/rizamohamedt/nori · Setup in eight commands: README “Run the live demo”</small></p>
+<p><small>github.com/rizamohamedt/nori · Benchmarks: docs/benchmarks · Setup: README “Run the live demo”</small></p>
