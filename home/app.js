@@ -115,6 +115,8 @@ const stories = [
   ['decoy','Yes. Open the report and choose Deny. The simulation leaves the alert open and issues no receipt. The reviewer can ask for a record identifying the owner of AC2.']
 ]
 const portraits = all('.portrait')
+const film = get('#pulse')
+const video = get('#pulse video')
 const dialog = get('#example')
 const gallery = get('.gallery')
 const cycle = get('#cycle')
@@ -126,7 +128,7 @@ const progress = () => {
   clearTimeout(timer)
   cycle.setAttribute('aria-label', paused ? 'Play question rotation' : 'Pause question rotation')
   cycle.classList.toggle('paused', paused)
-  if (visible && !paused && !dialog.open && !document.hidden &&
+  if (visible && !paused && !dialog.open && !film.open && !document.hidden &&
       (!gallery.matches(':hover, :focus-within') || cycle.matches(':focus'))) {
     timer = setTimeout(() => choose(selected + 1), 6200)
   }
@@ -168,6 +170,34 @@ dialog.onclick = e => {
       e.clientY < box.top || e.clientY > box.bottom)) dialog.close()
 }
 dialog.onclose = progress
+
+get('.watch-demo').onclick = () => {
+  film.showModal()
+  progress()
+  if (!video.src || video.error) {
+    video.hidden = false
+    get('#pulse p').hidden = true
+    video.poster = './home/nori-pulse.jpg'
+    video.src = './home/nori-pulse.mp4'
+  }
+  // Keep play() in the click handler so mobile browsers can start with sound.
+  video.play().catch(() => {
+    if (film.open && !video.error) video.focus()
+  })
+}
+video.onerror = () => {
+  video.hidden = true
+  get('#pulse p').hidden = false
+}
+get('#pulse button').onclick = () => film.close()
+film.onclick = event => { if (event.target === film) film.close() }
+film.onclose = () => {
+  video.pause()
+  if (video.readyState) video.currentTime = 0
+  get('.watch-demo').focus({preventScroll:true})
+  progress()
+}
+
 cycle.onclick = () => { paused = !paused; progress() }
 reduced.onchange = () => { paused = reduced.matches; progress() }
 for (const event of ['pointerenter','pointerleave','focusin','focusout']) {

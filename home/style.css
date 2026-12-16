@@ -72,8 +72,18 @@ summary::-webkit-details-marker { display:none }
 h1 { font-size:clamp(46px,6vw,108px); letter-spacing:-.03em; animation:appear .72s var(--ease) }
 .hero>p { width:min(612px,100% - 2 * var(--edge)); margin:24px auto; font-size:19px; line-height:25.2px; letter-spacing:-.035em; text-wrap:pretty }
 .demo-note { display:block; color:#64615b; margin-top:13px; font:13px/1.4 var(--ui); letter-spacing:-.01em }
+.hero-actions { display:flex; justify-content:center; align-items:center; gap:12px; margin-inline:var(--edge) }
+.watch-demo {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  height:46px; padding:0 16px; border:1px solid #1a1a1a36; border-radius:9px;
+  font-size:15px; font-weight:600; transition:background .2s,border-color .2s,transform .2s;
+}
+.watch-demo svg { color:var(--red) }
+.watch-demo span { font:13px var(--ui); font-variant-numeric:tabular-nums; color:#64615b }
+.watch-demo:hover { background:#fff; border-color:#1a1a1a70 }
+.watch-demo:active { transform:scale(.975) }
 .picker {
-  display:flex; align-items:center; width:min(418px,100% - 2 * var(--edge)); margin:auto; gap:10px;
+  display:flex; align-items:center; width:min(380px,100%); gap:10px;
   background:#f4f2ed; box-shadow:inset 0 1px 3px #0001,0 0 0 1px #0000000e;
   height:46px; padding:4px 5px 4px 12px; border-radius:9px;
 }
@@ -277,6 +287,30 @@ dialog h2 { font-size:38px; margin-bottom:20px }
 dialog .inline { margin:15px 0; display:flex; justify-content:flex-start; color:var(--red) }
 dialog .button { width:100% }
 
+#pulse {
+  padding:0 0 52px; overflow:visible; color:white; background:transparent; box-shadow:none;
+  width:min(1184px,100% - 32px,(100dvh - 116px) * 16 / 9);
+  max-width:none; max-height:none;
+}
+#pulse::backdrop { background:#100f0de8; backdrop-filter:blur(10px) }
+#pulse video { display:block; width:100%; height:auto; background:#090907; border-radius:6px; box-shadow:0 24px 80px #0006 }
+#pulse video[hidden] { display:none }
+#pulse p { color:white; padding:32px; text-align:center }
+#pulse a { text-decoration:underline }
+.film-bar { display:flex; align-items:center; justify-content:space-between; height:52px }
+.film-bar .brand { font-size:25px }
+.film-bar .brand svg { color:inherit; width:20px; height:20px }
+.film-bar button { display:grid; place-items:center; width:44px; height:44px; margin-right:-10px; border-radius:50% }
+.film-bar button:hover { background:#ffffff21 }
+.film-bar .icon { width:22px; height:22px }
+
+@media (max-height:520px) and (orientation:landscape) {
+  #pulse { width:min(100% - 112px,(100dvh - 16px) * 16 / 9); padding:0 }
+  .film-bar { position:absolute; top:0; right:-48px }
+  .film-bar .brand { display:none }
+  .film-bar button { margin:0 }
+}
+
 @media (max-width:1050px) {
   .mast nav { display:flex; justify-content:space-between }
   #toggle { display:grid; width:36px; height:36px; place-items:center }
@@ -312,6 +346,8 @@ dialog .button { width:100% }
   .hero { padding-top:128px }
   h1 { font-size:clamp(37px,11.8vw,54px) }
   .hero>p { font-size:18px; text-wrap:pretty }
+  .hero-actions { flex-direction:column; gap:10px }
+  .watch-demo { width:min(380px,100%); height:44px }
   .picker { gap:6px }
   .picker select { font-size:16px }
   .picker .button { min-width:112px }
@@ -393,6 +429,6 @@ dialog .button { width:100% }
   .billboard,.billboard * { animation:none }
 }
 
-html:not(.interactive) :is(.picker, .demo-note, .gallery, .pills, .board, .arrows, #toggle),
+html:not(.interactive) :is(.hero-actions, .demo-note, .gallery, .pills, .board, .arrows, #toggle),
 html.interactive .static-help { display:none }
 .static-help a { text-decoration:underline }

@@ -10,8 +10,8 @@
   <title>Nori · Interactive bank review demo</title>
   <link rel="icon" href="./icon.svg">
   <link rel="preload" href="./home/people.jpg" as="image">
-  <link rel="stylesheet" href="./home/style.css">
-  <script type="module" src="./home/app.js"></script>
+  <link rel="stylesheet" href="./home/style.css?v=pulse">
+  <script type="module" src="./home/app.js?v=pulse"></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -71,16 +71,25 @@
     <section class="hero">
       <h1>Flagged funds?<br>Trace with <em>Nori.</em></h1>
       <p>Take the analyst’s seat. Question a customer, trace four payments and decide what the bank should check next.</p>
-      <p class="static-help">Enable JavaScript to switch cases or <a href="#evidence">read the example files</a>.</p>
-      <form class="picker" action="./review/" method="get">
-        <svg aria-hidden="true"><use href="#mark"/></svg>
-        <select name="sample" aria-label="Choose a synthetic example" autocomplete="off">
-          <option value="decoy">Same name</option>
-          <option value="conflict">One paisa apart</option>
-          <option value="ordinary">All linked</option>
-        </select>
-        <button class="button">Investigate <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
-      </form>
+      <p class="static-help"><a href="./home/nori-pulse.mp4">Watch demo</a> or <a href="#evidence">read the example files</a>. Enable JavaScript to switch cases.</p>
+      <div class="hero-actions">
+        <form class="picker" action="./review/" method="get">
+          <svg aria-hidden="true"><use href="#mark"/></svg>
+          <select name="sample" aria-label="Choose a synthetic example" autocomplete="off">
+            <option value="decoy">Same name</option>
+            <option value="conflict">One paisa apart</option>
+            <option value="ordinary">All linked</option>
+          </select>
+          <button class="button">Investigate <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </form>
+        <button type="button" class="watch-demo" aria-haspopup="dialog" aria-controls="pulse">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="10" fill="currentColor"/>
+            <path d="M8 5.9 14.4 10 8 14.1Z" fill="white"/>
+          </svg>
+          Watch demo <span>0:45</span>
+        </button>
+      </div>
       <small class="demo-note">Synthetic data · Scripted call · Simulated decisions</small>
       <div class="gallery" aria-label="Explore synthetic review questions" role="group">
         <button class="portrait one active" data-story="0" aria-label="Why is ₹40,000 missing a family link?"></button>
@@ -414,6 +423,18 @@
     <div class="signature"><span>Nori</span><a href="#top">Back to top ↑</a></div>
     <div class="word" aria-hidden="true">Nori</div>
   </footer>
+  <dialog id="pulse" aria-label="Nori video demo">
+    <div class="film-bar">
+      <span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Nori</span>
+      <button type="button" aria-label="Close video">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 16 16M16 4 4 16"/></svg>
+      </button>
+    </div>
+    <video controls playsinline preload="none" width="1600" height="900" aria-label="Trace a flagged transfer with Nori">
+      <track kind="captions" src="./home/nori-pulse.vtt" srclang="en" label="English">
+    </video>
+    <p hidden role="alert">Video unavailable. <a href="https://github.com/rizamohamedt/nori#readme">Watch on GitHub</a></p>
+  </dialog>
   <dialog id="example" aria-labelledby="question">
     <button id="dismiss" aria-label="Close example">×</button>
     <span class="label">Synthetic example</span>
