@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { score } from './score.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const files = ['nori', 'gpt-6.1-terra', 'gpt-6.1-sol', 'qwen3.5', 'gemma3'];
+const files = ['nori', 'gpt-6.1-terra', 'gpt-6.1-sol', 'qwen3.5', 'gemma3', 'deepseek-r1', 'dolphin3', 'qwen2.5vl'];
 const results = files.map(name => score(read('./results/' + name + '.jsonl')));
 const title = r => r.runner === 'offline' ? 'Nori · offline' : '`' + r.model + '`';
 function table(header, cells) {
