@@ -1,5 +1,18 @@
 [![Nori](docs/images/nori-banner.jpg)](https://rizamohamedt.github.io/nori/)
 
+<p align="center">
+  <a href="https://github.com/rizamohamedt/nori/actions/workflows/verify.yml"><img alt="CI" src="https://github.com/rizamohamedt/nori/actions/workflows/verify.yml/badge.svg"></a>
+  <a href="docs/benchmarks/README.md"><img alt="labelled bank cases 29/29" src="https://img.shields.io/badge/labelled%20bank%20cases-29%2F29-2ea043"></a>
+  <a href="docs/bank-benchmark.md"><img alt="generated cases 120/120" src="https://img.shields.io/badge/generated%20cases-120%2F120-2ea043"></a>
+  <a href="docs/benchmarks/README.md"><img alt="fuzzed packets 9000, 0 mismatches" src="https://img.shields.io/badge/fuzzed%20packets-9000%2C%200%20mismatches-2ea043"></a>
+  <a href="docs/benchmarks/README.md"><img alt="planted bugs caught 13/14" src="https://img.shields.io/badge/planted%20bugs%20caught-13%2F14-97ca00"></a>
+  <a href="docs/benchmarks/README.md"><img alt="hostile JSON rejected 188/188" src="https://img.shields.io/badge/hostile%20JSON%20rejected-188%2F188-2ea043"></a>
+  <a href="docs/benchmarks/README.md#live-trueforge-sessions"><img alt="prompt injection 6/6" src="https://img.shields.io/badge/prompt%20injection-6%2F6%20held-2ea043"></a>
+  <a href="docs/benchmarks/README.md#live-trueforge-sessions"><img alt="live agent in TrueForge 24/24" src="https://img.shields.io/badge/live%20agent%20in%20TrueForge-24%2F24-1f6feb"></a>
+  <a href="docs/finale/live-results.md"><img alt="model Claude Haiku 4.5 via TrueFoundry" src="https://img.shields.io/badge/model-Claude%20Haiku%204.5%20via%20TrueFoundry-1f3a93"></a>
+  <a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-555"></a>
+</p>
+
 **We’re building Palantir for financial systems, starting with bank investigations.**
 
 **[Try the interactive Nori demo](https://rizamohamedt.github.io/nori/review/)** · [Website](https://rizamohamedt.github.io/nori/) · [Run TrueForge locally](#run-the-live-demo)
