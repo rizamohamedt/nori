@@ -1,17 +1,173 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Nori — Forge-a-thon slides</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Nori, Forge-a-thon finale</title>
 <style>
-  @page{size:13.333in 7.5in;margin:0} *{box-sizing:border-box} body{margin:0;color:#112d37;font-family:system-ui,sans-serif}
-  section{height:7.5in;padding:.62in .85in;break-after:page;border-top:12px solid #176a64}section:last-child{break-after:auto}
-  .kicker{font-size:19px;text-transform:uppercase;letter-spacing:.12em;color:#176a64;font-weight:700}
-  h1{font-size:94px;margin:.2em 0 0}h2{font-size:56px;line-height:1.12;margin:.38em 0}
-  p,li{font-size:30px;line-height:1.32}table{font-size:26px;border-collapse:collapse;width:100%}
-  code{font-size:.9em}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}.g div{border-top:5px solid #176a64;padding-top:12px}.g b{font-size:34px;display:block;margin-bottom:6px}.g p{font-size:25px;margin:0}small{font-size:20px;color:#4a626b}th,td{padding:13px;text-align:left;border-bottom:2px solid #cfdbdd}
+  @page { size: 1280px 720px; margin: 0 }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: #112d37;
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  main { container-type: inline-size }
+  section {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    font-size: 2.1875cqw;
+    line-height: 1.32;
+    padding: 4.6cqw 6.4cqw;
+    border-top: .94cqw solid #176a64;
+    break-inside: avoid;
+    break-after: page;
+  }
+  section:last-child { break-after: auto }
+  .kicker {
+    font-size: 1.48cqw;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #176a64;
+    font-weight: 700;
+    margin: 0 0 1.6cqw;
+  }
+  h1, h2, h3, p { margin: 0 }
+  h1, h2 { letter-spacing: -.024em; line-height: 1.1 }
+  h1 { font-size: 7.34cqw }
+  h2 { font-size: 4.06cqw; margin-bottom: 2cqw }
+  h3 { font-size: 2.6cqw; line-height: 1.16; margin: .8cqw 0 1cqw }
+  strong, .accent { color: #176a64 }
+  footer {
+    position: absolute;
+    left: 6.4cqw;
+    right: 6.4cqw;
+    bottom: 2.8cqw;
+    color: #49636b;
+    font-size: 1.42cqw;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  footer a { color: #176a64; text-underline-offset: .2em }
+  footer b { color: #176a64; font-variant-numeric: tabular-nums }
+  .question { font-size: 4.25cqw; line-height: 1.16; letter-spacing: -.02em; margin: 2.6cqw 0 3.5cqw; font-weight: 600 }
+  .vision { max-width: 76cqw; line-height: 1.4 }
+  table { width: 100%; border-collapse: collapse; font-size: 2.1cqw; margin: 2.4cqw 0 }
+  th, td { text-align: left; border-bottom: .13cqw solid #cfdbdd; padding: 1.14cqw .6cqw }
+  th { font-size: 1.8cqw }
+  td:first-child, th:first-child { padding-left: 0 }
+  td:last-child, th:last-child { padding-right: 0 }
+  .money { text-align: right; font-variant-numeric: tabular-nums }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; margin: 3cqw 0 }
+  .columns > div { border-top: .36cqw solid #176a64; padding-top: .5cqw }
+  .amount { font-size: 5.32cqw; font-variant-numeric: tabular-nums; letter-spacing: -.025em; font-weight: 700 }
+  .tools { list-style: none; padding: 0; margin: 2.5cqw 0 2cqw; font-size: 1.98cqw }
+  .tools li { display: grid; grid-template-columns: 3.6cqw 28cqw 1fr; align-items: baseline; border-bottom: .13cqw solid #cfdbdd; padding: .88cqw 0 }
+  code { font-size: 1.81cqw }
+  .tools b { color: #176a64 }
+  .results .columns p { font-size: 2.04cqw; margin-top: 1.1cqw }
+  .results h3 { font-size: 2.4cqw }
+  .results .amount { display: block; font-size: 4.7cqw; line-height: 1.12; margin-bottom: .45cqw }
+  @media print {
+    main { width: 1280px }
+    section { height: 720px }
+  }
 </style>
-<section><p class="kicker">Forge-a-thon finale</p><h1>Nori</h1><p>Palantir for financial systems. We start with one workflow: helping a bank analyst explain flagged incoming transfers with evidence they can check.</p><p><small>Nori is independent and unaffiliated with Palantir.</small></p></section>
-<section><p class="kicker">The idea</p><h2>Banks have the ledger.<br>They lack the context.</h2><div class="g"><div><b>Objects</b><p>Accounts, people, credits and cases from the alert packet</p></div><div><b>Links</b><p>Dated ownership and relationship records, each cited to its source row</p></div><div><b>Actions</b><p>Filing a report, only after a human approves in TrueForge</p></div></div><p>Numbers come from a deterministic reviewer over this ontology. The model explains; it never computes the money.</p></section>
-<section><p class="kicker">Live evidence</p><h2>One sender ID changes.<br>The bank total stays fixed.</h2><table><tr><th>Case</th><th>Counted</th><th>Documented family</th><th>Without documented family link</th></tr><tr><td>Ordinary</td><td>₹1,60,000</td><td>₹1,60,000</td><td>₹0</td></tr><tr><td>Same display name</td><td>₹1,60,000</td><td>₹1,20,000</td><td>₹40,000</td></tr></table></section>
-<section><p class="kicker">How it runs in TrueForge</p><h2>Five MCP tools, one approved write</h2><ol><li><code>inspect_case</code> → <code>inspect_evidence</code> → <code>preview_report</code></li><li><code>submit_case_report</code> pauses for TrueForge native approval: Approve once or Deny</li><li><code>read_receipt</code> reads the filing back; a denial files nothing</li></ol><p>One session and one case-scoped MCP credential per case. Claude Haiku 4.5 via TrueFoundry Gateway, ≈ $0.013 and 7–8 s per case.</p></section>
-<section><p class="kicker">Verification</p><h2>Measured, not claimed</h2><ul><li>29/29 labelled cases · 24/24 exact citation sets · 0 paise error</li><li>9,000 fuzzed packets vs an independent rubric oracle: 0 mismatches</li><li>Live: 24/24 TrueForge sessions correct, pass^3 8/8, including 2 prompt-injection cases</li><li>JSONTestSuite: 188/188 invalid files rejected · mutation testing: 13/14 bugs caught</li></ul><p><small>Live figures are a small sample; everything else is deterministic, with no model calls. All data is synthetic.</small></p></section>
-<section><p class="kicker">What comes next</p><h2>Same ontology,<br>more financial workflows</h2><ul><li>Today: inbound transfer review, plus fee reconciliation, loan document review and a wallet sandbox in the same repo</li><li>Next: more alert types over the same objects, links and approval-gated actions</li><li>Never: moving money, clearing alerts or contacting customers without a human</li></ul></section>
+</head>
+<body>
+<main>
+  <section>
+    <p class="kicker">Forge-a-thon finale</p>
+    <h1>Nori</h1>
+    <p class="question">Four ₹40,000 credits show the same name.<br>Did a parent send <span class="accent">all four?</span></p>
+    <p class="vision">We’re building Palantir for financial systems, starting with bank investigations. Nori helps analysts check the evidence behind each transfer.</p>
+    <footer>Nori is independent and unaffiliated with Palantir.</footer>
+  </section>
+
+  <section>
+    <p class="kicker">Synthetic bank alert</p>
+    <h2>One account changes the answer</h2>
+    <p>The name stays River Linden. Only the sender account on transfer T4 changes.</p>
+    <table>
+      <thead>
+        <tr><th>Sender on T4</th><th class="money">Total counted</th><th class="money">Documented family</th><th class="money">No documented link</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>AC1</td><td class="money">₹1,60,000</td><td class="money">₹1,60,000</td><td class="money">₹0</td></tr>
+        <tr><td><strong>AC2</strong></td><td class="money">₹1,60,000</td><td class="money">₹1,20,000</td><td class="money"><strong>₹40,000</strong></td></tr>
+      </tbody>
+    </table>
+    <p>Record O1 links AC1 to its owner. Record R1 shows that the owner is the recipient’s parent. <strong>AC2 lacks proof of ownership on 15 December.</strong> The analyst needs that record before attributing the last ₹40,000 to family.</p>
+    <footer><span>Compare Nori’s <a href="https://github.com/rizamohamedt/nori/blob/main/examples/bank/ordinary.json">ordinary case</a> and <a href="https://github.com/rizamohamedt/nori/blob/main/examples/bank/decoy.json">same-name case</a>.</span><b>02</b></footer>
+  </section>
+
+  <section>
+    <p class="kicker">Conflicting ledger entries</p>
+    <h2>Two copies of T4 differ by one paisa</h2>
+    <p>In another example, the account, date and transaction ID match. The amounts disagree.</p>
+    <div class="columns">
+      <div><h3>Row C4</h3><p class="amount">₹40,000.00</p></div>
+      <div><h3>Row C5</h3><p class="amount">₹40,000.<span class="accent">01</span></p></div>
+    </div>
+    <p>Nori excludes both copies. The other three transfers give a <strong>partial total of ₹1,20,000.</strong> The analyst’s next step is to request a corrected ledger entry for T4.</p>
+    <footer><span>See <a href="https://github.com/rizamohamedt/nori/blob/main/examples/bank/conflict.json">the conflicting rows</a> in Nori’s synthetic example.</span><b>03</b></footer>
+  </section>
+
+  <section>
+    <p class="kicker">TrueForge session</p>
+    <h2>Five tools take one case to a decision</h2>
+    <p>Nori’s rules calculate amounts in paise and cite each source row. The agent follows the same sequence of MCP tools for each case.</p>
+    <ol class="tools">
+      <li><b>1</b><code>inspect_case</code><span>Check the totals and any excluded transfers.</span></li>
+      <li><b>2</b><code>inspect_evidence</code><span>Trace dated links and identify missing records.</span></li>
+      <li><b>3</b><code>preview_report</code><span>Choose the top priority and preview the report.</span></li>
+      <li><b>4</b><code>submit_case_report</code><span>Pause for the reviewer’s approval in TrueForge.</span></li>
+      <li><b>5</b><code>read_receipt</code><span>Check the register and return the exact report text.</span></li>
+    </ol>
+    <footer><span>Nori’s <a href="https://github.com/rizamohamedt/nori/blob/main/src/bank/tools.ts">MCP tools</a> and <a href="https://github.com/rizamohamedt/nori/blob/main/src/bank/trace.js">approval checks</a></span><b>04</b></footer>
+  </section>
+
+  <section>
+    <p class="kicker">Reviewer decision</p>
+    <h2>Approval applies to one exact report</h2>
+    <p>TrueForge pauses for the analyst before Nori writes to the mock register.</p>
+    <div class="columns">
+      <div>
+        <h3>Approve once</h3>
+        <p>Nori files the exact report once. Retrying the same proposal returns the original receipt. A filed report can still flag unresolved evidence.</p>
+      </div>
+      <div>
+        <h3>Deny</h3>
+        <p>Nori preserves the denial and files nothing. Corrected evidence needs a new session, proposal and approval.</p>
+      </div>
+    </div>
+    <p><strong>The alert stays open.</strong> Nori cannot move money or verify the origin of funds.</p>
+    <footer><span>See Nori’s <a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-verification.md">filing verification guide</a>.</span><b>05</b></footer>
+  </section>
+
+  <section class="results">
+    <p class="kicker">Synthetic benchmarks</p>
+    <h2>What the tests covered</h2>
+    <div class="columns">
+      <div>
+        <h3><span class="amount accent">29/29</span>offline cases passed</h3>
+        <p>Without model calls, Nori matched all 24 valid cases and rejected five invalid packets at intake.</p>
+        <p>Nori found all 275 expected citations with no extras. Every amount matched to the paisa.</p>
+      </div>
+      <div>
+        <h3><span class="amount accent">24/24</span>live TrueForge sessions passed</h3>
+        <p>On 16 December 2026, Nori ran eight cases three times each with Claude Haiku 4.5 via TrueFoundry Gateway.</p>
+        <p>Agent time was 7 to 8 seconds per session, excluding human review. The list price estimate was $0.013 per session.</p>
+      </div>
+    </div>
+    <footer><span>Nori’s <a href="https://github.com/rizamohamedt/nori/blob/main/docs/benchmarks/results/offline.json">offline results</a> and <a href="https://github.com/rizamohamedt/nori/blob/main/docs/benchmarks/README.md#live-trueforge-sessions">historical TrueForge benchmark</a></span><b>06</b></footer>
+  </section>
+</main>
+</body>
+</html>

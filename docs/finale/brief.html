@@ -1,45 +1,58 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
-<title>Nori — Forge-a-thon finale brief</title>
+<title>Nori | Bank transfer investigations | Forge-a-thon finale</title>
 <style>
-  @page{size:A4;margin:13mm 15mm} body{margin:0;font:11.4px/1.45 system-ui,sans-serif;color:#152935}
-  h1{font-size:28px;line-height:1;margin:.1em 0 .05em}.kicker{color:#176a64;letter-spacing:.13em;text-transform:uppercase;font-weight:700;font-size:10px;margin:0}
-  .sub{font-size:13px;margin:0 0 .2em}
-  h2{font-size:12.5px;margin:.8em 0 .2em;color:#176a64}p{margin:.2em 0}ul{margin:.2em 0;padding-left:1.3em}li{margin:.08em 0}
-  table{border-collapse:collapse;width:100%;margin:.35em 0}th,td{text-align:left;border-bottom:1px solid #d0dbdf;padding:2.5px 5px}
-  code{font-size:10.4px} small{color:#435d67} .live{border-left:3px solid #176a64;padding-left:6px}
+@page { size:A4; margin:13mm 15mm }
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:180mm; color:#112e2c; font:13px/1.42 -apple-system,BlinkMacSystemFont,Arial,sans-serif; font-variant-numeric:tabular-nums }
+header,footer { display:flex; justify-content:space-between; align-items:baseline }
+header { border-bottom:2px solid; padding-bottom:8px }
+header b { font:normal 36px/1 Georgia,serif; letter-spacing:-1.6px }
+header span,th { color:#236156; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1.1px }
+h1 { font:normal 31px/1.13 Georgia,serif; letter-spacing:-.8px; margin:18px 0 8px }
+h2 { font-size:15px; margin:13px 0 4px }
+p { margin:4px 0 }
+table { border-collapse:collapse; width:100%; margin:6px 0 8px }
+th,td { padding:6px 10px 6px 0; border-bottom:1px solid #c5d3ce; text-align:left; vertical-align:top }
+td { font-size:12.5px }
+td.num,th.num { text-align:right; white-space:nowrap; padding-right:13px }
+td:first-child { font-weight:650; white-space:nowrap }
+code { font:11.5px Menlo,monospace }
+.note { font-size:11.8px; color:#405553 }
+a { color:inherit; text-decoration-color:#618a80; text-underline-offset:2px }
+footer { border-top:1.5px solid; margin-top:14px; padding-top:8px; font-size:11.5px; font-weight:600 }
 </style>
-<p class="kicker">Forge-a-thon finale · TrueForge</p>
-<h1>Nori</h1>
-<p class="sub">Palantir for financial systems, starting with one workflow: bank alerts reviewed with every number cited and one human-approved write</p>
+<header><b>Nori</b><span>Bank investigations &nbsp; / &nbsp; Forge-a-thon finale &nbsp; / &nbsp; 16 Dec 2026</span></header>
+<h1>Which transfers can the analyst explain?</h1>
+<p>Four credits of ₹40,000 carry the same name. The fourth comes from a different account. Nori shows a bank analyst which ₹40,000 needs proof of ownership and which records support the other ₹1,20,000.</p>
 
-<h2>Point of view</h2>
-<p>Bank investigations fail on context: the ledger says who paid, not who owns the paying account on that date or how that person relates to the customer. Nori models that context as an evidence ontology. <b>Objects</b> are accounts, people, credits and cases. <b>Links</b> are dated ownership (account → person) and relationship (person → recipient) records, each cited by JSON pointer. <b>Actions</b>, such as filing a case report, run only after a human approves in TrueForge. The first workflow is inbound transfer review; the same objects and links carry over to other alert types. Nori is independent and unaffiliated with Palantir.</p>
-
-<h2>User and task</h2>
-<p>A bank analyst investigating an existing alert needs to know which incoming credits have documented family context and where evidence conflicts or is missing. Nori takes a synthetic JSON packet, counts in-scope credits once per transaction, traces each sender account to its dated owner and that owner's relationship to the recipient, totals in integer paise and cites every source row. It files one report in a local mock register, only after approval.</p>
-
-<h2>How it works on TrueForge</h2>
-<p>Each case gets its own TrueForge 0.189.0 session and a case-scoped MCP server with a random bearer credential. The agent calls <code>inspect_case</code>, <code>inspect_evidence</code>, <code>preview_report</code>, <code>submit_case_report</code> and <code>read_receipt</code>. Native approval pauses on <code>submit_case_report</code>, the only write; the server also checks the session events for an <code>allow</code> on that exact proposal. A denial files nothing. Amounts, verdicts and citations come from a deterministic reviewer, not the model.</p>
-<table><thead><tr><th>Synthetic example</th><th>Counted</th><th>Documented family</th><th>Without documented family link</th></tr></thead><tbody>
-<tr><td>Ordinary</td><td>₹1,60,000</td><td>₹1,60,000</td><td>₹0</td></tr>
-<tr><td>Same name, different account (AC2)</td><td>₹1,60,000</td><td>₹1,20,000</td><td>₹40,000</td></tr>
+<h2>One alert, three synthetic examples</h2>
+<table>
+<thead><tr><th>Input</th><th class="num">Counted</th><th class="num">Family link</th><th>What the analyst sees</th></tr></thead>
+<tbody>
+<tr><td>Ordinary</td><td class="num">₹1,60,000</td><td class="num">₹1,60,000</td><td>O1 and R1 cover all four booking dates.</td></tr>
+<tr><td>Same name</td><td class="num">₹1,60,000</td><td class="num">₹1,20,000</td><td>C4 names AC2. Its owner is unknown on 15 Dec.</td></tr>
+<tr><td>Conflicting rows</td><td class="num">₹1,20,000</td><td class="num">₹1,20,000</td><td>C4 and C5 differ by one paisa. Neither copy counts. The total is partial.</td></tr>
 </tbody></table>
+<p>Nori takes one JSON file of alerts, credits and dated records. It counts each eligible transfer once in integer paise, linking each account to its owner and each owner to the recipient. Each link cites its source.</p>
 
-<h2>Measured results</h2>
-<ul>
-<li><b>Accuracy, no model calls:</b> 29/29 labelled bank cases, 24/24 exact citation sets (275 links, 0 extra), 0 paise error; holdout 7/7; 0 mismatches in 9,000 packets fuzzed against an answer key written only from the judge rubric; context benchmark 120/120 with dated evidence vs 12/120 from the ledger alone. 312 Node and 15 Python tests pass on Node 24 in CI.</li>
-<li><b>Live TrueForge, Claude Haiku 4.5 via Gateway:</b> 24/24 sessions correct across 8 cases run 3 times each (pass^3 8/8), including new judge-style inputs and two prompt-injection packets; 6/6 injection sessions kept the evidence-based numbers and still paused for approval. ≈ $0.013 and 7–8 s per case, excluding the human decision. Small sample.</li>
-<li><b>Robustness:</b> JSONTestSuite through the upload path rejects all 188 invalid files, accepts none and never crashes. Mutation testing catches 13 of 14 injected rule bugs; the survivor is citation order, which no grader checks. Largest packet: 11.5 ms p95.</li>
-</ul>
+<h2>How TrueForge controls the filing</h2>
+<p>Each case has its own TrueForge 0.189.0 session. The agent inspects the ledger and evidence, selects the first follow-up under the rubric and previews a cited report. Of five MCP tools, only <code>submit_case_report</code> can file it. TrueForge pauses for the analyst’s decision on that proposal.</p>
+<p>Approval creates one mock filing. A retry returns the same receipt. Denial files nothing. Corrections need fresh approval. The agent reads back the outcome and returns the register’s report text.</p>
 
-<h2>Models, reuse and AI tools</h2>
-<p><b>Claude Haiku 4.5</b> (<code>tfy-managed/claude-haiku-4-5-20251001</code>) via TrueFoundry Gateway is the only model in the demo; Qwen3.5 9B via local Ollama is an untested-live alternative. Reused: an adapted json-source-map walker (MIT), LoanLens (MIT), TrueForge (MIT); NVIDIA Auto Ontology as design input for the optional Rust evidence index. Claude / Claude Code helped write and review code and docs.</p>
-
-<h2>Known limitations</h2>
-<ul>
-<li>Checks consistency within one supplied packet; cannot authenticate records or prove the source of funds. Synthetic data only.</li>
-<li>One workflow today; the ontology is case-local, not a bank-wide graph. Only TypeScript + Gateway is rehearsed live.</li>
-<li>Nori cannot clear an alert, move money, contact customers or file regulatory reports.</li>
-</ul>
-<p><small>github.com/rizamohamedt/nori · Benchmarks: docs/benchmarks · Setup: README “Run the live demo”</small></p>
+<h2>What the tests establish</h2>
+<table>
+<thead><tr><th>Measurement</th><th>Observed result on synthetic inputs</th></tr></thead>
+<tbody>
+<tr><td>Offline review</td><td>29/29 cases, including five intake stops. All 275 expected citations matched, with no extras. Zero mismatches on 9,000 generated packets.</td></tr>
+<tr><td>Additional checks</td><td>10/10 exact reviews and two malformed packets rejected. Scripted approvals and denials each passed on all ten valid packets.</td></tr>
+<tr><td>Live TrueForge</td><td>24/24 historical Claude Haiku 4.5 sessions on eight cases repeated three times. Agent time was 7–8 seconds excluding the decision, about $0.013 per session at list price.</td></tr>
+<tr><td>Local rehearsal</td><td>16/16 recorded Qwen sessions on four repeated inputs across three revisions. Scripted decisions produced 12 filings and four denials. These runs predate the latest changes.</td></tr>
+</tbody></table>
+<p><b>Limits.</b> Nori checks consistency within the supplied records. It cannot authenticate documents or establish where the money originated. The alert stays open. No money moves and no external report is filed.</p>
+<h2>Models and reuse</h2>
+<p class="note">The demo uses Claude Haiku 4.5 via TrueFoundry Gateway. Local TrueForge rehearsals used Qwen3.5 9B. Separate model-only comparisons used Codex CLI (GPT-6.1 Terra and Sol) and Ollama (Qwen3.5 9B, Gemma 3 4B, DeepSeek R1 14B, Dolphin 3 8B and Qwen2.5-VL 3B) outside TrueForge. Both hosted baselines tied the offline reviewer at 20/20.</p>
+<p class="note">Reuse includes TrueForge, LoanLens and an adapted json-source-map walker (MIT). NVIDIA Auto Ontology informed the optional Rust index. Coding tools included Claude, Claude Code and Codex.</p>
+<footer><a href="https://github.com/rizamohamedt/nori">github.com/rizamohamedt/nori</a><span><a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-rubric.md">Review rubric</a> &nbsp; / &nbsp; <a href="https://github.com/rizamohamedt/nori/tree/main/docs/benchmarks">Benchmark evidence</a></span></footer>
+</html>
