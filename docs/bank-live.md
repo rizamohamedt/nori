@@ -12,6 +12,8 @@ The compound case withholds T4 on a one-paise discrepancy between C4 and C5. O1 
 
 After a confirmed denial, **Compare corrected evidence** previews an edited packet for the same alert without opening a session. Correct C5 to agree with C4. The counted amount should increase by 4,000,000 paise and the family amount should stay unchanged. The absent flag now comes first. **Use as a new draft** keeps the old denial final. Explicitly starting the revised case creates a separate proposal requiring its own decision.
 
+Check **Flagged evidence gaps** even if the net totals stay the same. For example, in a copy of [Same name](../examples/bank/decoy.json) flag T1, T2, T3 and T5. After denial, swap the sender accounts of T3 and T4. The ₹40,000 gap moves from unflagged T4 to flagged T3. The ledger and family amounts stay unchanged. T5 still needs a statement entry and has no assigned amount.
+
 For offline checks use `node --test test/bank-rehearsal.test.ts test/bank-denial-retry.test.ts`. Set `NORI_REHEARSAL_DETAILS=1` to print the synthetic connector readings and in-memory receipt IDs. These tests make no model calls.
 
 Run `npm run score:live` while the original server is still running. Paste one line per observation on standard input, replacing the placeholders below. End input with Ctrl+D on macOS or Linux.

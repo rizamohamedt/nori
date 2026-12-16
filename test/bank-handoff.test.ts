@@ -144,3 +144,69 @@ test('CLI requires the separate export digest, preserves JSON defaults and emits
   writeFileSync(file, forged);
   rejected(1, sha(forged));
 });
+
+function booking(html: string, id: string) {
+  const row = html.split('<tr>').find(part => part.includes('<th scope="row">' + id + ' ·'));
+  assert.ok(row);
+  return row.split('</tr>')[0];
+}
+
+test('missing proof shows the nearest matching boundaries, including records used on other dates', () => {
+  const packet = sample('ordinary');
+  packet.evidence[0].to = '2026-12-05';
+  packet.evidence.push(
+    { type: 'ownership', rowId: 'OLD', senderId: 'AC1', personId: 'P1', from: packet.from, to: '2026-12-04' },
+    { type: 'ownership', rowId: 'NEXT', senderId: 'AC1', personId: 'P1', from: '2026-12-15', to: packet.to },
+    { type: 'ownership', rowId: 'WRONG', senderId: 'AC8', personId: 'P1', from: packet.from, to: '2026-12-09' });
+  const { html } = filed(packet);
+  const third = booking(html, 'T3');
+  assert.match(third, /Owner missing.*Outside booking date.*O1 \/evidence\/0 ended 2026-12-05.*NEXT \/evidence\/3 starts 2026-12-15/s);
+  assert.doesNotMatch(third, /OLD|WRONG|Ownership ·|Relationship ·/);
+  packet.evidence.push({ ...packet.evidence[0], rowId: 'TIED' });
+  assert.match(booking(filed(packet).html, 'T3'), /O1 \/evidence\/0 ended 2026-12-05.*TIED \/evidence\/5 ended 2026-12-05/);
+  for (const id of ['T2', 'T4']) {
+    assert.match(booking(html, id), /Documented family/);
+    assert.doesNotMatch(booking(html, id), /Outside booking date/);
+  }
+  assert.match(booking(filed(sample('decoy')).html, 'T4'), /No matching ownership record for AC2/);
+});
+
+test('a relationship gap requires the documented owner and the exact recipient', () => {
+  const packet = sample('ordinary');
+  packet.evidence[1].to = '2026-12-10';
+  packet.evidence.push({ type: 'relationship', rowId: 'R2', personId: 'P1', recipientPersonId: 'P8',
+    role: 'parent', from: packet.from, to: '2026-12-14' });
+  const last = booking(filed(packet).html, 'T4');
+  assert.match(last, /Relationship missing.*P1 and P9.*R1 \/evidence\/1 ended 2026-12-10/s);
+  assert.doesNotMatch(last, /R2|P8/);
+  packet.evidence.splice(1, 1);
+  assert.match(booking(filed(packet).html, 'T4'), /No matching relationship record for P1 and P9/);
+});
+
+test('dated conflicts preserve all competing facts and rank counted amounts independently of the filed choice', () => {
+  const packet = sample('ordinary');
+  packet.credits[0].paise = 1;
+  packet.credits.push({ ...packet.credits[0], rowId: 'C5' });
+  packet.evidence.push(
+    { type: 'ownership', rowId: 'O2', senderId: 'AC1', personId: 'P2', from: packet.from, to: packet.from },
+    { type: 'relationship', rowId: 'R2', personId: 'P1', recipientPersonId: 'P9',
+      role: 'sibling', from: packet.from, to: '2026-12-10' });
+  const { html } = filed(packet, 'relationship_conflict');
+  assert.match(html, /Filed follow-up.*Priority 2 · ₹80,000\.00 counted · T2, T3.*Other recommendations.*Priority 1 · ₹0\.01 counted · T1/s);
+  assert.match(booking(html, 'T1'), /O1 \/evidence\/0 · P1 · 2026-12-01 to 2026-12-15.*O2 \/evidence\/2 · P2 · 2026-12-01 to 2026-12-01/s);
+  assert.doesNotMatch(booking(html, 'T1'), /Relationship ·|parent|sibling/);
+  assert.match(booking(html, 'T2'), /R1 \/evidence\/1 · parent · 2026-12-01 to 2026-12-15.*R2 \/evidence\/3 · sibling · 2026-12-01 to 2026-12-10/s);
+  assert.doesNotMatch(booking(html, 'T4'), /R2|O2/);
+});
+
+test('unpriced exceptions never borrow a counted amount, and other remains a documented role', () => {
+  const packet = sample('conflict');
+  packet.flaggedIds.push('MISSING');
+  packet.credits.push({ ...packet.credits[0], rowId: 'C6', recipientId: 'AWAY' });
+  packet.evidence[1] = { type: 'relationship', rowId: 'R1', personId: 'P1', recipientPersonId: 'P9',
+    role: 'other', from: packet.from, to: packet.to };
+  const { html } = filed(packet);
+  assert.equal(html.match(/No amount assigned/g)?.length, 3);
+  assert.match(html, /Priority 3 · ₹1,20,000\.00 counted · T1, T2, T3/);
+  assert.doesNotMatch(html, /Outside booking date|No matching/);
+});

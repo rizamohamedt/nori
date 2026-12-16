@@ -33,7 +33,14 @@ export async function configureLoan(token, send = request) {
 }
 
 export async function launchBank(instruction, token, name, send = request) {
-  await connect(send, token, bankAgent(name), '/bank-mcp', bankTools, 'submit_case_report');
+  try {
+    await connect(send, token, bankAgent(name), '/bank-mcp', bankTools, 'submit_case_report');
+  } catch {
+    throw Object.assign(new Error('Bank setup failed. Check discovery and native approval settings.'), {
+      code: 'NORI_BANK_SETUP_FAILED',
+    });
+  }
+  // Even a failed session creation request may have reached TrueForge.
   return launchSession(instruction, send, name);
 }
 

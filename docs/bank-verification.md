@@ -24,6 +24,8 @@ node eval/bank-verify.ts --handoff packet.json filing.json "$EXPECTED_SHA256" > 
 
 On success, open the HTML locally or print it. The sheet distinguishes the filed follow-up from other recommendations. Read each counted amount alongside its credit, ownership and relationship citations. Search the original packet by row ID or follow the zero-based JSON pointers. Assertions provide context only.
 
+Each follow-up shows its priority and the counted bookings it covers, if any. For competing links compare the dated owners or roles. When a link is missing, the closest earlier and later records can explain the gap. They cannot establish a link on the booking date.
+
 For [conflicting rows](../examples/bank/conflict.json), the sheet shows C4 at ₹40,000.00 and C5 at ₹40,000.01 under **Outside the totals**. Both copies of T4 stay withheld. The partial ledger contains ₹1,20,000.00. A missing flag has no amount either.
 
 The command emits no HTML on failure. A missing or malformed digest gives exit code 2, and a mismatch gives code 1. Keep the sheet private. It includes identifiers, figures and source references and omits free text from the packet. The digest covers the JSON export. Anyone can edit an HTML copy, so retain the originals and check the approval trace. Generating the sheet leaves the register and alert unchanged.

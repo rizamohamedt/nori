@@ -1,4 +1,4 @@
-import { byteLimit, preflight } from './contract.ts';
+import { bookingMatches, byteLimit, preflight } from './contract.ts';
 import { compareRevisions } from './delta.ts';
 import { parsePacket } from './parse.ts';
 import { review } from './engine.ts';
@@ -13,6 +13,7 @@ import { bankConnector, bankTools, instruction } from './tools.ts';
 import { filing } from './filing.ts';
 import { sensitivity } from './sensitivity.ts';
 import { analyze } from './analysis.ts';
+import { senderTriageCsv, senderTriageForSnapshot } from './sender-triage.ts';
 import { createBankStore, sha } from './store.ts';
 
 // Decision envelopes must not silently choose one of two conflicting fields.
@@ -56,7 +57,10 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
     // A status read must verify the original just like a full read. It needs
     // neither a second copy of the evidence nor fresh dashboard analytics.
     if (compact) return { handle, digest, live, receipt, preview, history, agentUrl, uncertain, exportDigest, progress };
-    return { ...current, exportDigest, analysis: analyze(current.packet, current.report) };
+    const matches = bookingMatches(current.report.transfers).map(({ rows }) => rows.map(t => t.transactionId));
+    const analysis = analyze(current.packet, current.report);
+    const triageCsv = Boolean(analysis.requests.length || analysis.triage.unpriced.length);
+    return { ...current, exportDigest, matches, analysis, triageCsv };
   }
 
   function view(handle) {
@@ -73,6 +77,9 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
     // Re-read after the asynchronous call. A decision can arrive while waiting.
     return present({ ...inspect(handle), progress: info }, compact);
   }
+  // Only this process knows that setup stopped before session creation.
+  // A missing session alone (including after restart) never permits a retry.
+  const failedSetups = new Map();
   const intake = intakeQueue(async (source, keyHash) => {
     let handle, created;
     try {
@@ -86,29 +93,41 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
       if (error instanceof TypeError) throw new HttpError(400, error.message);
       throw error;
     }
+    const retryUntil = failedSetups.get(handle);
     if (!created) {
-      if (!live && !store.view(handle).preview) {
-        store.preview(handle, store.view(handle).report.actions[0].id);
-      }
-      return { handle, replayed: true };
+      // reserve has verified the key and exact bytes. Consume the marker
+      // before yielding, while intakeQueue holds all same-key waiters.
+      failedSetups.delete(handle);
+      const current = store.view(handle);
+      if (!live && !current.preview) store.preview(handle, current.report.actions[0].id);
+      const retry = live && keyHash && retryUntil !== undefined && bankNow() < retryUntil &&
+        !sessions.has(handle) && !current.preview && current.receipt.status === 'pending';
+      if (!retry) return { handle, replayed: true };
     }
     if (live) {
       const secret = randomBytes(32).toString('hex');
       const key = sha('Bearer ' + secret);
       const serverName = 'bank-' + randomBytes(6).toString('hex');
-      connectors.set(key, { handle, connector: bankConnector(store, handle), expires: bankNow() + 3600000 });
+      const connection = { handle, connector: bankConnector(store, handle), expires: bankNow() + 3600000 };
+      connectors.set(key, connection);
       try {
         const { agentUrl, uncertain } = await launchBank(instruction, secret, serverName);
         if (!connectors.has(key)) throw new Error('Session expired during launch.');
         sessions.set(handle, { agentUrl, uncertain, serverName });
-      } catch {
-        connectors.delete(key);
+      } catch (error) {
+        const active = connectors.delete(key);
+        const deadline = retryUntil ?? connection.expires;
+        connection.expires = 0; // Invalidate outstanding discovery requests as well.
+        if (active && keyHash && error?.code === 'NORI_BANK_SETUP_FAILED' && bankNow() < deadline) {
+          if (failedSetups.size >= 128) failedSetups.delete(failedSetups.keys().next().value);
+          failedSetups.set(handle, deadline);
+        }
         throw new HttpError(503, 'Unable to launch bank review. Check the local TrueForge runtime.');
       }
     } else {
       store.preview(handle, store.view(handle).report.actions[0].id);
     }
-    return { handle, replayed: false };
+    return { handle, replayed: !created };
   });
 
   async function route(req, res, path) {
@@ -156,12 +175,35 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
       }
       const result = reconcile(original.packet, packet);
       const report = review(packet);
+      const affected = result.movements.filter(row => row.changed);
+      // Many credits can cite the same dated rows. Share those ID lists and
+      // keep assertion text, names and the full revision replay off this route.
+      const paths = new Map();
+      function position(input, id, row) {
+        const { state, verdict, paise, creditIds, excluded } = row;
+        const flagPointer = row.flagged ? '/flaggedIds/' + input.flaggedIds.indexOf(id) : null;
+        const links = [...row.ownerIds, ...row.relationshipIds];
+        const key = JSON.stringify(links);
+        if (links.length && !paths.has(key)) paths.set(key, paths.size);
+        return { state, verdict, paise, flagPointer, creditIds, excluded, evidence: paths.get(key) };
+      }
+      const shifts = affected.map(({ transactionId, before, after }) => ({
+        transactionId, before: position(original.packet, transactionId, before),
+        after: position(packet, transactionId, after),
+      }));
+      const gapChange = analyze(packet, report).triage.flaggedGapPaise -
+        analyze(original.packet, original.report).triage.flaggedGapPaise;
       return json(res, 200, {
         inputDigest: { before: original.digest, after: sha(source) },
         changed: !isDeepStrictEqual(original.report, report),
         before: result.before, after: result.after, change: result.change,
         prior: original.report.actions[0], next: report.actions[0],
-        affected: result.movements.filter(row => row.changed).map(row => row.transactionId),
+        affected: affected.map(row => row.transactionId),
+        turnover: result.turnover, flaggedChange: { ...result.exposureChange.flagged, gapPaise: gapChange },
+        shifts, evidencePaths: Array.from(paths.keys(), key => JSON.parse(key)),
+        // A reused row ID can hide a changed role, owner or date behind the same verdict.
+        sourceEdits: result.sources.map(({ rowId, status, fields }) =>
+          ({ rowId, status, fields: status === 'edited' || status === 'retargeted' ? fields : [] })),
       });
     }
     // Both handles are required. No lookup by case ID or sender name.
@@ -189,6 +231,18 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
     const observation = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/observation$/)?.[1];
     if (observation && req.method === 'GET') {
       return json(res, 200, await refresh(observation, { recordDenial: false }));
+    }
+    // Read one verified register snapshot. Refreshing the remote session here
+    // could consume a pending denial as a side effect of downloading the CSV.
+    const queue = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/triage\.csv$/)?.[1];
+    if (queue && req.method === 'GET') {
+      const triage = senderTriageForSnapshot(store.view(queue), bankNow());
+      const csv = senderTriageCsv(triage);
+      res.setHeader('content-type', 'text/csv; charset=utf-8');
+      res.setHeader('content-digest', 'sha-256=:' + Buffer.from(sha(csv), 'hex').toString('base64') + ':');
+      res.setHeader('content-disposition', 'attachment; filename="nori-follow-ups-' +
+        triage.inputDigest.slice(0, 12) + '-' + triage.caseStatus + '.csv"');
+      return res.end(csv);
     }
     const exportHandle = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/filing\.json$/)?.[1];
     if (exportHandle && req.method === 'GET') {

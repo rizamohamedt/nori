@@ -264,6 +264,8 @@ export function validationPanel(result) {
     <b>${title}</b>
     ${findings.map(f=>html`<details ${!result.valid?'open':''}>
       <summary>${f.code.replaceAll('_',' ')} ${f.line ? '· line '+f.line+(f.column?' column '+f.column:''):''}</summary>
+      ${['same_sender_date_and_amount','same_sender_and_amount_on_consecutive_days'].includes(f.code)
+        ? html`<p>Compare the transaction IDs on the statement. Each distinct booking still counts.</p>` : ''}
       <code>${f.pointers.filter(Boolean).join(' · ') || 'Packet'}</code>
     </details>`)}
     <small>No case started. No data filed.</small>
@@ -545,7 +547,8 @@ function timeline(entries) {
   if (!entries?.length) return ''
   const labels = {loaded:'Packet loaded',previewed:'Report previewed',denied:'Filing denied',
     filed:'Report filed',imported:'Earlier snapshot imported'}
-  return html`<details class="events"><summary>Register history · ${entries.length}</summary>
+  return html`<details class="events"><summary>Register history · ${entries.length} · Local chain checked</summary>
+    <p>The last successful read checked event order, timestamps and linked digests against this snapshot.</p>
     <p>Local events in UTC. An import records migration time. Earlier actions may predate this history.</p>
     <ol>${entries.map(e=>html`<li>
       <b>${labels[e.event] || e.event}</b>
@@ -685,14 +688,35 @@ const panels = {
   requests: { label:'Follow-ups', draw:requestsPanel },
 }
 
+function bookingAdvisory({matches,report}) {
+  if (!matches?.length) return ''
+  const transfers = new Map(report.transfers.map(t=>[t.transactionId,t]))
+  return html`<details>
+    <summary class="warn">Check equal credits from the same sender</summary>
+    <p>Compare these IDs with the statement. Same-day or consecutive-day payments can be legitimate. Each distinct booking still counts. Groups can overlap.</p>
+    ${matches.map(ids=>{
+      const rows = ids.map(id=>transfers.get(id))
+      return html`<section class="record">
+        <b>${rows[0].senderId} · ${money(rows[0].paise)} each</b>
+        ${rows.map(t=>html`<small>${t.date} · ${t.transactionId}${t.flagged?' · Flagged':''}</small>${refs(t.creditIds)}`)}
+      </section>`
+    })}
+  </details>`
+}
+
 export function analysisMenu(data) {
   if (!data.analysis) return ''
   return html`<section class="block analysis">
     <div class="bar"><h3>Evidence breakdown</h3>
       <small>${data.analysis.checks.rawRows} rows · ${data.analysis.checks.counted} counted transfers</small>
     </div>
+    ${bookingAdvisory(data)}
     <div class="panels">${Object.entries(panels).map(([name,panel])=>
       html`<button class="quiet" data-panel="${name}" aria-haspopup="dialog">${panel.label} ↗</button>`)}</div>
+    ${data.triageCsv && data.handle ? html`<div>
+      <a href="/api/bank/${encodeURIComponent(data.handle)}/triage.csv" download>Download follow-ups (CSV) ↓</a>
+      <small>Private list with amounts, sources and local register status at download. No sender is contacted.</small>
+    </div>` : ''}
   </section>`
 }
 
@@ -716,8 +740,10 @@ export function scopePanel({analysis:a}) {
   </section>`)}`
 }
 
-export function senderPanel({analysis:{senders,collisions,triage}}) {
+export function senderPanel({analysis:{senders,collisions,triage,requests=[]},report}) {
   if (!senders.length) return html`<p>No sender accounts with counted credits.</p>`
+  const actions = new Map(report?.actions.map(a=>[a.id,a.text]))
+  const gaps = requests.filter(r=>r.reason!=='other')
   return html`
     ${triage?.senders.length ? html`<section class="record">
       <h3>Evidence gaps by sender · ${money(triage.gapPaise)}</h3>
@@ -725,7 +751,11 @@ export function senderPanel({analysis:{senders,collisions,triage}}) {
       ${triage.senders.map(s=>html`<details>
         <summary>${s.senderId} · ${money(s.gapPaise)} · Flagged ${money(s.flaggedGapPaise)}</summary>
         <small>Transfers · ${s.transactionIds.join(', ')}</small>
-        ${refs(s.creditIds)}
+        ${gaps.filter(r=>r.senderId===s.senderId).map(r=>html`
+          <p><b>${verdicts[r.reason]} · ${money(r.paise)}</b></p>
+          <small>${r.personId ? r.personId+' · ':''}${r.dates.join(', ')}</small>
+          <p>${actions.get(r.reason)}</p>${refs(r.sources)}`)}
+        ${gaps.length ? '' : refs(s.creditIds)}
       </details>`)}
     </section>
     <h3>All counted senders</h3>` : ''}
@@ -1080,17 +1110,50 @@ export async function checkCorrection(original, source) {
   return result
 }
 
+function correctionPosition(row,paths) {
+  const states = {missing:'Missing flagged ID',withheld:'Withheld',excluded:'Excluded',unlisted:'Not in packet'}
+  const flag = row.flagPointer ? 'Flagged '+row.flagPointer : 'Unflagged'
+  const links = paths[row.evidence]
+  return html`${verdicts[row.verdict] || states[row.state]} · ${row.paise == null ? 'Amount unknown' : money(row.paise)}
+    ${row.state==='unlisted' ? '' : html`· ${flag}`}
+    ${row.creditIds.length ? html`<small>Credits · ${row.creditIds.join(', ')}
+      ${links ? html`· Dated records · ${links.join(', ')}` : ''}</small>` : ''}
+    ${row.excluded.map(e=>html`<small>${exclusionLabels[e.reason]} · ${e.creditIds.join(', ')} · No amount assigned</small>`)}`
+}
+
+function correctionShifts({flaggedChange:f,shifts,evidencePaths,sourceEdits}) {
+  return html`<p><b>Change in counted flagged credits · ${delta(f.ledgerPaise)}</b></p>
+    <small>Family · ${delta(f.familyPaise)} · Other or unverified · ${delta(f.unattributedPaise)}</small>
+    <small>Documented other · ${delta(f.unattributedPaise-f.gapPaise)}</small>
+    <small class="${f.gapPaise>0?'warn':''}">Flagged evidence gaps · ${delta(f.gapPaise)}</small>
+    ${sourceEdits?.length ? html`<details>
+      <summary>Changed source rows · ${sourceEdits.length}</summary>
+      ${sourceEdits.map(e=>html`<small>${e.rowId} · ${e.status} ${e.fields.join(', ')}</small>`)}
+    </details>`:''}
+    ${shifts.length ? html`<details ${shifts.length<=3?'open':''}>
+      <summary>Affected transfers · ${shifts.length}</summary>
+      ${shifts.map(row=>html`<section class="record">
+        <h3>${row.transactionId}</h3>
+        <p><b>Before</b> · ${correctionPosition(row.before,evidencePaths)}</p>
+        <p><b>After</b> · ${correctionPosition(row.after,evidencePaths)}</p>
+      </section>`)}
+    </details>`:''}`
+}
+
 export function correctionDetails(result) {
   if (!result.changed) return html`<p>No change to the review. The original denial stands.</p>`
-  const {before,after,change,prior,next,affected} = result
+  const {before,after,change,prior,next,affected,turnover} = result
   return html`<div class="trace">
     <h3>What would change</h3>
     ${[['Counted','ledgerPaise'],['Family','familyPaise'],['Other or unverified','unattributedPaise']].map(
-      ([label,key])=>html`<p>${label} · ${money(before[key])} → ${money(after[key])} (${delta(change[key])})</p>`)}
+      ([label,key])=>html`<p>${label} · ${money(before[key])} → ${money(after[key])} (${delta(change[key])})</p>
+        ${turnover?.added[key] && turnover.removed[key] ? html`<small>Increases ${money(turnover.added[key])} · Decreases ${money(turnover.removed[key])}</small>` : ''}`)}
     ${before.partial || after.partial ? html`<p class="warn">Ledger · ${before.partial?'Partial':'Complete'} → ${after.partial?'Partial':'Complete'}. Withheld amounts are excluded.</p>` : ''}
-    <p>Previously · ${prior.text} [${prior.sources.join(', ')}]</p>
-    <p><b>Next · ${next.text}</b> [${next.sources.join(', ')}]</p>
-    <p>Affected transfers · ${affected.join(', ') || 'None'}</p>
+    ${prior.text===next.text && prior.sources.join(',')===next.sources.join(',')
+      ? html`<p><b>Both reviews</b> · ${next.text} [${next.sources.join(', ')}]</p>`
+      : html`<p>Previously · ${prior.text} [${prior.sources.join(', ')}]</p>
+        <p><b>Next · ${next.text}</b> [${next.sources.join(', ')}]</p>`}
+    ${result.shifts ? correctionShifts(result) : html`<p>Affected transfers · ${affected.join(', ') || 'None'}</p>`}
     <p>The original denial stands. A new report requires a fresh decision.</p>
   </div>`
 }

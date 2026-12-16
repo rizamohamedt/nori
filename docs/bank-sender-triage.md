@@ -19,6 +19,19 @@ The order helps an analyst choose records to check. It leaves the [case action p
 
 ## Use the export
 
+In the bank desk, open **Senders** for dates, reasons and supporting rows. Choose **Download follow-ups (CSV)** under **Evidence breakdown** for the full worklist. The link appears whenever there is a task, even if the only issue is an absent flag. Downloading reads one checked local snapshot. It never polls TrueForge or records a decision. Refresh the register first if you just acted in TrueForge.
+
+The first 14 CSV columns keep their original order. Four columns follow them.
+
+| Column | Meaning |
+| --- | --- |
+| `action_id` | Recommended action for this item. Case priority can differ. |
+| `case_status` | Local register state at download. The command reads only the packet and always reports `unverified`. |
+| `follow_up_status` | Only the selected action can be in a preview, denied or expired preview, or mock filing. Other steps stay `suggested`. |
+| `action_pointers` | Input locations cited for this specific step. The broader booking evidence remains under `sources`. |
+
+A mock filing records a recommendation. It leaves the alert open and contacts nobody. Keep the [verified filing](bank-verification.md) separately for its receipt and approval details.
+
 CSV has one line per affected booking, followed by any unpriced tasks. Only bookings with evidence gaps carry a sender rank. A documented `other` booking stays unranked even if another booking from that account has a gap. Sum the two paise columns separately. Identical copies share one amount and retain all credit citations. Blank amounts mean no value was assigned.
 
 Text prefixes preserve literal IDs such as `tx:001`. Each cited row has the form `row:C4@/credits/3`. If there are no tasks, CSV contains only the header. Use JSON to see the digest, totals and priority in that case.

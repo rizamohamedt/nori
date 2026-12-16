@@ -1,5 +1,5 @@
 import { replayFiling } from './verify.ts';
-import type { Credit, Issue, Verdict } from './types.ts';
+import type { Credit, Issue, Packet, Transfer, Verdict } from './types.ts';
 
 const findings: Record<Verdict, string> = {
   family: 'Documented family', other: 'Other relationship',
@@ -27,6 +27,26 @@ function differences(rows: Credit[]) {
   }).join('');
 }
 
+// A row may support another booking but miss this one. Only show the closest
+// boundaries for the exact missing link, separately from supporting evidence.
+function gapContext(packet: Packet, t: Transfer, cite: (ids: string[]) => string) {
+  if (t.verdict !== 'missing_owner' && t.verdict !== 'missing_relationship') return '';
+  const owner = t.verdict === 'missing_owner';
+  const target = owner ? 'ownership record for ' + t.senderId
+    : 'relationship record for ' + t.personId + ' and ' + packet.recipientPersonId;
+  const matches = packet.evidence.filter(row => owner
+    ? row.type === 'ownership' && row.senderId === t.senderId
+    : row.type === 'relationship' && row.personId === t.personId && row.recipientPersonId === packet.recipientPersonId);
+  if (!matches.length) return `<small>No matching ${text(target)}.</small>`;
+  const ends = matches.filter(row => row.to < t.date).map(row => row.to).sort().at(-1);
+  const starts = matches.filter(row => row.from > t.date).map(row => row.from).sort()[0];
+  const boundaries = [
+    ...matches.filter(row => row.to === ends).map(row => cite([row.rowId]) + ' ended ' + row.to),
+    ...matches.filter(row => row.from === starts).map(row => cite([row.rowId]) + ' starts ' + row.from),
+  ];
+  return `<small>No ${text(target)} covers ${t.date}.</small><small>Outside booking date · ${boundaries.join(' · ')}</small>`;
+}
+
 /** Static, local reading copy. Render only after the complete export matches. */
 export function filingHandoff(source: string, artifact: string, expectedHash: string) {
   const { summary, packet, content, receipt } = replayFiling(source, artifact, expectedHash);
@@ -43,7 +63,25 @@ export function filingHandoff(source: string, artifact: string, expectedHash: st
     const index = flagIndexes.get(id);
     return text(id) + (index === undefined ? ' · Unflagged' : ` · Flagged<small>/flaggedIds/${index}</small>`);
   };
-  const followUp = (item: typeof action) => `<p>${text(item.text)}<small>${cite(item.sources)}</small></p>`;
+  const evidence = new Map(packet.evidence.map(row => [row.rowId, row]));
+  const dated = (ids: string[]) => ids.map(id => {
+    const row = evidence.get(id)!;
+    if (row.type === 'assertion') throw new Error('Expected a dated link.');
+    const fact = row.type === 'ownership' ? row.personId : row.role;
+    return `<small>${row.type === 'ownership' ? 'Ownership' : 'Relationship'} · ${cite([id])} · ${text(fact)} · ${row.from} to ${row.to}</small>`;
+  }).join('');
+  // Rank follows the report even if a different action was filed. Count each
+  // booking once by verdict, never by the number of citations or copies.
+  const followUp = (item: typeof action) => {
+    const rank = report.actions.findIndex(a => a.id === item.id) + 1;
+    const rows = report.transfers.filter(t => t.verdict === item.id);
+    let impact = item.id === 'review' ? '' : ' · No amount assigned';
+    if (rows.length) {
+      const amount = money(rows.reduce((sum, t) => sum + t.paise, 0));
+      impact = ` · ${amount} counted · ${text(rows.map(t => t.transactionId).join(', '))}`;
+    }
+    return `<p><b>Priority ${rank}${impact}</b><br>${text(item.text)}<small>${cite(item.sources)}</small></p>`;
+  };
   const others = report.actions.filter(item => item.id !== action.id);
   const exceptions = report.exclusions.map(issue => {
     const rows = issue.creditIds.map(id => credits.get(id)!);
@@ -57,8 +95,7 @@ export function filingHandoff(source: string, artifact: string, expectedHash: st
     <th scope="row">${transfer(t.transactionId)}<small>${t.date} · ${text(t.senderId)}</small></th>
     <td>${money(t.paise)}<small>${cite(t.creditIds)}</small></td>
     <td>${findings[t.verdict]}${t.role && t.verdict === 'family' ? ' · ' + text(t.role) : ''}
-      ${t.ownerIds.length ? `<small>Ownership · ${cite(t.ownerIds)}</small>` : ''}
-      ${t.relationshipIds.length ? `<small>Relationship · ${cite(t.relationshipIds)}</small>` : ''}
+      ${dated(t.ownerIds)}${dated(t.relationshipIds)}${gapContext(packet, t, cite)}
       ${t.assertionIds.length ? `<small>Assertion only · ${cite(t.assertionIds)}</small>` : ''}</td>
   </tr>`);
   return `<!doctype html>
@@ -79,7 +116,7 @@ export function filingHandoff(source: string, artifact: string, expectedHash: st
   th,td{padding:.55em .5em .55em 0;border-bottom:1px solid #d7e0db;vertical-align:top}
   th:first-child{width:24%}footer{margin-top:2em;font-size:.86em}p,tr,footer{break-inside:avoid}
   @media screen and (max-width:32rem){body{font-size:14px}th:first-child{width:31%}}
-  @media print{body{margin:0;padding:0;font-size:10pt}}
+  @media print{body{margin:0;padding:0;font-size:10pt}th,td{padding-block:.35em}h2{margin-top:1em}}
 </style>
 <body>
 <header><b>Nori · Analyst handoff · Synthetic ${summary.mode} filing</b>
