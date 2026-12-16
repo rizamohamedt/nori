@@ -68,16 +68,17 @@
   <main id="overview">
     <section class="hero">
       <h1>Flagged funds?<br>Trace with <em>Nori.</em></h1>
-      <p>Nori helps bank analysts trace incoming transfers, check family links and spot gaps in the evidence.</p>
-      <form class="picker" action="/bank/" method="get">
+      <p>Take the analyst’s seat. Question a customer, trace four payments and decide what the bank should check next.</p>
+      <form class="picker" action="/review/" method="get">
         <svg aria-hidden="true"><use href="#mark"/></svg>
-        <select name="sample" aria-label="Choose a synthetic example for Case A">
-          <option value="ordinary">Ordinary transfer</option>
+        <select name="sample" aria-label="Choose a synthetic example" autocomplete="off">
           <option value="decoy">Same name</option>
-          <option value="conflict">Conflicting rows</option>
+          <option value="conflict">One paisa apart</option>
+          <option value="ordinary">All linked</option>
         </select>
-        <button class="button">Try a demo <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button class="button">Investigate <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
       </form>
+      <small class="demo-note">Synthetic data · Scripted call · Simulated decisions</small>
       <div class="gallery" aria-label="Explore synthetic review questions" role="group">
         <button class="portrait one active" data-story="0" aria-label="Why is ₹40,000 missing a family link?"></button>
         <button class="portrait two" data-story="1" aria-label="Who sent the fourth transfer?"></button>
@@ -142,7 +143,7 @@
           </a>
           <a class="story photo three" href="/bank/?sample=conflict">
             <span>03 &nbsp; / &nbsp; Conflicting rows</span>
-            <h3>One transfer.<br>One paise apart.</h3>
+            <h3>One transfer.<br>One paisa apart.</h3>
             <p>Both rows name AC1. The amounts disagree, so Nori excludes T4 and marks the ₹1,20,000 total as partial.</p><b>Open example ↗</b>
           </a>
         </div>
@@ -195,7 +196,11 @@
             <div>Counted<strong id="gross">₹1,60,000</strong></div>
             <div>Documented family<strong id="family">₹1,60,000</strong></div>
           </div>
-          <footer><a href="/examples/bank/ordinary.json" id="packet">View JSON ↗</a><a class="button" id="open-case" href="/bank/?sample=ordinary">Open in desk <svg class="icon"><use href="#arrow"/></svg></a></footer>
+          <footer>
+            <a href="/examples/bank/ordinary.json" id="packet">View JSON ↗</a>
+            <a id="open-case" href="/bank/?sample=ordinary">Open in desk ↗</a>
+            <a class="button" id="open-review" href="/review/?sample=ordinary">Investigate <svg class="icon"><use href="#arrow"/></svg></a>
+          </footer>
         </article>
       </div>
     </section>
@@ -255,7 +260,7 @@
           <p>Use one synthetic UTF-8 JSON file per panel, up to 128 KiB, with 1–100 distinct flagged IDs, up to 100 credits and up to 100 evidence rows. Write amounts as integer paise. See the <a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-rubric.md">bank input guide</a>.</p>
         </details>
         <details><summary>Does opening an example start the agent?</summary>
-          <p>No. An example loads a draft. You choose when to run it. The desk shows whether you’re using local rehearsal, TrueForge with Ollama or TrueForge with Gateway.</p>
+          <p>No. Investigate runs a scripted call and Nori’s review rules in your browser. Only the bank records count as evidence. Open in desk loads a separate draft for local rehearsal or TrueForge. You choose when to run it.</p>
         </details>
         <details><summary>Where does the data go?</summary>
           <p>Use a trusted machine and synthetic inputs. The live bank register uses local SQLite. Gateway mode sends model requests to a hosted provider. The local Ollama path runs inference on your machine.</p>

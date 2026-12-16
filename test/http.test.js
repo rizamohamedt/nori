@@ -45,6 +45,7 @@ test('home and review desks have distinct routes and crosslinks without starting
     return body.toString('utf8');
   }
   const home = await page('/');
+  const review = await page('/review/?sample=decoy');
   const bank = await page('/bank/');
   const credit = await page('/creditmatch/');
   // LoanLens is built separately. Check its navigation without requiring generated assets.
@@ -61,6 +62,13 @@ test('home and review desks have distinct routes and crosslinks without starting
   assert.match(home, /href="\/home\/style\.css"/);
   assert.match(home, /src="\/home\/app\.js"/);
   assert.doesNotMatch(home, /\/bank\/app\.js|id="case-a"/);
+  assert.match(home, /<form class="picker" action="\/review\/" method="get">/);
+  assert.match(home, /id="open-case" href="\/bank\/\?sample=/);
+  assert.match(home, /id="open-review" href="\/review\/\?sample=/);
+  assert.match(review, /connect-src 'none'/);
+  assert.match(review, /form-action 'none'/);
+  assert.match(review, /src="\.\/app\.js"/);
+  assert.equal(await page('/review/?sample=conflict'), review);
   assert.match(bank, /<h1>Inbound transfer review<\/h1>/);
   assert.match(bank, /src="\/bank\/app\.js"/);
   assert.equal(await page('/bank/?sample=conflict'), bank);
@@ -75,9 +83,12 @@ test('the home JPEG is served as binary without a charset or additional compress
   assert.deepEqual(body, await readFile(new URL('../public/home/people.jpg', import.meta.url)));
 });
 
-test('bank and home assets negotiate gzip without changing the decoded bytes or caching policy', async t => {
+test('bank, home and browser review assets negotiate gzip without changing bytes or caching policy', async t => {
   const { origin } = await fixture(t);
-  for (const path of ['/bank/app.js', '/bank/style.css', '/home/app.js', '/home/style.css']) {
+  for (const path of [
+    '/bank/app.js', '/bank/style.css', '/home/app.js', '/home/style.css',
+    '/review/app.js', '/review/style.css', '/review/engine.js', '/review/decision.js',
+  ]) {
     const original = await readFile(new URL('../public' + path, import.meta.url));
     const compressed = await wireGet(origin, path, 'gzip, deflate, br');
     assert.match(compressed.headers['content-type'], path.endsWith('.js') ? /^text\/javascript\b/ : /^text\/css\b/);

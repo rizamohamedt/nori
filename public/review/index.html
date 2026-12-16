@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Nori · The investigation desk</title>
+  <link rel="icon" href="../icon.svg">
+  <link rel="preload" as="image" href="../home/people.jpg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#review">Skip to the review</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mark" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M2 22 5 2h5l8 13 2-13h3l-3 20h-5L7 9 5 22zM11 2h6l-.5 3H13zm2 20H7l.5-3H11z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="source" viewBox="0 0 24 24"><path d="M13 3H5v18h14V9l-6-6v6h6M9 13h6m-6 4h5"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M6 3H4a2 2 0 0 0-2 2c.9 9 8.1 16.2 17 17a2 2 0 0 0 2-2v-3c0-.9-.6-1.7-1.5-1.9l-3.3-.8-2.3 2a17 17 0 0 1-6.4-6.4l2-2.3L8.5 4C8 3 7 3 6 3Zm8 0c4 .5 6.5 3 7 7m-7-3c1.5.3 2.7 1.5 3 3"/></symbol>
+  <symbol id="down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+</svg>
+<header class="mast">
+  <nav aria-label="Investigation">
+    <a href="../" class="brand" aria-label="Nori home"><svg><use href="#mark"/></svg>Nori</a>
+    <div class="steps">
+      <button id="to-call">Call</button><i></i>
+      <button id="to-ledger">Evidence</button><i></i>
+      <button id="to-report" aria-haspopup="dialog">Report</button>
+    </div>
+    <details id="cases">
+      <summary><span id="case-name">Same name</span> <svg><use href="#down"/></svg></summary>
+      <div class="flyout">
+        <span>Try another version</span>
+        <button data-sample="decoy">Same name<svg><use href="#tick"/></svg></button>
+        <button data-sample="conflict">One paisa apart<svg><use href="#tick"/></svg></button>
+        <button data-sample="ordinary">All linked<svg><use href="#tick"/></svg></button>
+      </div>
+    </details>
+  </nav>
+</header>
+<main id="review" tabindex="-1">
+  <section id="desk" hidden>
+    <div class="scene" id="call">
+      <figure class="portrait">
+        <div class="photograph" aria-hidden="true"></div>
+        <div class="line-label"><svg><use href="#phone"/></svg> Simulated call</div>
+        <figcaption>
+          <div class="speaking"><span id="wave" aria-hidden="true"></span> Customer · P9</div>
+          <blockquote id="statement" aria-live="polite" aria-atomic="true"></blockquote>
+        </figcaption>
+      </figure>
+      <div class="brief">
+        <div class="eyebrow"><b id="case-number"></b><span>15 Dec 2026</span></div>
+        <h1 id="headline" tabindex="-1" aria-describedby="case-number statement assignment"></h1>
+        <p id="call-version" hidden>The call describes the original statement. The ledger and report show your what-if.</p>
+        <p id="assignment"></p>
+        <div class="questions" id="questions" role="group" aria-label="Ask the customer"></div>
+        <div class="cta"><button id="investigate" class="primary">Open the ledger <svg><use href="#arrow"/></svg></button>
+        <button id="notes" class="quiet"><svg><use href="#source"/></svg> Call notes</button></div>
+      </div>
+    </div>
+    <div class="scene" id="evidence" hidden>
+      <section class="folder" aria-label="Case file">
+        <div class="paper">
+          <div class="paper-head"><span id="statement-heading" role="heading" aria-level="2" tabindex="-1" aria-describedby="version statement-context"><svg aria-hidden="true"><use href="#mark"/></svg> Bank statement</span><span id="version"></span></div>
+          <div class="dateline" id="statement-context"><span>Synthetic · AC9 · P9</span><span>1 – 15 Dec 2026</span></div>
+          <div class="columns" aria-hidden="true"><span>ID</span><span>Date</span><span>Sender</span><span>A/c</span><span>Credit</span></div>
+          <div id="payments" role="group" aria-label="Select a transfer to investigate"></div>
+          <h2 class="records-title">Supporting records</h2>
+          <div id="attachments"></div>
+          <div class="paper-footer"><button id="source-list">Source rows <svg><use href="#out"/></svg></button>
+          <button id="show-notes">Call notes <svg><use href="#out"/></svg></button></div>
+        </div>
+      </section>
+      <section class="brief" id="judgment" aria-label="Your assessment">
+        <div class="eyebrow"><b id="transfer-name"></b><span>Your assessment</span></div>
+        <h1 id="choice-title" tabindex="-1" aria-describedby="transfer-name challenge">What would <em>you do?</em></h1>
+        <p id="challenge"></p>
+        <div class="questions" id="choices" role="group" aria-label="Give your assessment">
+          <button data-answer="family">Count it as a family transfer</button>
+          <button data-answer="unknown">Count it, leave the family link open</button>
+          <button data-answer="exclude">Exclude it until the records agree</button>
+        </div>
+        <button class="textlink" id="reveal">Show Nori’s reasoning <svg><use href="#arrow"/></svg></button>
+      </section>
+      <section class="brief" id="analysis" hidden aria-label="Nori’s assessment">
+        <div class="eyebrow"><b id="trail-name"></b><button id="retry">Reconsider <svg><use href="#again"/></svg></button></div>
+        <div id="feedback" role="status"></div>
+        <h1 id="finding" tabindex="-1" aria-describedby="trail-name feedback detail"></h1>
+        <p id="detail"></p>
+        <div id="graph" role="group" aria-label="Inspect the evidence trail"></div>
+        <button id="math" aria-label="Check the calculation" aria-describedby="total-counted total-linked total-unlinked" aria-haspopup="dialog">
+          <span id="total-counted"><small id="count-label"></small><b id="counted"></b></span>
+          <span id="total-linked"><small>Family link</small><b id="documented"></b></span>
+          <span id="total-unlinked"><small>Unlinked</small><b id="unknown-sum"></b></span>
+          <svg aria-hidden="true"><use href="#out"/></svg>
+        </button>
+        <button id="callback" class="textlink"></button>
+        <div class="experiment">
+          <div aria-live="polite" aria-atomic="true"><b id="question"></b><p id="change"></p></div>
+          <button id="modify"></button>
+        </div>
+        <div class="cta">
+          <button class="primary" id="preview" aria-describedby="status action" aria-haspopup="dialog">Review report <svg><use href="#arrow"/></svg></button>
+          <div class="proposal-note"><span id="status"></span><span id="action"></span></div>
+        </div>
+      </section>
+    </div>
+    <footer><a id="back-link" href="../"><svg><use href="#back"/></svg> Back to site</a>
+      <small>Synthetic data · Simulated decisions · No live AI or filing</small>
+      <button id="reset"><svg><use href="#again"/></svg> Restart</button>
+    </footer>
+  </section>
+  <div id="waiting">
+    <p>The interactive review requires JavaScript. You can also read the synthetic records directly.</p>
+    <a class="textlink" href="../examples/bank/decoy.json">Same name</a>
+    <a class="textlink" href="../examples/bank/conflict.json">One paisa apart</a>
+    <a class="textlink" href="../examples/bank/ordinary.json">All linked</a>
+  </div>
+</main>
+<dialog id="drawer" aria-labelledby="dialog-title" aria-describedby="kind">
+  <div class="dialog-head"><span class="mono" id="kind"></span><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
+  <div id="body"></div>
+</dialog>
+</body>
+</html>

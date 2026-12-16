@@ -71,6 +71,7 @@ summary::-webkit-details-marker { display:none }
 .hero { padding-top:156px; text-align:center }
 h1 { font-size:clamp(46px,6vw,108px); letter-spacing:-.03em; animation:appear .72s var(--ease) }
 .hero>p { width:min(612px,100% - 2 * var(--edge)); margin:24px auto; font-size:19px; line-height:25.2px; letter-spacing:-.035em; text-wrap:pretty }
+.demo-note { display:block; color:#64615b; margin-top:13px; font:13px/1.4 var(--ui); letter-spacing:-.01em; padding-inline:12px; text-wrap:balance }
 .picker {
   display:flex; align-items:center; width:min(380px,100% - 2 * var(--edge)); margin:auto; gap:10px;
   background:#f4f2ed; box-shadow:inset 0 1px 3px #0001,0 0 0 1px #0000000e;
@@ -220,7 +221,9 @@ h1 { font-size:clamp(46px,6vw,108px); letter-spacing:-.03em; animation:appear .7
 .totals { grid-template-columns:1fr 1fr; background:var(--paper); margin:32px 0; padding:20px 6px; border-radius:6px }
 .totals strong { font:400 clamp(23px,3vw,42px) var(--display); letter-spacing:-.04em }
 .totals div:last-child strong { color:var(--red) }
-.paper footer a:first-child:hover,.questions details a { text-decoration:underline; text-underline-offset:4px }
+.paper footer { flex-wrap:wrap }
+.paper footer a { display:inline-flex; min-height:40px; align-items:center }
+.paper footer a:not(.button):hover,.questions details a { text-decoration:underline; text-underline-offset:4px }
 .guide,.questions { align-items:start; padding-bottom:var(--space) }
 .guide>div>p { margin:22px 0 42px; max-width:420px }
 .steps,.questions details { max-width:610px }
@@ -322,7 +325,7 @@ dialog .button { width:100% }
   .billboard h2 { font-size:clamp(42px,10.2vw,58px) }
   .inset { display:none }
   .billboard p { max-width:440px }
-  .heading,.guide,.products,.limits,.questions,.ticket { grid-template-columns:1fr }
+  .heading,.compare .heading,.guide,.products,.limits,.questions,.ticket { grid-template-columns:1fr }
   .heading>p,.heading>div+div { justify-self:start }
   .scoreboard a,.scoreboard a:first-child,.scoreboard a:last-child { grid-column:span 6; min-height:190px; font-size:14px; padding:15px }
   .scoreboard .photo { display:none }
@@ -367,6 +370,8 @@ dialog .button { width:100% }
 @media (max-width:360px) {
   .picker .button { min-width:96px; gap:1px; padding:5px 8px; font-size:14px }
   .picker { padding-left:7px }
+  .picker>svg,.picker .button svg { display:none }
+  #open-review { width:100% }
   .pills button { font-size:13px; padding:8px }
   .stub>svg { display:none }
   .stub { display:block; mask:none }

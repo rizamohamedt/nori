@@ -82,29 +82,35 @@ const packets = {
     gross:'₹1,60,000', family:'₹1,20,000', color:'red'
   },
   conflict: {
-    title:'T4 excluded over a one-paise difference', credit:'C4 + C5', sender:'AC1 (both)', owner:'—', relation:'—',
+    title:'T4 excluded because C4 and C5 differ by one paisa', credit:'C4 + C5', sender:'AC1 (both)', owner:'—', relation:'—',
     gross:'₹1,20,000 partial', family:'₹1,20,000', color:'green'
   }
 }
-for (const option of all('[data-packet]')) {
-  option.onclick = () => {
-    const name = option.dataset.packet
-    const packet = packets[name]
-    for (const peer of all('[data-packet]')) peer.setAttribute('aria-pressed', String(peer === option))
-    get('.board').className = 'board ' + packet.color
-    get('#finding').textContent = packet.title
-    for (const field of ['credit','sender','owner','relation','gross','family']) {
-      get('#' + field).textContent = packet[field]
-    }
-    get('#packet').href = '/examples/bank/' + name + '.json'
-    get('#open-case').href = '/bank/?sample=' + name
+const picker = get('.picker select')
+const options = all('[data-packet]')
+function selectSample(sample) {
+  const name = Object.hasOwn(packets, sample) ? sample : 'decoy'
+  const packet = packets[name]
+  picker.value = name
+  for (const option of options) option.setAttribute('aria-pressed', String(option.dataset.packet === name))
+  get('.board').className = 'board ' + packet.color
+  get('#finding').textContent = packet.title
+  for (const field of ['credit','sender','owner','relation','gross','family']) {
+    get('#' + field).textContent = packet[field]
   }
+  get('#packet').href = '/examples/bank/' + name + '.json'
+  get('#open-case').href = '/bank/?sample=' + name
+  get('#open-review').href = '/review/?sample=' + name
 }
+for (const option of options) option.onclick = () => selectSample(option.dataset.packet)
+picker.onchange = () => selectSample(picker.value)
+const samples = new URLSearchParams(location.search).getAll('sample')
+selectSample(samples.length === 1 ? samples[0] : 'decoy')
 
 const stories = [
   ['decoy','The name on C4 matches the other credits, but its sender is AC2. Record O1 only identifies the owner of AC1. The full ₹1,60,000 stays in the ledger, with ₹1,20,000 linked to family.'],
   ['ordinary','Credit C4 shows ₹40,000 from AC1 on 15 December. Ownership row O1 links AC1 to P1. Relationship row R1 identifies P1 as a parent of the recipient on that date.'],
-  ['conflict','Rows C4 and C5 both name AC1 for T4. Their amounts differ by one paise. Nori holds both aside. The remaining three credits total ₹1,20,000, marked partial.'],
+  ['conflict','Rows C4 and C5 both name AC1 for T4. Their amounts differ by one paisa. Nori holds both aside. The remaining three credits total ₹1,20,000, marked partial.'],
   ['decoy','Yes. In TrueForge, a reviewer can deny the proposed filing. For this example the reviewer can ask for a record identifying the owner of AC2. Denial leaves the mock report unfiled.']
 ]
 const portraits = all('.portrait')
