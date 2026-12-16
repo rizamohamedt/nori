@@ -15,7 +15,8 @@ function compound(): Fixture {
   const packet = examples().conflict
   packet.evidence[0].to = '2026-12-09'
   packet.flaggedIds.push('T9')
-  const base = cases().find(c => c.name === 'conflict')!.expected!
+  // Other fixtures share the ordinary transfer objects. Keep the change to T3 local.
+  const base = structuredClone(cases().find(c => c.name === 'conflict')!.expected!)
   // T4 is withheld entirely. T3 is still counted but has no dated owner.
   const third = base.transfers[2]
   delete third.personId

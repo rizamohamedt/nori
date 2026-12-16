@@ -11,6 +11,13 @@ import { createBankStore, sha } from '../src/bank/store.ts'
 import { bankConnector } from '../src/bank/tools.ts'
 import { verifyFiling } from '../src/bank/verify.ts'
 
+test('running a compound challenge cannot change any later rehearsal answer key', () => {
+  const before = structuredClone(rehearsalCase('decoy'))
+  rehearsalCase('compound')
+  assert.deepEqual(rehearsalCase('decoy'), before)
+  assert.equal(rehearsalCase('ordinary').expected.transfers[2].verdict,'family')
+})
+
 // Offline connector calls, with an isolated synthetic approval. No native session.
 for (const name of sampleNames) {
   test('offline bank rehearsal through verified export · ' + name, t => {
