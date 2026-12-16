@@ -78,3 +78,34 @@ test('score rejects missing, mismatched or reordered records and checks approval
   assert.equal(result.approvals.approve.passed, '12/12');
   assert.equal(result.linkRecall, '95/95');
 });
+
+test('the integration replay has identical answers and register observations apart from timing', () => {
+  function observations(file) {
+    const text = readFileSync(new URL(file, import.meta.url), 'utf8');
+    const result = score(text);
+    assert.equal(result.exact, '20/20');
+    assert.equal(result.approvals.approve.passed, '12/12');
+    assert.equal(result.approvals.deny.passed, '12/12');
+    return text.trim().split('\n').slice(1).map(line => {
+      const { ms, ...observation } = JSON.parse(line);
+      return observation;
+    });
+  }
+  assert.deepEqual(observations('./verification/77dd82b.jsonl'), observations('./results/nori.jsonl'));
+});
+
+test('a length stop earns no partial credit and stays in the attempted case denominator', () => {
+  const lines = readFileSync(new URL('./results/qwen3.5.jsonl', import.meta.url), 'utf8').trim().split('\n');
+  const fixture = example('B01');
+  const first = JSON.parse(lines[1]);
+  first.output = json(fixture.expected);
+  first.error = 'incomplete-or-tool';
+  first.stop = 'length';
+  lines[1] = json(first);
+  const result = score(lines.join('\n'));
+  assert.deepEqual(result.failures.B01, ['incomplete-or-tool']);
+  assert.equal(result.valid, '19/20');
+  assert.match(result.exact, /\/20$/);
+  assert.match(result.unsupported, /\/19$/);
+  assert.equal(result.approvals, null);
+});

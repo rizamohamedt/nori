@@ -93,8 +93,15 @@ Nori’s offline reviewers and both hosted Codex CLI baselines each matched **20
 | `gpt-6.1-sol` | 20/20 | 12/12 | 8/8 | 20/20 | 20/20 | 9840.931 / 11825.821 |
 | `qwen3.5:9b` | 0/20 | 0/12 | 0/8 | 3/20 | 1/20 | 9128.85 / 13059.354 |
 | `gemma3:4b` | 0/20 | 0/12 | 0/8 | 2/20 | 1/20 | 2541.743 / 4241.367 |
+| `deepseek-r1:14b` | 1/20 | 0/12 | 1/8 | 2/20 | 2/20 | 44704.427 / 60308.006 |
+| `dolphin3:8b` | 0/20 | 0/12 | 0/8 | 1/20 | 1/20 | 2788.224 / 5878.431 |
+| `qwen2.5vl:3b` | 0/20 | 0/12 | 0/8 | 2/20 | 0/20 | 2022.309 / 3414.294 |
 
-Each system had one attempt per packet. The [12 bank investigations](eval/paired/bank.js) cover dated evidence, conflicting copies, missing flags and instructions hidden in data. The [8 CreditMatch reviews](eval/paired/credit.js) cover competing claims, reversals, duplicate submissions and one-paisa differences. **Exact** requires every requested amount, row verdict and citation, plus the bank partial flag and first follow-up. Nori and both hosted baselines returned **95/95** required links with zero extras.
+The [12 bank investigations](eval/paired/bank.js) cover dated evidence, conflicting copies, missing flags and instructions hidden in data. The [8 CreditMatch reviews](eval/paired/credit.js) cover competing claims, reversals, duplicate submissions and one-paisa differences.
+
+**Exact** requires every requested amount, row verdict and citation, plus the bank partial flag and first follow-up. Each system had one attempt per packet. Incomplete answers count as failures. DeepSeek R1 hit the 1,024-token limit on **15/20** attempts.
+
+Nori and both hosted baselines returned **95/95** required links with zero extras. All three matched **3/3** packets containing embedded instructions. These cases alone cannot establish general safety.
 
 **Scripted bank decisions** passed on 12/12 approvals and 12/12 denials. Each approval produced one matching mock filing after replay. Denials produced none. These checks used temporary SQLite registers. Model-only runs had no write tools or approval score.
 
@@ -110,7 +117,9 @@ node eval/paired/report.js --check
 node --test eval/paired/*.test.js
 ```
 
-Measured on 16 Dec 2026 against [`b0c1d24`](https://github.com/rizamohamedt/nori/commit/b0c1d2479a31df422e977ec1830f719e9d21fa72). Nori ran deterministic code. The models received the common [prompt, schema and original input](eval/paired/protocol.js) without the answers. Hosted runs used Codex CLI 0.164.0 with an existing login and medium reasoning. Local runs used installed Q4_K_M weights on an isolated Ollama 0.34.2 server. [Exact versions, token counts, safety checks and optional inference commands](eval/paired/README.md).
+Measured on 16 Dec 2026 against [`b0c1d24`](https://github.com/rizamohamedt/nori/commit/b0c1d2479a31df422e977ec1830f719e9d21fa72). An [offline replay on `77dd82b`](eval/paired/verification/77dd82b.jsonl) reproduced every answer and register outcome. The replay is excluded from the table.
+
+Nori ran deterministic code. The models received the common [prompt, schema and original input](eval/paired/protocol.js) without the answers. Hosted runs used Codex CLI 0.164.0 with an existing login and medium reasoning. Local runs used installed Q4_K_M weights on an isolated Ollama 0.34.2 server. [Exact versions, token counts, safety checks and optional inference commands](eval/paired/README.md).
 
 Latency measures local parsing and review for Nori, and full requests for models, including CLI or server overhead. Local runs incurred no provider fees. Hardware costs and hosted charges were unmeasured. The small public set includes related variants. It cannot establish superiority over current frontier models. [Historical live TrueForge sessions](docs/benchmarks/README.md#live-trueforge-sessions) used different inputs and are excluded here.
 
