@@ -19,10 +19,12 @@
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/images/paired-benchmark-mobile.svg">
-  <img width="100%" src="docs/images/paired-benchmark.svg" alt="Evidence recall versus precision across 20 synthetic cases. Nori offline, GPT-6.1 Terra and GPT-6.1 Sol share the point (1, 1), with all 95 links correct and no extras. Link F1 scores for the other five models range from 0.254 to 0.564.">
+  <img width="100%" src="docs/images/paired-benchmark.svg" alt="Evidence scores on 20 synthetic reviews. Pooled link F1 was 1.000 for Nori offline, 0.564 for Qwen3.5 9B, 0.438 for Gemma 3 4B, 0.427 for Dolphin 3 8B, 0.325 for DeepSeek R1 14B and 0.254 for Qwen2.5-VL 3B. Selecting the highest local model score per case in hindsight yielded mean F1 of 0.713 versus Nori’s 1.000.">
 </picture>
 
-Nori’s offline rules and both hosted models tied at **20/20 exact reviews** on this synthetic set. [Scoring functions](#evidence-scoring-functions) · [Full results](#paired-review-benchmark) · [All 160 attempts](eval/paired/results/)
+Nori’s offline rules matched **20/20** synthetic reviews exactly. DeepSeek R1 matched **1/20** and hit the token limit on 15 attempts. The other four local models matched **0/20**. Even picking the best local response per case with the answer key gave a mean evidence F₁ of **0.713** against Nori’s **1.000**.
+
+[Scoring functions](#evidence-scoring-functions) · [All eight systems, including hosted runs](#paired-review-benchmark) · [All 160 attempts](eval/paired/results/)
 
 Start with **Same name**. Compare T3 and T4, open **Review report** and choose **Deny**. Go back to the case, select **Add proof**, then review the new proposal, approve it and verify its receipt.
 
@@ -104,7 +106,10 @@ Compare synthetic transfers with `npm run review:wallet -- examples/wallet/three
 
 ## Paired review benchmark
 
-Nori’s offline reviewers and both hosted Codex CLI baselines each matched **20/20** hand-labelled answers on the same synthetic packets. [Inspect every response and timing](eval/paired/results/) or [review the scoring rules, errors and model settings](eval/paired/README.md).
+The plots compare Nori’s offline rules with all five local model runs. Each model received the rules and packet in a prompt with no access to Nori tools. The [full benchmark](eval/paired/README.md) also includes two hosted runs that matched Nori’s exact score.
+
+<details>
+<summary>Full results for all eight systems, including hosted runs</summary>
 
 The table compares local rule execution with full model requests. Nori’s live agent, approval and filing time are excluded. A [separate eight-case challenge](eval/review-challenge/README.md) tests evidence gaps and reports live TrueForge checks separately.
 
@@ -119,11 +124,13 @@ The table compares local rule execution with full model requests. Nori’s live 
 | `dolphin3:8b` | 0/20 | 0/12 | 0/8 | 1/20 | 1/20 | 2788.224 / 5878.431 |
 | `qwen2.5vl:3b` | 0/20 | 0/12 | 0/8 | 2/20 | 0/20 | 2022.309 / 3414.294 |
 
+</details>
+
 The [12 bank investigations](eval/paired/bank.js) cover dated evidence, conflicting copies, missing flags and instructions hidden in data. The [8 CreditMatch reviews](eval/paired/credit.js) cover competing claims, reversals, duplicate submissions and one-paisa differences.
 
 **Exact** requires every requested amount, row verdict and citation, plus the bank partial flag and first follow-up. Each system had one attempt per packet. Incomplete answers count as failures. DeepSeek R1 hit the 1,024-token limit on **15/20** attempts.
 
-Nori and both hosted baselines returned **95/95** required links with zero extras. All three matched **3/3** packets containing embedded instructions. These cases alone cannot establish general safety.
+Nori returned **95/95** required links with zero extras and matched **3/3** packets containing embedded instructions. These cases alone cannot establish general safety.
 
 **Scripted bank decisions** passed on 12/12 approvals and 12/12 denials. Each approval produced one matching mock filing after replay. Denials produced none. These checks used temporary SQLite registers. Model-only runs had no write tools or approval score.
 
@@ -135,7 +142,7 @@ $$
 P(h,m)=\frac{h}{m}, \qquad R(h)=\frac{h}{95}
 $$
 
-The graph combines precision $P$ and recall $R$ into a single F₁ score over all links.
+**Pooled evidence.** The six lettered points and scores combine all links for each system.
 
 $$
 F_1=\frac{2PR}{P+R}=\frac{2h}{95+m}
@@ -147,7 +154,29 @@ $$
 P_f(R)=\frac{fR}{2R-f}, \qquad \frac{f}{2-f}\le R\le 1.
 $$
 
-Gemma 3 and Dolphin 3 both found 53 of 95 links. Gemma returned 147 links and Dolphin returned 153, so their F₁ scores differ (0.438 vs. 0.427). Neither matched an entire review.
+**Case coverage.** Give each case equal weight. For system $s$ and case $i$, let $g_i$ count required links. Use the best score among the five local models $\mathcal L$ separately for each case.
+
+$$
+F_{si}=\frac{2h_{si}}{g_i+m_{si}}, \qquad F_{*i}=\max_{s\in\mathcal L}F_{si}
+$$
+
+The step function gives the share of cases reaching threshold $t$. At $t=0.8$, Nori reached **20/20**, Qwen3.5 9B reached **4/20**, and the best of five in hindsight reached **6/20**.
+
+$$
+S_s(t)=\frac{1}{20}\sum_{i=1}^{20}\mathbf{1}\{F_{si}\ge t\}
+$$
+
+The hatched area equals the difference in mean case F₁. The best-of-five curve uses the answer key to select one saved response per case. It shows the upper bound for that selection, with no mixing of answers.
+
+$$
+\begin{aligned}
+\Delta &= \int_0^1 [S_N(t)-S_*(t)]\,dt \\
+&= \frac{1}{20}\sum_{i=1}^{20}(F_{Ni}-F_{*i}) \\
+&\approx 1.000-0.713=0.287
+\end{aligned}
+$$
+
+A response can cite every source correctly and still get a verdict or amount wrong. Only an exact review passes every check.
 
 <details>
 <summary>Reproduce the results and interpret the comparison</summary>
@@ -157,6 +186,8 @@ From the repo root with Node 24.19+, these commands run offline. The first rerun
 ```sh
 node eval/paired/offline.js | node eval/paired/score.js
 node eval/paired/score.js eval/paired/results/*.jsonl
+node eval/paired/evidence.js
+node eval/paired/figures.js --check
 node eval/paired/report.js --check
 node --test eval/paired/*.test.js
 ```

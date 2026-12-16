@@ -68,7 +68,9 @@ This measures register behavior under scripted decisions. No native approval dia
 
 ## Reproduce
 
-Use Node 24.19+ from the repository root. To recompute scores without a server or an account, run the four commands in the [project README](../../README.md#paired-review-benchmark). For example, inspect one exact request with
+Use Node 24.19+ from the repository root. The [project README](../../README.md#paired-review-benchmark) lists the offline checks. [Evidence scores](evidence.js) use all five saved Ollama runs and the offline run. `node eval/paired/figures.js --check` verifies both README plots. Omit `--check` to regenerate the SVGs.
+
+Inspect one exact request with
 
 ```sh
 node --input-type=module -e "import {cases,prompt} from './eval/paired/protocol.js'; console.log(prompt(cases[0]))"
