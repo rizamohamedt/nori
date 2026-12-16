@@ -34,11 +34,53 @@ async function wireGet(origin, path, encoding) {
   return { headers: res.headers, body };
 }
 
-test('bank assets negotiate gzip without changing the decoded bytes or caching policy', async t => {
+test('home and review desks have distinct routes and crosslinks without starting a session', async t => {
+  const launch = t.mock.fn(() => assert.fail('opening a page started a session'));
+  const { origin } = await fixture(t, { token: randomUUID(), launch, launchBank: launch, launchLoan: launch });
+  async function page(path) {
+    const { headers, body } = await wireGet(origin, path);
+    assert.match(headers['content-type'], /^text\/html\b/);
+    assert.match(headers['content-security-policy'], /default-src 'self'/);
+    assert.match(headers['content-security-policy'], /frame-ancestors 'none'/);
+    return body.toString('utf8');
+  }
+  const home = await page('/');
+  const bank = await page('/bank/');
+  const credit = await page('/creditmatch/');
+  // LoanLens is built separately. Check its navigation without requiring generated assets.
+  const loan = await readFile(new URL('../loanlens/frontend/src/components/Navbar.jsx', import.meta.url), 'utf8');
+  for (const [markup, links] of [
+    [home, ['/bank/', '/creditmatch/', '/loanlens/']],
+    [bank, ['/', '/creditmatch/', '/loanlens/']],
+    [credit, ['/', '/bank/', '/loanlens/']],
+    [loan, ['/', '/bank/', '/creditmatch/']],
+  ]) {
+    for (const path of links) assert.ok(markup.includes(`href="${path}"`), `missing link to ${path}`);
+  }
+  assert.match(home, /<title>Nori · [^<]+<\/title>/);
+  assert.match(home, /href="\/home\/style\.css"/);
+  assert.match(home, /src="\/home\/app\.js"/);
+  assert.doesNotMatch(home, /\/bank\/app\.js|id="case-a"/);
+  assert.match(bank, /<h1>Inbound transfer review<\/h1>/);
+  assert.match(bank, /src="\/bank\/app\.js"/);
+  assert.equal(await page('/bank/?sample=conflict'), bank);
+  assert.equal(launch.mock.callCount(), 0);
+});
+
+test('the home JPEG is served as binary without a charset or additional compression', async t => {
   const { origin } = await fixture(t);
-  for (const path of ['/bank/app.js', '/bank/style.css']) {
+  const { headers, body } = await wireGet(origin, '/home/people.jpg', 'gzip');
+  assert.equal(headers['content-type'], 'image/jpeg');
+  assert.equal(headers['content-encoding'], undefined);
+  assert.deepEqual(body, await readFile(new URL('../public/home/people.jpg', import.meta.url)));
+});
+
+test('bank and home assets negotiate gzip without changing the decoded bytes or caching policy', async t => {
+  const { origin } = await fixture(t);
+  for (const path of ['/bank/app.js', '/bank/style.css', '/home/app.js', '/home/style.css']) {
     const original = await readFile(new URL('../public' + path, import.meta.url));
     const compressed = await wireGet(origin, path, 'gzip, deflate, br');
+    assert.match(compressed.headers['content-type'], path.endsWith('.js') ? /^text\/javascript\b/ : /^text\/css\b/);
     assert.equal(compressed.headers['content-encoding'], 'gzip');
     assert.match(compressed.headers.vary, /\baccept-encoding\b/i);
     assert.ok(compressed.body.length < original.length);

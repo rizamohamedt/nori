@@ -9,7 +9,7 @@ import {sensitivity} from '../src/bank/sensitivity.ts'
 import {
   matchingScope, revisionDetails, lines, lineSummary, consistentUpdate, samePacket, mergeStatus, previewExpired, controls, analysisMenu, scopePanel,
   dayPanel, senderPanel, requestsPanel, coveragePanel, submitDraft, setDraft,
-  fileMatches, transferSelection, impactDetail, validationPanel
+  fileMatches, transferSelection, impactDetail, validationPanel, initialSamples
 } from '../public/bank/app.js'
 
 function sample(name = 'ordinary') {
@@ -21,6 +21,16 @@ function changes(a,b) {
   const [left,right] = [a,b].map(packet => lines({ packet, report:review(packet) }))
   return [...new Set([...left.keys(), ...right.keys()])].filter(id => left.get(id)?.sig !== right.get(id)?.sig)
 }
+
+test('bank links select a named example for case A and keep the ordinary comparison in case B', () => {
+  for (const selected of ['decoy', 'conflict']) {
+    assert.deepEqual(initialSamples('?sample='+selected), [selected, 'ordinary'])
+  }
+  for (const search of [undefined, '', '?sample=ordinary', '?sample=unknown', '?other=conflict',
+    '?sample=https://example.invalid/packet.json', '?handle=demo']) {
+    assert.deepEqual(initialSamples(search), ['ordinary', 'decoy'])
+  }
+})
 
 test('the desk highlights changed source fields even if attribution and amount are constant', () => {
   const original = sample()
