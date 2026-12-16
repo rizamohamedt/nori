@@ -526,8 +526,39 @@ function ledger(c) {
   </section>`
 }
 
-function extras({packet,report,analysis}) {
+// Compare only the in-scope copies withheld by the reviewer. A wider spread
+// describes disagreement between observations, never an amount owed or at risk.
+export function conflictPanel({fields,copies}) {
+  const labels = {senderId:'Sender account',date:'Booking date',paise:'Amount'}
+  const show = (key,row) => key === 'paise' ? money(row.paise) : row[key]
+  // Matching copies can be adjacent. Always show a witness for each difference,
+  // plus the two price extremes when amounts vary.
+  const amounts = copies.map(row=>row.paise)
+  const spread = fields.includes('paise') ? Math.max(...amounts)-Math.min(...amounts) : 0
+  const visible = new Set([copies[0]])
+  for (const key of fields) {
+    if (key==='paise') {
+      visible.add(copies[amounts.indexOf(Math.min(...amounts))])
+      visible.add(copies[amounts.indexOf(Math.max(...amounts))])
+    } else visible.add(copies.find(item=>item[key]!==copies[0][key]))
+  }
+  const rest = copies.filter(item=>!visible.has(item))
+  const row = item=>html`<li>
+    <div><button class="ref" data-source="${item.rowId}" title="Inspect credit row">${item.rowId}</button>
+      <small>${item.source}</small></div>
+    <div>${fields.map(key=>html`<div><span>${labels[key]}</span> <b>${show(key,item)}</b></div>`)}</div>
+  </li>`
+  return html`<div class="conflict-review">
+    <b>${spread ? 'Amounts differ by '+(spread===1?'1 paisa':money(spread))+(copies.length>2?' from lowest to highest':'') : 'Booking details disagree'}</b>
+    <ul>${copies.filter(item=>visible.has(item)).map(row)}</ul>
+    ${rest.length ? html`<details><summary>Show ${rest.length} more ${rest.length===1?'copy':'copies'}</summary><ul>${rest.map(row)}</ul></details>` : ''}
+    <p>All copies stay outside the total until the ledger is corrected.</p>
+  </div>`
+}
+
+function extras({packet,report,analysis,conflicts=[]}) {
   const {exclusions,missingFlags,unusedEvidenceIds} = report
+  const withheld = new Map(conflicts.map(group=>[group.transactionId,group]))
   return html`<section class="block extras">
     <h3>Outside the total</h3>
     ${!missingFlags.length && !exclusions.length ? html`<p>No exclusions or missing flagged IDs.</p>` : ''}
@@ -535,7 +566,8 @@ function extras({packet,report,analysis}) {
       ${refs(['/flaggedIds/'+packet.flaggedIds.indexOf(id)])}</div>`)}
     ${exclusions.map(issue=>html`<div><b>${issue.transactionId}</b>
       ${packet.flaggedIds.includes(issue.transactionId)?' · Flagged':''} · ${exclusionLabels[issue.reason]}
-      ${refs(issue.creditIds)}</div>`)}
+      ${issue.reason==='conflicting_duplicate' && withheld.has(issue.transactionId)
+        ? conflictPanel(withheld.get(issue.transactionId)) : refs(issue.creditIds)}</div>`)}
     ${unusedEvidenceIds.length?html`<div class="bar">
       <h3>Unused evidence</h3>
       ${analysis?.coverage?.length?html`<button class="text" data-panel="coverage" aria-haspopup="dialog">Why unused? ↗</button>`:''}

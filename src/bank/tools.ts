@@ -5,7 +5,7 @@ import type { BankStore, Snapshot } from './store.ts';
 export const instruction = 'Review the loaded case. Account for all supplied records, verify the flagged transfers against their evidence, and prepare a cited case report. Preview the report, request approval once to file it in the mock register, and verify the receipt if approved.';
 
 const specs = [
-  ['inspect_case', 'Read the scoped ledger, alert coverage, excluded records and totals in paise.'],
+  ['inspect_case', 'Read the scoped ledger, alert coverage, excluded records and totals in paise. Conflicting copies are withheld together. Never select one.'],
   ['inspect_evidence', 'Check dated links, documented other amounts and gaps by sender. Use the ordered actions for the filing priority.'],
   ['preview_report', 'Prepare the cited report using the first supported action ID.', 'actionId'],
   ['submit_case_report', 'Request native approval once to file exactly the previewed mock report.', 'proposalId'],
@@ -34,6 +34,23 @@ function figures({ report: r }: Snapshot) {
   return { ledgerPaise, familyPaise, unattributedPaise, partial, fundsOrigin: 'unverified', alert: 'open' };
 }
 
+// Use the reviewer's in-scope group, not every occurrence of the transaction
+// ID. A different recipient or an out-of-period copy is a separate exclusion.
+export function conflictDetails({ packet, report }: Pick<Snapshot, 'packet' | 'report'>) {
+  const held = report.exclusions.filter(e => e.reason === 'conflicting_duplicate');
+  if (!held.length) return [];
+  const byId = new Map(packet.credits.map((row, i) => [row.rowId, { row, source: '/credits/' + i }]));
+  return held.map(({ transactionId, creditIds }) => {
+    const rows = creditIds.map(id => byId.get(id)!);
+    const fields = (['senderId', 'date', 'paise'] as const)
+      .filter(field => rows.some(({ row }) => row[field] !== rows[0].row[field]));
+    const copies = rows.map(({ row, source }) => ({
+      rowId: row.rowId, source, ...Object.fromEntries(fields.map(field => [field, row[field]])),
+    }));
+    return { transactionId, fields, copies };
+  });
+}
+
 export function inspectCase(s: Snapshot) {
   const { caseId, from, to, recipientId, recipientPersonId, flaggedIds } = s.packet;
   const { transfers, exclusions, missingFlags } = s.report;
@@ -43,7 +60,19 @@ export function inspectCase(s: Snapshot) {
     columns: ['transactionId', 'date', 'senderId', 'paise', 'flagged', 'creditIds'],
     credits: transfers.map(t => [t.transactionId, t.date, t.senderId, t.paise, t.flagged, t.creditIds]),
   };
-  if (Buffer.byteLength(JSON.stringify(ledger)) <= 7168) return ledger;
+  const conflicts = conflictDetails(s);
+  const fits = (view: unknown) => Buffer.byteLength(JSON.stringify(view)) <= 7168;
+  const complete = conflicts.length ? { ...ledger, conflictDetails: conflicts } : ledger;
+  if (fits(complete)) return complete;
+  // Keep the original ledger when only the additional comparisons are too
+  // large. Never present a subset of copies as a complete disagreement.
+  const summary = conflicts.map(({ transactionId, fields, copies }) =>
+    ({ transactionId, fields, copyCount: copies.length }));
+  if (summary.length) {
+    const compact = { ...ledger, conflictSummary: summary,
+      detail: 'Withheld values omitted. Compare all conflicting copies in the case desk before approval.' };
+    if (fits(compact)) return compact;
+  }
   // Long identifiers can consume the entire model context. Keep complete
   // records in the desk and explicitly label bounded MCP views.
   return {
@@ -56,10 +85,11 @@ export function inspectCase(s: Snapshot) {
       missingFlags: missingFlags.length,
       outsidePeriod: exclusions.filter(e => e.reason === 'outside_period').length,
       wrongRecipient: exclusions.filter(e => e.reason === 'wrong_recipient').length,
-      withheldGroups: exclusions.filter(e => e.reason === 'conflicting_duplicate').length,
+      withheldGroups: conflicts.length,
     },
     firstExcluded: exclusions.slice(0, 3).map(e => ({ ...e, creditIds: e.creditIds.slice(0, 3) })),
     firstMissingFlags: missingFlags.slice(0, 3),
+    ...(summary.length ? { firstConflicts: summary.slice(0, 3) } : {}),
   };
 }
 

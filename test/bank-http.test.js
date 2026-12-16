@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { createApp } from '../src/server.js';
 import { filingHandoff } from '../src/bank/handoff.ts';
 import { senderTriage, senderTriageCsv } from '../src/bank/sender-triage.ts';
-import { analysisMenu, trace, validationPanel } from '../public/bank/app.js';
+import { analysisMenu, trace, validationPanel, conflictPanel } from '../public/bank/app.js';
 
 async function fixture(t, options = {}) {
   const server = createApp({ bankPath: ':memory:', ...options });
@@ -614,4 +614,27 @@ test('correcting a one-paise dispute exposes the next missing flag without conce
   assert.deepEqual(result.change, { ledgerPaise: 4000000, familyPaise: 0, unattributedPaise: 4000000 });
   assert.deepEqual(result.affected, ['T4']);
   assert.deepEqual(await view(handle), denied);
+});
+
+test('withheld copies have clickable field differences while status stays compact', async t => {
+  const {load, status, request, sample} = await fixture(t);
+  const result = await load('conflict');
+  const [group] = result.conflicts;
+  assert.deepEqual(group.fields, ['paise']);
+  const html = conflictPanel(group).value;
+  assert.match(html, /Amounts differ by 1 paisa/);
+  assert.match(html, /40,000\.00/);
+  assert.match(html, /40,000\.01/);
+  assert.match(html, /data-source="C5"/);
+  assert.match(html, /\/credits\/4/);
+  assert.ok(!('conflicts' in await status(result.handle)));
+  assert.deepEqual((await load('ordinary')).conflicts, []);
+  const packet = await sample('conflict');
+  packet.credits[4].paise = packet.credits[3].paise;
+  packet.credits.push({...packet.credits[4], rowId:'C6', senderId:'S2', displayName:'hidden note'});
+  const shifted = await request('/api/bank',packet,201);
+  const view = conflictPanel(shifted.conflicts[0]).value;
+  assert.match(view.split('<details>')[0], /data-source="C6"/);
+  assert.match(view, /Show 1 more copy/);
+  assert.doesNotMatch(view,/hidden note|40,000|Amounts differ/);
 });

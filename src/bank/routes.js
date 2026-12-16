@@ -9,7 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { parseSource } from '../vendor/source-map.js';
 import { HttpError, json, readText } from '../http.js';
 import { handleMcp } from '../mcp.js';
-import { bankConnector, bankTools, instruction } from './tools.ts';
+import { bankConnector, bankTools, conflictDetails, instruction } from './tools.ts';
 import { filing } from './filing.ts';
 import { sensitivity } from './sensitivity.ts';
 import { analyze } from './analysis.ts';
@@ -60,7 +60,7 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
     const matches = bookingMatches(current.report.transfers).map(({ rows }) => rows.map(t => t.transactionId));
     const analysis = analyze(current.packet, current.report);
     const triageCsv = Boolean(analysis.requests.length || analysis.triage.unpriced.length);
-    return { ...current, exportDigest, matches, analysis, triageCsv };
+    return { ...current, exportDigest, matches, analysis, triageCsv, conflicts: conflictDetails(current) };
   }
 
   function view(handle) {
