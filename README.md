@@ -30,7 +30,9 @@ Nori’s offline rules matched **20/20** synthetic reviews exactly. DeepSeek R1 
 
 On those same ten packets, the local desk grouped **29 account entries into 20 relationship requests**. Expand a request to see each account’s dates, amounts and citations. Analyst time was not measured. [Reproduce the offline check](eval/owner-challenge/README.md#follow-up-work-on-the-same-ten-packets).
 
-Start with **Same name**. Compare T3 and T4, open **Review report** and choose **Deny**. Go back to the case, select **Add proof**, then review the new proposal, approve it and verify its receipt.
+**[Replay the latest local TrueForge run](docs/benchmarks/local-18/README.md)** · 18/18 distinct synthetic inputs passed once each with Qwen3.5 9B. A script answered native prompts. All 11 approvals have verifiable mock exports. All 7 denials left the register unfiled. Run `npm run audit:local` to check the saved evidence offline.
+
+In the [browser demo](https://rizamohamedt.github.io/nori/review/), start with **Same name**. Compare T3 and T4, open **Review report** and choose **Deny**. Go back to the case, select **Add proof**, then review the new proposal, approve it and verify its receipt.
 
 The demo runs on synthetic records in your browser. Decisions and receipts are simulated. There is no live agent, payment or external filing.
 
@@ -81,7 +83,7 @@ Run [Across accounts](http://127.0.0.1:4280/bank/?sample=X01) on the local desk.
 
 ## Run the live demo
 
-Run `npm run setup:forge` once. Keep ports 4281 and 18891 free. Choose one provider.
+Run `npm run setup:forge` once. Use ports 4281 and 18891 or [choose two free ports for an isolated rehearsal](docs/bank-live.md#rehearse-alongside-an-existing-desk). Choose one provider.
 
 | Provider | Setup | Start |
 | --- | --- | --- |
@@ -92,7 +94,7 @@ Run `npm run setup:forge` once. Keep ports 4281 and 18891 free. Choose one provi
 2. In each TrueForge session, check the cited rows, totals and proposal ID. Previews expire after 10 minutes.
 3. Keep automatic approval off. Choose **Approve once** or **Deny**, then **Refresh** the desk. Approval records a mock filing and receipt. Denial leaves the proposal unfiled. A correction needs a fresh preview and decision.
 
-[Finale runbook, brief and slides](docs/finale/runbook.md) · [24 recorded Gateway sessions](docs/benchmarks/README.md#live-trueforge-sessions) · [16 recorded local sessions with scripted decisions](docs/benchmarks/rehearsal/README.md)
+[Finale runbook, brief and slides](docs/finale/runbook.md) · [24 recorded Gateway sessions](docs/benchmarks/README.md#live-trueforge-sessions) · [18 different local inputs](docs/benchmarks/local-18/README.md) · [Earlier local repeats](docs/benchmarks/rehearsal/README.md)
 
 ## Limits
 

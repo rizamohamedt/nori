@@ -14,7 +14,7 @@ Use one pinned commit, one configured model and one bank ontology backend on the
 
 - The team lead confirms which tested commit and backend to submit, tags that commit `finale`, and submits the public GitHub URL and PDFs through Techfest before 11:00 a.m. IST, 16 December 2026. Record the submission receipt. Keep the public repo free of real financial records and credentials.
 - Start both new cases as soon as the judges hand over the files. Use the same instruction, model and runtime configuration from rehearsal. Show session turns and MCP calls, a native decision, and the register read-back. Present for six minutes; both cases must finish by the end of the five-minute Q&A.
-- Use [the one-page brief](brief.pdf) and [the six slides](slides.pdf) from the same commit. The recorded agent results belong to earlier builds. The [live observer](../bank-live.md) scores completed sample runs without starting inference. Keep each model, version and decision policy separate.
+- Use [the one-page brief](brief.pdf) and [the six slides](slides.pdf) from the same commit. Use `npm run audit:local` to check the [18 saved local runs](../benchmarks/local-18/README.md) from `b7218d5`. The Gateway results belong to an earlier build. The [live observer](../bank-live.md) scores completed sample runs without starting inference. Keep each model, version and decision policy separate.
 
 ## Six-minute demonstration
 

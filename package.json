@@ -13,6 +13,7 @@
     "score": "node eval/bank-score.ts && node eval/holdout/grade.ts --with-blind && node eval/score.js && node eval/dossiers.js",
     "score:bank": "node eval/bank-score.ts && node eval/holdout/grade.ts --with-blind && node eval/transfer-checks/score.ts && node eval/owner-challenge/workflow.js && node eval/bank-benchmark.ts",
     "score:live": "node eval/bank-live.ts",
+    "audit:local": "node eval/bank-audit-local.js",
     "score:owners": "node eval/owner-challenge/workflow.js",
     "score:transfers": "node eval/transfer-checks/score.ts",
     "doctor": "node eval/bank-doctor.ts",

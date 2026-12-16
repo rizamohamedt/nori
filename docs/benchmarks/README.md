@@ -1,6 +1,8 @@
 # Nori benchmarks
 
-The original headline results below keep their original denominators. The [additional transfer checks](../../eval/transfer-checks/README.md) cover ten valid cases and two intake stops offline. A [separate local TrueForge rehearsal](rehearsal/README.md) recorded 16 sessions on four known inputs over three revisions. The decisions in those 16 sessions were scripted. The live measurements predate the latest conflict comparison and desk changes.
+The original headline results below keep their original denominators. The [additional transfer checks](../../eval/transfer-checks/README.md) cover ten valid cases and two intake stops offline. A [separate local TrueForge rehearsal](rehearsal/README.md) recorded 16 sessions on four known inputs over three revisions. The decisions in those 16 sessions were scripted. Those measurements and the Gateway runs below predate the latest conflict comparison.
+
+[**Local TrueForge on 18 distinct packets**](local-18/README.md) ran on `b7218d5` with scripted decisions. The 11 approved exports and 7 denials can be checked with `npm run audit:local`. Median processing time was 17.991 s. Each input ran once. Keep this result separate from the repeated Gateway sessions below and the [ten offline cross-account packets](../../eval/owner-challenge/README.md).
 
 This page measures Nori against the parts of the finale brief that judges score from the test set and live runs:
 - measured accuracy
