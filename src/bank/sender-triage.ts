@@ -35,7 +35,7 @@ export function senderTriage(source: string) {
     ...detail(t.transactionId, t.verdict, [...t.creditIds, ...t.ownerIds, ...t.relationshipIds]),
   }));
   const other = bookings.filter(t => t.reason === 'other');
-  const { gapPaise, flaggedGapPaise, otherPaise } = analysis.triage;
+  const { gapPaise, flaggedGapPaise, otherPaise, ownerGapPaise, relationshipGapPaise, people } = analysis.triage;
   const byId = new Map(bookings.map(row => [row.transactionId, row]));
   const senders = analysis.triage.senders.map(({ senderId, gapPaise, flaggedGapPaise, transactionIds }) => ({
     senderId, gapPaise, flaggedGapPaise, bookings: transactionIds.map(id => byId.get(id)!),
@@ -49,5 +49,6 @@ export function senderTriage(source: string) {
     partial: report.partial, priority: report.actions[0].id,
     ledgerPaise: report.ledgerPaise, familyPaise: report.familyPaise,
     gapPaise, flaggedGapPaise, otherPaise, senders, other, unpriced,
+    ownerGapPaise, relationshipGapPaise, people,
   };
 }

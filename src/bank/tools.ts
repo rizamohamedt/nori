@@ -6,7 +6,7 @@ export const instruction = 'Review the loaded case. Account for all supplied rec
 
 const specs = [
   ['inspect_case', 'Read the scoped ledger, alert coverage, excluded records and totals in paise.'],
-  ['inspect_evidence', 'Check dated links, documented other amounts and gaps by sender. Use the ordered actions for the filing priority.'],
+  ['inspect_evidence', 'Check dated links, gaps by sender and relationship gaps by documented owner. Use the ordered actions for the filing priority.'],
   ['preview_report', 'Prepare the cited report using the first supported action ID.', 'actionId'],
   ['submit_case_report', 'Request native approval once to file exactly the previewed mock report.', 'proposalId'],
   ['read_receipt', 'Check filing state and read the canonical cited reviewText.'],
@@ -64,10 +64,18 @@ export function inspectCase(s: Snapshot) {
 }
 
 export function inspectEvidence({ packet, report }: Snapshot) {
-  const { otherPaise, gapPaise, flaggedGapPaise, senders, unpriced } = evidenceTriage(packet, report);
+  const { otherPaise, gapPaise, flaggedGapPaise, senders, unpriced,
+    ownerGapPaise, relationshipGapPaise, people } = evidenceTriage(packet, report);
   const top = senders[0];
+  const person = people[0];
   const triage = {
     otherPaise, gapPaise, flaggedGapPaise, senderCount: senders.length,
+    ownerGapPaise, relationshipGapPaise, personCount: people.length,
+    largestRelationshipGap: person ? {
+      personId: person.personId, paise: person.gapPaise, flaggedPaise: person.flaggedGapPaise,
+      accountCount: person.senderIds.length, transferCount: person.transactionIds.length,
+      sourceCount: person.sources.length, firstSources: person.sources.slice(0, 3),
+    } : null,
     largestGap: top ? { senderId: top.senderId, paise: top.gapPaise,
       creditCount: top.creditIds.length, firstCredits: top.creditIds.slice(0, 3) } : null,
     unpricedTasks: unpriced.length,

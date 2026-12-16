@@ -51,6 +51,48 @@ test('sender drilldowns rank gaps separately from total volume and cite only the
   assert.match(markup,/AC1 · ₹80,000\.00/)
 })
 
+test('relationship drilldowns group accounts by the owner at booking and cite only that person’s gaps', () => {
+  const data = snapshot(p=>{
+    const [owner,link] = p.evidence
+    owner.to = '2026-12-09'
+    p.evidence.push({...owner,rowId:'O2',senderId:'AC2'},
+      {...owner,rowId:'O3',personId:'P2',from:'2026-12-10',to:'2026-12-10'},
+      {...link,rowId:'R2',role:'other'})
+    p.credits[1].senderId = 'AC2'
+    p.credits[1].paise++
+    p.credits.push({...p.credits[1],rowId:'C5'})
+    p.flaggedIds = ['T2','T4']
+  })
+  const markup = senderPanel(data).value
+  assert.match(markup,/Evidence gaps by sender · ₹1,60,000\.01/)
+  assert.match(markup,/Ownership gaps · ₹40,000\.00/)
+  const people = markup.split('<h3>Relationship gaps by person · ')[1].split('</section>')[0]
+  assert.match(people,/^₹1,20,000\.01[\s\S]*2 people/)
+  assert.match(people,/already include these transfers/)
+  const rows = people.split('<details>').slice(1)
+  assert.equal(rows.length,2)
+  assert.match(rows[0],/<summary>P1 · ₹80,000\.01 · Flagged ₹40,000\.01<\/summary>/)
+  assert.match(rows[0],/Sender accounts · AC1, AC2[\s\S]*Transfers · T1, T2/)
+  assert.match(rows[1],/<summary>P2 · ₹40,000\.00 · Flagged ₹0\.00<\/summary>/)
+  assert.match(rows[1],/Sender accounts · AC1<\/small>[\s\S]*Transfers · T3<\/small>/)
+  const citations = row=>[...row.matchAll(/data-source="([^"]+)"/g)].map(match=>match[1]).sort()
+  assert.deepEqual(citations(rows[0]),['C1','C2','C5','O1','O2','R1','R2'])
+  assert.deepEqual(citations(rows[1]),['C3','O3'])
+})
+
+test('ownership gaps alone stay unassigned and older sender rankings still render', () => {
+  const data = snapshot(p=>{p.evidence = []})
+  const markup = senderPanel(data).value
+  assert.match(markup,/Ownership gaps · ₹1,60,000\.00/)
+  assert.doesNotMatch(markup,/Relationship gaps by person/)
+  delete data.analysis.triage.people
+  delete data.analysis.triage.ownerGapPaise
+  delete data.analysis.triage.relationshipGapPaise
+  const older = senderPanel(data).value
+  assert.match(older,/Evidence gaps by sender · ₹1,60,000\.00/)
+  assert.doesNotMatch(older,/Ownership gaps|Relationship gaps by person|NaN|undefined/)
+})
+
 test('documented other still has a review action without creating an evidence gap', () => {
   const data = snapshot(p=>{p.evidence[1].role = 'other'})
   assert.equal(transferSelection(data.report,{filter:'gap'}).indexes.size,0)

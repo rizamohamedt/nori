@@ -62,6 +62,13 @@ test('dense evidence responses expose every verdict and all supported actions wi
   assert.ok(evidence && 'byVerdict' in evidence && evidence.byVerdict);
   assert.equal(evidence.triage.gapPaise, 5050);
   assert.equal(evidence.triage.largestGap?.senderId, id(99, 'S'));
+  assert.equal(evidence.triage.relationshipGapPaise, 5050);
+  assert.equal(evidence.triage.ownerGapPaise, 0);
+  assert.equal(evidence.triage.personCount, 100);
+  assert.deepEqual(evidence.triage.largestRelationshipGap, {
+    personId: id(99, 'P'), paise: 100, flaggedPaise: 100, accountCount: 1,
+    transferCount: 1, sourceCount: 2, firstSources: [id(99, 'C'), id(99, 'O')],
+  });
   assert.deepEqual(JSON.parse(JSON.stringify(evidence)), evidence);
   assert.deepEqual(evidence.byVerdict, [{ verdict: 'missing_relationship', count: 100, paise: 5050,
     firstTransaction: id(0, 'T'), firstCredit: id(0, 'C') }]);

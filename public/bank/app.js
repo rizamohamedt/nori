@@ -722,12 +722,26 @@ export function senderPanel({analysis:{senders,collisions,triage}}) {
     ${triage?.senders.length ? html`<section class="record">
       <h3>Evidence gaps by sender · ${money(triage.gapPaise)}</h3>
       <p>Largest gaps first. Only counted transfers with missing or conflicting ownership or relationship records appear here.</p>
+      ${triage.ownerGapPaise ? html`<small>Ownership gaps · ${money(triage.ownerGapPaise)} remains unassigned to a person.</small>` : ''}
       ${triage.senders.map(s=>html`<details>
         <summary>${s.senderId} · ${money(s.gapPaise)} · Flagged ${money(s.flaggedGapPaise)}</summary>
         <small>Transfers · ${s.transactionIds.join(', ')}</small>
         ${refs(s.creditIds)}
       </details>`)}
     </section>
+    ${triage.people?.length ? html`<section class="record">
+      <div class="bar">
+        <h3>Relationship gaps by person · ${money(triage.relationshipGapPaise)}</h3>
+        <small>${triage.people.length} ${triage.people.length===1?'person':'people'}</small>
+      </div>
+      <p>The sender gaps above already include these transfers. Each had one documented owner on the booking date but missing or conflicting relationship records.</p>
+      ${triage.people.map(person=>html`<details>
+        <summary>${person.personId} · ${money(person.gapPaise)} · Flagged ${money(person.flaggedGapPaise)}</summary>
+        <small>Sender accounts · ${person.senderIds.join(', ')}</small>
+        <small>Transfers · ${person.transactionIds.join(', ')}</small>
+        ${refs(person.sources)}
+      </details>`)}
+    </section>` : ''}
     <h3>All counted senders</h3>` : ''}
     <p>Shares use the counted total. Percentages are rounded to two decimals and can hide very small credits. Verify amounts against the cited rows.</p>
     ${collisions.map(c=>html`<section class="record">

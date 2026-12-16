@@ -181,18 +181,39 @@ function unusedCoverage(packet: Packet, report: Report) {
 // missing link. Count agreed copies once and preserve all of their citations.
 export function evidenceTriage(packet: Packet, report: Report) {
   const sum = (rows: Transfer[]) => rows.reduce((n, t) => n + t.paise, 0);
+  const amounts = (rows: Transfer[]) => ({ gapPaise: sum(rows), flaggedGapPaise: sum(rows.filter(t => t.flagged)) });
+  const rank = (a: ReturnType<typeof amounts>, b: ReturnType<typeof amounts>) =>
+    b.gapPaise - a.gapPaise || b.flaggedGapPaise - a.flaggedGapPaise;
   const otherPaise = sum(report.transfers.filter(t => t.verdict === 'other'));
   const gaps = report.transfers.filter(t => t.verdict !== 'family' && t.verdict !== 'other');
   const senders = [...Map.groupBy(gaps, t => t.senderId)].map(([senderId, rows]) => ({
-    senderId, gapPaise: sum(rows), flaggedGapPaise: sum(rows.filter(t => t.flagged)),
+    senderId, ...amounts(rows),
     transactionIds: rows.map(t => t.transactionId), creditIds: rows.flatMap(t => t.creditIds),
-  })).sort((a, b) => b.gapPaise - a.gapPaise || b.flaggedGapPaise - a.flaggedGapPaise ||
-    compare(a.senderId, b.senderId));
+  })).sort((a, b) => rank(a, b) || compare(a.senderId, b.senderId));
   const gapPaise = senders.reduce((n, s) => n + s.gapPaise, 0);
   const flaggedGapPaise = senders.reduce((n, s) => n + s.flaggedGapPaise, 0);
   if (gapPaise + otherPaise !== report.unattributedPaise ||
       report.familyPaise + report.unattributedPaise !== report.ledgerPaise) {
     throw new Error('Sender work does not reconcile to the review.');
+  }
+
+  // A person can hold several accounts and an account can change hands.
+  // Group by the owner established on each booking date.
+  const ownerGaps = gaps.filter(t => t.verdict === 'missing_owner' || t.verdict === 'owner_conflict');
+  const relationshipGaps = gaps.filter(t => t.verdict === 'missing_relationship' || t.verdict === 'relationship_conflict');
+  const people = [...Map.groupBy(relationshipGaps, t => t.personId)].map(([personId, rows]) => {
+    if (!personId || rows.some(t => !t.ownerIds.length)) throw new Error('Relationship gap lacks a documented owner.');
+    return {
+      personId, ...amounts(rows), senderIds: unique(rows.map(t => t.senderId)),
+      transactionIds: unique(rows.map(t => t.transactionId)), sources: references(rows),
+    };
+  }).sort((a, b) => rank(a, b) || compare(a.personId, b.personId));
+  const ownerGapPaise = sum(ownerGaps);
+  const relationshipGapPaise = people.reduce((n, p) => n + p.gapPaise, 0);
+  const flaggedRelationshipPaise = people.reduce((n, p) => n + p.flaggedGapPaise, 0);
+  if (ownerGapPaise + relationshipGapPaise !== gapPaise ||
+      sum(ownerGaps.filter(t => t.flagged)) + flaggedRelationshipPaise !== flaggedGapPaise) {
+    throw new Error('Owner and relationship gaps do not reconcile to sender work.');
   }
   const pointers = new Map(packet.flaggedIds.map((id, i) => [id, '/flaggedIds/' + i]));
   // A scope exception may share a transaction ID with a counted booking.
@@ -202,7 +223,7 @@ export function evidenceTriage(packet: Packet, report: Report) {
       transactionId, reason: 'missing_flag', creditIds: [] as string[],
     })),
   ].map(issue => ({ ...issue, flagPointer: pointers.get(issue.transactionId) ?? null }));
-  return { gapPaise, flaggedGapPaise, otherPaise, senders, unpriced };
+  return { gapPaise, flaggedGapPaise, otherPaise, senders, unpriced, ownerGapPaise, relationshipGapPaise, people };
 }
 
 // Analytics project the validated case report. They never reclassify a transfer.
