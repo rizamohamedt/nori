@@ -1,3 +1,5 @@
+https://github.com/user-attachments/assets/4388e62d-a629-45f2-8ca1-ff8e1d7e941e
+
 [![Nori](docs/images/nori-banner.jpg)](https://rizamohamedt.github.io/nori/)
 
 <p align="center">
