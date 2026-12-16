@@ -6,8 +6,11 @@ const labels = new Map(JSON.parse(readFileSync(new URL('./heldout.json', import.
   .map(({ id, expected }) => [id, expected]))
 
 export function score(id, output) {
+  return gradeOutput(schema, labels.get(id), output)
+}
+
+export function gradeOutput(schema, expected, output) {
   const invalid = { pass: false, errors: ['invalid'] }
-  const expected = labels.get(id)
   if (!expected || typeof output !== 'string' || !output.isWellFormed()) return invalid
   let parsed
   try { parsed = parseSource(output) } catch { return invalid }
@@ -32,7 +35,7 @@ export function score(id, output) {
       const { value, valueEnd } = pointers['/' + field]
       if (!Number.isSafeInteger(actual) || actual < 0 || actual > 1_000_000_000_000 ||
           !/^\d+$/.test(output.slice(value.pos, valueEnd.pos))) return invalid
-    } else if (field === 'topSender') {
+    } else if (Array.isArray(rule.type) && rule.type.includes('null')) {
       if (actual !== null && typeof actual !== 'string') return invalid
     } else if (typeof actual !== rule.type || (rule.enum && !rule.enum.includes(actual))) return invalid
     if (actual !== expected[field]) errors.push(field)

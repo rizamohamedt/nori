@@ -7,9 +7,10 @@ import { createHash } from 'node:crypto';
 
 const json = JSON.stringify;
 const hash = text => createHash('sha256').update(text).digest('hex');
-const challenge = process.argv[3] === '--review-challenge';
-if (process.argv[3] && !challenge) throw Error('Unknown benchmark option.');
-const protocol = challenge ? await import('../review-challenge/protocol.js') : await import('./protocol.js');
+const challenge = process.argv[3];
+if (challenge && !['--review-challenge', '--owner-challenge'].includes(challenge)) throw Error('Unknown benchmark option.');
+const protocol = challenge === '--owner-challenge' ? await import('../owner-challenge/protocol.js')
+  : challenge ? await import('../review-challenge/protocol.js') : await import('./protocol.js');
 const { cases, suite } = protocol;
 const prompt = c => challenge ? protocol.prompt(c.packet) : protocol.prompt(c);
 const outputSchema = c => challenge ? protocol.schema : protocol.schema[c.task];
