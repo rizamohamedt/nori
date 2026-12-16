@@ -38,9 +38,10 @@ async function main() {
     await configure(token);
     await configureLoan(token);
     ready = true;
+    console.log('Nori ready at ' + desk + '/');
     console.log('Nori · LoanLens ready at ' + desk + '/loanlens/');
     console.log('Nori · CreditMatch ready at ' + desk + '/creditmatch/');
-    console.log('Nori · Inbound transfer review ready at ' + desk);
+    console.log('Nori · Inbound transfer review ready at ' + desk + '/bank/');
     console.log('Native approval required. Use synthetic batches only. Ctrl+C clears TrueForge sessions. Bank records stay in .live/.');
     await Promise.race([stopped, runtime.ended.then(() => {
       throw new Error('TrueForge stopped unexpectedly.');

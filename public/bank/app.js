@@ -24,8 +24,15 @@ const exclusionLabels = {
   wrong_recipient:'Different recipient', outside_period:'Outside period',
   conflicting_duplicate:'Conflicting duplicates · withheld'
 }
+// Landing links select public examples only. No external URL or case handle is accepted.
+export function initialSamples(search) {
+  const selected = new URLSearchParams(search).get('sample')
+  if (selected === 'decoy' || selected === 'conflict') return [selected, 'ordinary']
+  return ['ordinary', 'decoy']
+}
+const initial = initialSamples(globalThis.location?.search)
 const cases = ['a','b'].map((key,i) => ({
-  key, slot:key.toUpperCase(), el:$('#case-'+key), sample:i ? 'decoy':'ordinary',
+  key, slot:key.toUpperCase(), el:$('#case-'+key), sample:initial[i],
   name:'', draft:'', data:null, busy:false, denied:false, error:'', unknown:false
 }))
 

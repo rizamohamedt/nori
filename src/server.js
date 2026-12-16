@@ -11,7 +11,11 @@ import { ToolError } from './tools.js';
 import { describeCase, rehearse } from './workflow.js';
 
 const files = new Map([
-  ['/', ['public/bank/index.html', 'text/html']],
+  ['/', ['public/home/index.html', 'text/html']],
+  ['/home/style.css', ['public/home/style.css', 'text/css']],
+  ['/home/app.js', ['public/home/app.js', 'text/javascript']],
+  ['/home/people.jpg', ['public/home/people.jpg', 'image/jpeg']],
+  ['/bank/', ['public/bank/index.html', 'text/html']],
   ['/bank/app.js', ['public/bank/app.js', 'text/javascript']],
   ['/bank/style.css', ['public/bank/style.css', 'text/css']],
   ...['ordinary', 'decoy', 'conflict'].map(name => [
@@ -38,7 +42,7 @@ const gzipBytes = promisify(gzip);
 const compressed = new Map();
 async function sendAsset(req, res, [file, mime]) {
   const bytes = await readFile(new URL('../' + file, import.meta.url));
-  res.setHeader('content-type', mime + '; charset=utf-8');
+  res.setHeader('content-type', mime === 'image/jpeg' ? mime : mime + '; charset=utf-8');
   if (mime !== 'text/css' && mime !== 'text/javascript') return res.end(bytes);
 
   res.setHeader('vary', 'Accept-Encoding');
@@ -191,6 +195,8 @@ export function createApp({ register = createRegister(), token, modelMode = null
 if (import.meta.main) {
   const port = Number(process.env.PORT || 4280);
   createApp({ bankPath: registerPath(false) }).listen(port, '127.0.0.1', () => {
-    console.log('Nori rehearsal at http://127.0.0.1:' + port);
+    const origin = 'http://127.0.0.1:' + port;
+    console.log('Nori rehearsal at ' + origin + '/');
+    console.log('Inbound transfer review at ' + origin + '/bank/');
   });
 }

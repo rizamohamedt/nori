@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f3">
+  <meta name="description" content="Trace synthetic bank transfers, check dated ownership records and review the evidence before making a decision in TrueForge.">
+  <title>Nori · Financial evidence review</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="preload" href="/home/people.jpg" as="image">
+  <link rel="stylesheet" href="/home/style.css">
+  <script type="module" src="/home/app.js"></script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M2 22 5 2h5l8 13 2-13h3l-3 20h-5L7 9 5 22z"/>
+      <path fill="currentColor" d="M11 2h6l-.5 3H13zm2 20H7l.5-3H11z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></symbol>
+    <symbol id="next" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="clip" viewBox="0 0 20 20"><path d="M7 10.5 13.5 4a3.5 3.5 0 0 1 5 5L10 17.5a5 5 0 0 1-7-7L12 1.5M6 11.5a2 2 0 0 0 3 3l7-7"/></symbol>
+    <symbol id="tick" viewBox="0 0 20 20"><path d="m4 10 4 4 8-9"/></symbol>
+  </svg>
+  <a href="#overview" class="skip">Skip to content</a>
+  <header class="mast">
+    <nav aria-label="Primary">
+      <a class="brand" href="#top" aria-label="Nori home"><svg aria-hidden="true"><use href="#mark"/></svg>Nori</a>
+      <div id="links">
+        <details>
+          <summary>Product</summary>
+          <div class="flyout">
+            <a href="/bank/">Bank review<small>Trace flagged transfers</small></a>
+            <a href="/creditmatch/">CreditMatch<small>Reconcile registration fees</small></a>
+            <a href="/loanlens/">LoanLens<small>Check document extracts</small></a>
+            <a href="#wallet">Wallet sandbox<small>Compare token transfers locally</small></a>
+          </div>
+        </details>
+        <a href="#agents">Agents</a>
+        <a href="#cases">Examples</a>
+        <details>
+          <summary>Resources</summary>
+          <div class="flyout">
+            <a href="#results">Test results</a>
+            <a href="#guide">Getting started</a>
+            <a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-rubric.md">Input guide ↗</a>
+            <a href="https://github.com/rizamohamedt/nori/blob/main/docs/code-guide.md">Code guide ↗</a>
+          </div>
+        </details>
+        <a href="#controls">Safeguards</a>
+        <details>
+          <summary>About</summary>
+          <div class="flyout">
+            <a href="#vision">Our vision</a>
+            <a href="#questions">Common questions</a>
+            <a href="https://github.com/rizamohamedt/nori#readme">Project README ↗</a>
+          </div>
+        </details>
+      </div>
+      <div class="end">
+        <a class="github" href="https://github.com/rizamohamedt/nori">GitHub</a>
+        <a class="button" href="/bank/">Open desk</a>
+        <button id="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="links"><span></span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="overview">
+    <section class="hero">
+      <h1>Flagged funds?<br>Trace with <em>Nori.</em></h1>
+      <p>Nori helps bank analysts trace incoming transfers, check family links and spot gaps in the evidence.</p>
+      <form class="picker" action="/bank/" method="get">
+        <svg aria-hidden="true"><use href="#mark"/></svg>
+        <select name="sample" aria-label="Choose a synthetic example for Case A">
+          <option value="ordinary">Ordinary transfer</option>
+          <option value="decoy">Same name</option>
+          <option value="conflict">Conflicting rows</option>
+        </select>
+        <button class="button">Try a demo <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </form>
+      <div class="stack" aria-label="Project technologies">
+        <span>Built with</span>
+        <div class="window">
+          <div class="belt">
+            <div class="tools">
+              <b><i class="forge"></i>TrueForge</b>
+              <b><i class="ts">TS</i>TypeScript</b>
+              <b><i class="db"></i>SQLite</b>
+              <b><i class="rust">R</i>Rust</b>
+              <b><i class="py"></i>Python</b>
+              <b>Node.js</b>
+              <b><i class="atom">⚛</i>React</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery" aria-label="Explore synthetic review questions" role="group">
+        <button class="portrait one active" data-story="0" aria-label="Why is ₹40,000 missing a family link?"></button>
+        <button class="portrait two" data-story="1" aria-label="Who sent the fourth transfer?"></button>
+        <button class="portrait three" data-story="2" aria-label="What happens when records disagree?"></button>
+        <button class="portrait four" data-story="3" aria-label="Can a reviewer decline a proposal?"></button>
+        <div class="ask">
+          <p id="prompt" class="typing">Why is ₹40,000 missing a family link?</p>
+          <div class="prompt-actions">
+            <button id="cycle" aria-label="Pause question rotation"><span></span></button>
+            <a id="sources" href="/examples/bank/decoy.json" aria-label="View the source JSON"><svg class="icon"><use href="#clip"/></svg></a>
+            <button id="another" aria-label="Next example">Nori <span>1/4</span></button>
+            <button id="answer" aria-label="Show example answer"><svg class="icon"><use href="#next"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vision" class="vision">
+      <div class="billboard">
+        <h2>Follow the <span class="inset photo three" aria-hidden="true"></span> <em>evidence.</em></h2>
+        <p>We’re building toward a vision of <strong>“Palantir for financial systems, and much more.”</strong> We want analysts to connect scattered records and explain their decisions.</p>
+        <small>Nori is independent and has no affiliation with Palantir.</small>
+        <a class="inline" href="#guide">See how it works <svg class="icon"><use href="#next"/></svg></a>
+      </div>
+    </section>
+
+    <section id="results" class="section">
+      <div class="heading">
+        <div><span class="label">Results</span><h2>Show your work.</h2></div>
+        <p>Measured on synthetic cases with known answers. These checks cover the rules and records, independent of model inference.</p>
+      </div>
+      <div class="scoreboard">
+        <a href="https://github.com/rizamohamedt/nori/blob/main/eval/bank-cases.ts"><span>Bank cases ↗</span><strong>29/29</strong>Expected outcomes, including five rejected inputs</a>
+        <div class="photo two" aria-hidden="true"></div>
+        <a href="https://github.com/rizamohamedt/nori/tree/main/eval/holdout"><span>Frozen examples ↗</span><strong>8/8</strong>Seven reviews and one invalid amount</a>
+        <div class="score-strip"><span>Exact amounts</span><span>Source rows</span><span>Ownership</span><span>Dates</span><span>Conflicts</span><span>Receipts</span></div>
+        <a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-benchmark.md"><span>Paired benchmark ↗</span><strong>120/120</strong>Exact cases with all evidence supplied</a>
+        <div class="photo four" aria-hidden="true"></div>
+        <a href="https://github.com/rizamohamedt/nori/blob/main/eval/bank-fuzz.ts"><span>Generated packets ↗</span><strong>9,000</strong>Packets checked with zero rule mismatches</a>
+      </div>
+    </section>
+
+    <section class="dark" id="cases">
+      <div class="section">
+        <div class="heading">
+          <div><span class="label">Synthetic cases</span><h2>One row changes the story.</h2></div>
+          <div class="arrows">
+            <button aria-label="Previous case" data-dir="-1"><svg class="icon"><use href="#next"/></svg></button>
+            <button aria-label="Next case" data-dir="1"><svg class="icon"><use href="#next"/></svg></button>
+          </div>
+        </div>
+        <div class="rail" tabindex="0" aria-label="Bank examples">
+          <a class="story photo one" href="/bank/?sample=ordinary">
+            <span>01 &nbsp; / &nbsp; Ordinary transfer</span>
+            <h3>Four payments.<br>One documented link.</h3>
+            <p>All ₹1,60,000 came from AC1. Two dated records connect its owner to the recipient.</p><b>Open example ↗</b>
+          </a>
+          <a class="story photo two" href="/bank/?sample=decoy">
+            <span>02 &nbsp; / &nbsp; Same name</span>
+            <h3>The name matches.<br>The account changed.</h3>
+            <p>AC2 sent the last ₹40,000. The ledger still totals ₹1,60,000, but the family evidence covers only ₹1,20,000.</p><b>Open example ↗</b>
+          </a>
+          <a class="story photo three" href="/bank/?sample=conflict">
+            <span>03 &nbsp; / &nbsp; Conflicting rows</span>
+            <h3>One transfer.<br>One paise apart.</h3>
+            <p>Both rows name AC1. The amounts disagree, so Nori excludes T4 and marks the ₹1,20,000 total as partial.</p><b>Open example ↗</b>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="agents">
+      <div class="heading">
+        <div><span class="label">Agents</span><h2>Three desks.<br>You make the call.</h2></div>
+        <p>Review each proposed action in TrueForge. In rehearsal mode, the same desks simulate that decision locally.</p>
+      </div>
+      <div class="products">
+        <a href="/bank/">
+          <div class="mini red"><div class="slip"><span>Transfer T4</span><strong>₹40,000</strong><span>AC2 &nbsp; → &nbsp; AC9</span><b>Owner missing</b></div></div>
+          <h3>Bank review ↗</h3><p>Compare two alerts side by side. Follow each credit back to its evidence.</p>
+        </a>
+        <a href="/creditmatch/">
+          <div class="mini yellow"><div class="slip"><span>Registration fees</span><strong>₹800.00</strong><span>R1 &nbsp; + &nbsp; R2</span><b>Two matches</b></div></div>
+          <h3>CreditMatch ↗</h3><p>Match registrations to direct credits. Keep contested claims out of the register.</p>
+        </a>
+        <a href="/loanlens/">
+          <div class="mini green"><div class="slip"><span>LoanLens</span><strong>6 extracts</strong><span>Document review</span><b>Prepare a note</b></div></div>
+          <h3>LoanLens ↗</h3><p>Check a synthetic dossier for inconsistencies. Credit decisions stay outside Nori.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="compare section" id="evidence">
+      <div class="heading">
+        <div><span class="label">Explore a transfer</span><h2>What changed<br>on 15 December?</h2></div>
+        <div><p>Switch between three versions of the same synthetic alert. Watch the evidence for T4 change.</p>
+          <div class="pills" role="group" aria-label="Choose an example">
+            <button data-packet="ordinary" aria-pressed="true">Ordinary</button>
+            <button data-packet="decoy" aria-pressed="false">Same name</button>
+            <button data-packet="conflict" aria-pressed="false">Conflict</button>
+          </div>
+        </div>
+      </div>
+      <div class="board yellow">
+        <article class="paper" aria-live="polite">
+          <header><span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Nori</span><span>CASE4714 &nbsp; / &nbsp; Synthetic</span></header>
+          <h3 id="finding">Parent relationship documented</h3>
+          <div class="trail">
+            <div>Credit row<strong id="credit">C4</strong></div>
+            <div>Sender<strong id="sender">AC1</strong></div>
+            <div>Owner<strong id="owner">P1 · O1</strong></div>
+            <div>Family link<strong id="relation">Parent · R1</strong></div>
+          </div>
+          <div class="totals">
+            <div>Counted<strong id="gross">₹1,60,000</strong></div>
+            <div>Documented family<strong id="family">₹1,60,000</strong></div>
+          </div>
+          <footer><a href="/examples/bank/ordinary.json" id="packet">View JSON ↗</a><a class="button" id="open-case" href="/bank/?sample=ordinary">Open in desk <svg class="icon"><use href="#arrow"/></svg></a></footer>
+        </article>
+      </div>
+    </section>
+
+    <section id="guide" class="section guide">
+      <div>
+        <span class="label">Getting started</span>
+        <h2>From a flag<br>to a decision.</h2>
+        <p>Keep the desk open while a decision is pending. Use synthetic JSON only.</p>
+        <div class="steps">
+          <details name="steps" open>
+            <summary>Choose two packets</summary>
+            <p>Open the desk to compare the ordinary transfer and same-name examples, or add two synthetic packets of your own.</p>
+          </details>
+          <details name="steps">
+            <summary>Inspect the evidence</summary>
+            <p>Run each case. Open a transfer to inspect its sender, dated owner and relationship rows. Check every unresolved item.</p>
+          </details>
+          <details name="steps">
+            <summary>Review the proposal</summary>
+            <p>Confirm the proposed action and evidence. In a live session, approve or deny in TrueForge. The agent cannot make that decision.</p>
+          </details>
+          <details name="steps">
+            <summary>Check the receipt</summary>
+            <p>Refresh the register. Match the proposal ID to the receipt. A denied proposal should leave the report unfiled.</p>
+          </details>
+        </div>
+      </div>
+      <div class="step-art green">
+        <div class="slip">
+          <span id="step-number">01 / 04</span>
+          <strong id="step-name">Case A + Case B</strong>
+          <span id="step-info">Ordinary · Same name</span>
+          <a class="button" href="/bank/">Open desk ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls">
+      <div class="section">
+        <div class="heading">
+          <div><span class="label">Safeguards</span><h2>Keep the decision<br>with the analyst.</h2></div>
+          <p>Nori is a local prototype for synthetic records. It cannot authenticate a document, establish the source of funds or clear a bank alert.</p>
+        </div>
+        <div class="limits">
+          <article><span>01</span><h3>Check every link.</h3><p>A shared display name doesn’t prove ownership. Nori looks for records that cover the transfer date.</p></article>
+          <article><span>02</span><h3>Read before signing.</h3><p>The live tool pauses for a human decision on one specific proposal. The preview expires after ten minutes.</p></article>
+          <article><span>03</span><h3>Keep it local.</h3><p>Mock filings stay in the local register. Nori cannot move money, contact customers or file regulatory reports.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section questions" id="questions">
+      <div><span class="label">Common questions</span><h2>Before you begin.</h2></div>
+      <div>
+        <details><summary>Which files does the bank desk accept?</summary>
+          <p>Use one synthetic UTF-8 JSON file per panel, up to 128 KiB, with 1–100 distinct flagged IDs, up to 100 credits and up to 100 evidence rows. Write amounts as integer paise. See the <a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-rubric.md">bank input guide</a>.</p>
+        </details>
+        <details><summary>Does opening an example start the agent?</summary>
+          <p>No. An example loads a draft. You choose when to run it. The desk shows whether you’re using local rehearsal, TrueForge with Ollama or TrueForge with Gateway.</p>
+        </details>
+        <details><summary>Where does the data go?</summary>
+          <p>Use a trusted machine and synthetic inputs. The live bank register uses local SQLite. Gateway mode sends model requests to a hosted provider. The local Ollama path runs inference on your machine.</p>
+        </details>
+        <details id="wallet"><summary>Can I compare wallet exports?</summary>
+          <p>The separate command-line sandbox reconciles synthetic token transfers. It cannot prove wallet ownership or the origin of funds. See the <a href="https://github.com/rizamohamedt/nori/blob/main/docs/wallet-sandbox.md">wallet example</a>.</p>
+        </details>
+      </div>
+    </section>
+    <section class="ending">
+      <h2>Another alert?<br><em>Start with Nori.</em></h2>
+      <a class="button" href="/bank/">Open desk <svg class="icon"><use href="#arrow"/></svg></a>
+    </section>
+    <section class="ticket green">
+      <div class="call">
+        <p>Evidence is <i>calling.</i></p>
+<svg xmlns="http://www.w3.org/2000/svg" class="telephone" aria-hidden="true" viewBox="0 0 360 320">
+<defs>
+  <filter id="tel-shadow" x="-30%" y="-60%" width="160%" height="240%">
+    <feGaussianBlur stdDeviation="6"/>
+  </filter>
+  <filter id="tel-print" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".74" numOctaves="2" seed="34"/>
+    <feColorMatrix values="3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 .104"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode/></feMerge>
+  </filter>
+  <linearGradient id="tel-sole">
+    <stop stop-color="#39130e"/><stop offset=".05" stop-color="#992e1c"/><stop offset=".55" stop-color="#cf412a"/><stop offset=".91" stop-color="#982615"/><stop offset=".96" stop-color="#5b180d"/><stop offset="1" stop-color="#39130e"/>
+  </linearGradient>
+  <linearGradient id="tel-face" x1=".48" x2=".48" y2="1">
+    <stop stop-color="#8b2418"/><stop offset=".22" stop-color="#ef5436"/><stop offset=".83" stop-color="#c6311c"/><stop offset=".94" stop-color="#d43a22"/><stop offset=".97" stop-color="#f7906c"/><stop offset="1" stop-color="#bd3923"/>
+  </linearGradient>
+  <linearGradient id="tel-grip" x1=".5" x2=".48" y2="1">
+    <stop stop-color="#841c15"/><stop offset=".18" stop-color="#d62e21"/><stop offset=".61" stop-color="#ec5535"/><stop offset=".79" stop-color="#fa9f7a"/><stop offset="1" stop-color="#ae2a1b"/>
+  </linearGradient>
+  <radialGradient id="tel-cap" cx=".37" cy=".43" r=".64">
+    <stop stop-color="#f89e77"/><stop offset=".3" stop-color="#e1462a"/><stop offset=".64" stop-color="#b9321f"/><stop offset="1" stop-color="#681708"/>
+  </radialGradient>
+  <radialGradient id="tel-glint">
+    <stop stop-color="#fff4cf"/><stop offset="1" stop-color="#ffecdd" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="tel-milk" x2=".63" y2="1">
+    <stop stop-color="#ffefd0"/><stop offset=".52" stop-color="#f1d9a3"/><stop offset=".9" stop-color="#deb97b"/><stop offset="1" stop-color="#ffdfac"/>
+  </linearGradient>
+  <linearGradient id="tel-metal" x2=".27" y2="1">
+    <stop stop-color="#45321b"/><stop offset=".17" stop-color="#fff9da"/><stop offset=".37" stop-color="#98824c"/><stop offset=".65" stop-color="#fff1c5"/><stop offset="1" stop-color="#45321b"/>
+  </linearGradient>
+  <g id="tel-ear">
+    <path d="M44 80Q36 130 84 122Q125 115 118 88L113 76Z" fill="url(#tel-sole)" stroke="#461007" stroke-width="2"/>
+    <path d="M43 90Q44 114 83 106Q120 98 114 80" fill="none" stroke="#42130b" stroke-width="4"/>
+    <path d="M61 42C48 47 38 71 42 91C46 109 94 105 112 87Q119 80 106 64L98 55Z" fill="url(#tel-cap)"/>
+    <path d="M45 95C59 111 107 96 113 83" fill="none" stroke="#ffb793" stroke-opacity=".57"/>
+    <ellipse cx="67" cy="76" rx="7" ry="16" transform="rotate(-21 67 76)" fill="url(#tel-glint)"/>
+    <path d="M57 62Q72 55 98 69Q78 53 57 62" fill="#f8b787" opacity=".7"/>
+  </g>
+  <g id="tel-hook">
+    <path d="M121 101L122 65Q123 60 127 60H139L144 65V100Z" fill="#7e1b10"/>
+    <rect x="122" y="61" width="17" height="39" rx="3" fill="url(#tel-face)"/>
+    <path d="M124 66H138" stroke="#ffcd9a" stroke-width="2"/>
+  </g>
+  <g id="tel-hole">
+    <circle cy="1" r="13" fill="#ffecc3"/>
+    <circle r="12.4" fill="#6b5030"/>
+    <circle cy="1" r="10.9" fill="url(#tel-milk)" stroke="#b18a53"/>
+  </g>
+</defs>
+<g transform="rotate(4 180 160)">
+  <g filter="url(#tel-shadow)" fill="#15110d" opacity=".72">
+    <path d="M47 86Q34 140 80 137L87 135L56 286Q53 300 72 301H255Q271 301 275 284L289 132Q336 133 315 82Z"/>
+    <ellipse cx="164" cy="290" rx="103" ry="8"/>
+  </g>
+  <g filter="url(#tel-print)">
+    <path d="M63 44Q180 5 298 44L313 82L241 101L225 72Q180 66 134 72L119 94H55Z" fill="url(#tel-sole)" stroke="#53150d" stroke-width="3"/>
+    <use href="#tel-ear"/>
+    <use href="#tel-ear" transform="translate(360) scale(-1 1)"/>
+    <path d="M54 59Q55 41 71 37Q179 7 289 37Q303 40 306 60C242 45 117 43 54 59" fill="url(#tel-grip)"/>
+    <path d="M55 60C129 43 224 43 302 60Q200 38 100 51Z" fill="#ffd29d"/>
+    <path d="M71 40Q121 25 170 28Q109 32 71 40" fill="#ffc7a3" opacity=".61"/>
+    <g transform="translate(6) skewX(-5)">
+      <path d="M88 144Q85 113 105 103L132 89H233Q273 100 282 146L292 272Q294 289 277 291H86Q72 290 73 275Z" fill="#371a15"/>
+      <path d="M84 132Q89 107 106 104L180 91L248 99Q282 106 285 151L292 272Q295 287 279 288H86Q72 287 73 274Z" fill="url(#tel-sole)"/>
+      <path d="M268 114L286 151L292 263L276 280Z" fill="#612418"/>
+      <path d="M266 120L279 149L286 251L279 255Z" fill="#af5432" opacity=".65"/>
+      <path d="M74 253L83 132Q84 114 102 106L127 91Q133 87 143 87H216Q229 87 237 93L259 107Q269 112 270 130L280 252Q281 264 265 264H88Q72 264 74 253Z" fill="url(#tel-face)"/>
+      <path d="M79 250L87 136Q89 117 106 110L133 95L107 114Q92 121 91 134Z" fill="#ffac84" opacity=".65"/>
+      <path d="M266 134L276 253Q276 258 269 258Q275 254 266 134" fill="#ffb591" opacity=".74"/>
+      <path d="M81 258Q171 255 269 259Q170 258 81 258" fill="#ffe8ca"/>
+      <path d="M98 280Q164 286 268 283Q194 290 98 280" fill="#ff885b" opacity=".36"/>
+    </g>
+    <use href="#tel-hook"/>
+    <use href="#tel-hook" transform="translate(360) scale(-1 1)"/>
+    <g transform="translate(169 181) skewX(-5) scale(1 .83)">
+      <circle cy="4" r="87" fill="#6a2115"/>
+      <circle cy="2" r="87" fill="#af713d"/>
+      <circle r="87" fill="url(#tel-milk)" stroke="#fff1c9"/>
+      <circle cy="3" r="72" fill="#997241"/>
+      <circle r="72" fill="url(#tel-metal)" stroke="#563820"/>
+      <circle r="68" fill="url(#tel-milk)" stroke="#ad8d5a" stroke-width="2"/>
+      <circle r="37" fill="url(#tel-metal)" stroke="#7f673d"/>
+      <circle r="32" fill="#f9eaca" stroke="#9f814a" stroke-width="2"/>
+      <circle r="27" fill="none" stroke="#dec39a"/>
+      <path d="M-14 14H-3V12H-7V-7L10 15H12V-12H16V-14H4V-12H8V2L-4-14H-15V-12H-11V12H-14Z" fill="#a72e1f"/>
+      <use href="#tel-hole" x="51" y="-16"/>
+      <use href="#tel-hole" x="35" y="-40"/>
+      <use href="#tel-hole" x="10" y="-52"/>
+      <use href="#tel-hole" x="-19" y="-50"/>
+      <use href="#tel-hole" x="-42" y="-33"/>
+      <use href="#tel-hole" x="-53" y="-6"/>
+      <use href="#tel-hole" x="-48" y="22"/>
+      <use href="#tel-hole" x="-30" y="44"/>
+      <use href="#tel-hole" x="-3" y="53"/>
+      <use href="#tel-hole" x="25" y="47"/>
+      <g fill="#251e18" font-family="Georgia,serif" font-weight="700" font-size="17" text-anchor="middle">
+        <text x="51" y="-10">1</text><text x="35" y="-34">2</text><text x="10" y="-46">3</text>
+        <text x="-19" y="-44">4</text><text x="-42" y="-27">5</text><text x="-53" y="0">6</text>
+        <text x="-48" y="28">7</text><text x="-30" y="50">8</text><text x="-3" y="59">9</text><text x="25" y="53">0</text>
+      </g>
+      <path d="M43 17L75 24L66 40L63 36L67 29L43 24Z" fill="url(#tel-metal)" stroke="#483219" stroke-width="1.7" stroke-linejoin="round"/>
+    </g>
+  </g>
+</g>
+</svg>
+      </div>
+      <div class="stub">
+        <svg aria-hidden="true"><use href="#mark"/></svg>
+        <div>
+          <h2>Pick a desk</h2>
+          <a href="/bank/">Bank review <span>↗</span></a>
+          <a href="/creditmatch/">CreditMatch <span>↗</span></a>
+          <a href="/loanlens/">LoanLens <span>↗</span></a>
+          <a class="button" href="#evidence">Explore the evidence <svg class="icon"><use href="#arrow"/></svg></a>
+          <small>All examples use synthetic data.</small>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="bottom">
+    <div class="directory">
+      <div>
+        <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Nori</a>
+        <p>Trace transfers.<br>Review the evidence.</p>
+      </div>
+      <nav aria-label="Footer">
+        <div><b>Product</b><a href="/bank/">Bank review</a><a href="/creditmatch/">CreditMatch</a><a href="/loanlens/">LoanLens</a></div>
+        <div><b>Explore</b><a href="#cases">Examples</a><a href="#evidence">Transfer trail</a><a href="#wallet">Wallet CLI</a></div>
+        <div><b>Resources</b><a href="#guide">Quick start</a><a href="#questions">Questions</a><a href="https://github.com/rizamohamedt/nori/blob/main/docs/dependencies.md">Licenses ↗</a></div>
+        <div><b>Nori</b><a href="#vision">Vision</a><a href="#controls">Safeguards</a><a href="https://github.com/rizamohamedt/nori">GitHub ↗</a></div>
+      </nav>
+    </div>
+    <div class="signature"><span>Nori</span><a href="#top">Back to top ↑</a></div>
+    <div class="word" aria-hidden="true">Nori</div>
+  </footer>
+  <dialog id="example" aria-labelledby="question">
+    <button id="dismiss" aria-label="Close example">×</button>
+    <span class="label">Synthetic example</span>
+    <h2 id="question"></h2><p id="explanation"></p>
+    <a class="inline" id="source-link">View source JSON ↗</a>
+    <a class="button" id="desk-link">Open in bank desk <svg class="icon"><use href="#arrow"/></svg></a>
+  </dialog>
+</body>
+</html>
