@@ -163,14 +163,14 @@ $$
 The step function gives the share of cases reaching threshold $t$. At $t=0.8$, Nori reached **20/20**, Qwen3.5 9B reached **4/20**, and the best of five in hindsight reached **6/20**.
 
 $$
-S_s(t)=\frac{1}{20}\sum_{i=1}^{20}\mathbf{1}\{F_{si}\ge t\}
+S_s(t)=\frac{1}{20}\sum_{i=1}^{20}\mathbf{1}\left[F_{si}\ge t\right]
 $$
 
 The hatched area equals the difference in mean case F₁. The best-of-five curve uses the answer key to select one saved response per case. It shows the upper bound for that selection, with no mixing of answers.
 
 $$
 \begin{aligned}
-\Delta &= \int_0^1 [S_N(t)-S_*(t)]\,dt \\
+\Delta &= \int_0^1 [S_N(t)-S_*(t)]\mathrm{d}t \\
 &= \frac{1}{20}\sum_{i=1}^{20}(F_{Ni}-F_{*i}) \\
 &\approx 1.000-0.713=0.287
 \end{aligned}
