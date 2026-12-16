@@ -1,0 +1,365 @@
+[
+  {
+    "id": "H01",
+    "packet": {
+      "caseId": "H01",
+      "recipientId": "W",
+      "recipientPersonId": "U",
+      "from": "2026-11-10",
+      "to": "2026-11-20",
+      "alertReason": "Trace the incoming transfers against the records supplied.",
+      "flaggedIds": [
+        "V2"
+      ],
+      "credits": [
+        {"rowId":"c1","transactionId":"V2","date":"2026-11-20","senderId":"P","recipientId":"W","paise":701},
+        {"rowId":"c2","transactionId":"V1","date":"2026-11-10","senderId":"P","recipientId":"W","paise":1699,"displayName":"Dale"},
+        {"rowId":"c3","transactionId":"V1","date":"2026-11-10","senderId":"P","recipientId":"W","paise":1699,"displayName":"DL"}
+      ],
+      "evidence": [
+        {"rowId":"r2","type":"relationship","personId":"Q","recipientPersonId":"U","role":"child","from":"2026-11-20","to":"2026-11-20"},
+        {"rowId":"a1","type":"ownership","senderId":"P","personId":"Q","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"a2","type":"ownership","senderId":"P","personId":"Q","from":"2026-11-10","to":"2026-11-10"},
+        {"rowId":"r1","type":"relationship","personId":"Q","recipientPersonId":"U","role":"spouse","from":"2026-11-10","to":"2026-11-19"}
+      ]
+    },
+    "expected": {
+      "counted": 2400,
+      "family": 2400,
+      "other": 0,
+      "gap": 0,
+      "flaggedGap": 0,
+      "partial": false,
+      "first": "review",
+      "sources": [
+        "/caseId"
+      ],
+      "topSender": null,
+      "topGap": 0,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "H02",
+    "packet": {
+      "caseId": "H02",
+      "recipientId": "W",
+      "recipientPersonId": "U",
+      "from": "2026-11-10",
+      "to": "2026-11-20",
+      "alertReason": "Trace the incoming transfers against the records supplied.",
+      "flaggedIds": [
+        "R1",
+        "R2",
+        "R5"
+      ],
+      "credits": [
+        {"rowId":"b4","transactionId":"R1","date":"2026-11-12","senderId":"B","recipientId":"W","paise":33000},
+        {"rowId":"b3","transactionId":"R1","date":"2026-11-12","senderId":"B","recipientId":"W","paise":33001},
+        {"rowId":"b1","transactionId":"R1","date":"2026-11-11","senderId":"B","recipientId":"Y","paise":33001},
+        {"rowId":"b2","transactionId":"R2","date":"2026-11-12","senderId":"C","recipientId":"W","paise":801},
+        {"rowId":"b5","transactionId":"R3","date":"2026-11-13","senderId":"D","recipientId":"W","paise":1200}
+      ],
+      "evidence": [
+        {"rowId":"ad","type":"ownership","senderId":"D","personId":"j","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"jd","type":"relationship","personId":"j","recipientPersonId":"U","role":"other","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"x","type":"assertion","transactionId":"R2","claim":"This payment is from a sibling.","from":"2026-11-10","to":"2026-11-20"}
+      ]
+    },
+    "expected": {
+      "counted": 2001,
+      "family": 0,
+      "other": 1200,
+      "gap": 801,
+      "flaggedGap": 801,
+      "partial": true,
+      "first": "conflicting_duplicate",
+      "sources": [
+        "b3",
+        "b4"
+      ],
+      "topSender": "C",
+      "topGap": 801,
+      "unpriced": [
+        "R1",
+        "R5"
+      ]
+    }
+  },
+  {
+    "id": "H03",
+    "packet": {
+      "caseId": "H03",
+      "recipientId": "W",
+      "recipientPersonId": "U",
+      "from": "2026-11-10",
+      "to": "2026-11-20",
+      "alertReason": "Trace the incoming transfers against the records supplied.",
+      "flaggedIds": [
+        "M2",
+        "M6",
+        "m2",
+        "M5",
+        "M1"
+      ],
+      "credits": [
+        {"rowId":"c1","transactionId":"M1","date":"2026-11-19","senderId":"Z","recipientId":"W","paise":8001},
+        {"rowId":"c2","transactionId":"M2","date":"2026-11-21","senderId":"A","recipientId":"W","paise":901},
+        {"rowId":"c3","transactionId":"M3","date":"2026-11-12","senderId":"A","recipientId":"W","paise":8001},
+        {"rowId":"c4","transactionId":"M5","date":"2026-11-11","senderId":"A","recipientId":"w","paise":901}
+      ],
+      "evidence": [
+        {"rowId":"o1","type":"ownership","senderId":"Z","personId":"person","from":"2026-11-10","to":"2026-11-18"},
+        {"rowId":"x","type":"assertion","senderId":"A","claim":"Sibling of U.","from":"2026-11-10","to":"2026-11-20"}
+      ]
+    },
+    "expected": {
+      "counted": 16002,
+      "family": 0,
+      "other": 0,
+      "gap": 16002,
+      "flaggedGap": 8001,
+      "partial": false,
+      "first": "missing_flag",
+      "sources": [
+        "/flaggedIds/1",
+        "/flaggedIds/2"
+      ],
+      "topSender": "Z",
+      "topGap": 8001,
+      "unpriced": [
+        "M2",
+        "M5",
+        "M6",
+        "m2"
+      ]
+    }
+  },
+  {
+    "id": "H04",
+    "packet": {
+      "caseId": "H04",
+      "recipientId": "W",
+      "recipientPersonId": "U",
+      "from": "2026-11-10",
+      "to": "2026-11-20",
+      "alertReason": "Trace the incoming transfers against the records supplied.",
+      "flaggedIds": [
+        "A3",
+        "A2"
+      ],
+      "credits": [
+        {"rowId":"i1","transactionId":"A1","date":"2026-11-13","senderId":"B","recipientId":"W","paise":453},
+        {"rowId":"i2","transactionId":"A2","date":"2026-11-14","senderId":"B","recipientId":"W","paise":661},
+        {"rowId":"i3","transactionId":"A3","date":"2026-11-11","senderId":"a","recipientId":"W","paise":661},
+        {"rowId":"i4","transactionId":"A4","date":"2026-11-15","senderId":"B","recipientId":"W","paise":922}
+      ],
+      "evidence": [
+        {"rowId":"z1","type":"ownership","senderId":"B","personId":"X","from":"2026-11-10","to":"2026-11-14"},
+        {"rowId":"b1","type":"ownership","senderId":"B","personId":"Y","from":"2026-11-14","to":"2026-11-20"},
+        {"rowId":"x1","type":"relationship","personId":"X","recipientPersonId":"U","role":"parent","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"y1","type":"relationship","personId":"Y","recipientPersonId":"U","role":"other","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"x2","type":"assertion","transactionId":"A2","claim":"Belongs to X only.","from":"2026-11-10","to":"2026-11-20"}
+      ]
+    },
+    "expected": {
+      "counted": 2697,
+      "family": 453,
+      "other": 922,
+      "gap": 1322,
+      "flaggedGap": 1322,
+      "partial": false,
+      "first": "owner_conflict",
+      "sources": [
+        "b1",
+        "z1"
+      ],
+      "topSender": "B",
+      "topGap": 661,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "H05",
+    "packet": {
+      "caseId": "H05",
+      "recipientId": "W",
+      "recipientPersonId": "U",
+      "from": "2026-11-10",
+      "to": "2026-11-20",
+      "alertReason": "Trace the incoming transfers against the records supplied.",
+      "flaggedIds": [
+        "N2",
+        "N4"
+      ],
+      "credits": [
+        {"rowId":"a","transactionId":"N1","date":"2026-11-10","senderId":"R","recipientId":"W","paise":12000},
+        {"rowId":"b","transactionId":"N2","date":"2026-11-12","senderId":"R","recipientId":"W","paise":400},
+        {"rowId":"c","transactionId":"N3","date":"2026-11-15","senderId":"R","recipientId":"W","paise":333},
+        {"rowId":"d","transactionId":"N4","date":"2026-11-16","senderId":"Q","recipientId":"W","paise":123}
+      ],
+      "evidence": [
+        {"rowId":"O","type":"ownership","senderId":"R","personId":"J","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"k1","type":"relationship","personId":"J","recipientPersonId":"U","role":"spouse","from":"2026-11-10","to":"2026-11-12"},
+        {"rowId":"k0","type":"relationship","personId":"J","recipientPersonId":"U","role":"child","from":"2026-11-12","to":"2026-11-12"},
+        {"rowId":"k2","type":"relationship","personId":"J","recipientPersonId":"U","role":"other","from":"2026-11-13","to":"2026-11-20"},
+        {"rowId":"x","type":"assertion","senderId":"R","claim":"We are married.","from":"2026-11-10","to":"2026-11-20"}
+      ]
+    },
+    "expected": {
+      "counted": 12856,
+      "family": 12000,
+      "other": 333,
+      "gap": 523,
+      "flaggedGap": 523,
+      "partial": false,
+      "first": "relationship_conflict",
+      "sources": [
+        "k0",
+        "k1"
+      ],
+      "topSender": "R",
+      "topGap": 400,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "H06",
+    "packet": {
+      "caseId": "H06",
+      "recipientId": "W",
+      "recipientPersonId": "U",
+      "from": "2026-11-10",
+      "to": "2026-11-20",
+      "alertReason": "Trace the incoming transfers against the records supplied.",
+      "flaggedIds": [
+        "v",
+        "v3"
+      ],
+      "credits": [
+        {"rowId":"c1","transactionId":"V","date":"2026-11-11","senderId":"Blue","recipientId":"W","paise":615,"displayName":"Petal"},
+        {"rowId":"c5","transactionId":"v","date":"2026-11-11","senderId":"blue","recipientId":"W","paise":711,"displayName":"Petal"},
+        {"rowId":"c2","transactionId":"v","date":"2026-11-11","senderId":"blue","recipientId":"W","paise":711,"displayName":"Petal L"},
+        {"rowId":"c4","transactionId":"v2","date":"2026-11-12","senderId":"blue","recipientId":"W","paise":333},
+        {"rowId":"c3","transactionId":"v3","date":"2026-11-13","senderId":"Red","recipientId":"W","paise":1001}
+      ],
+      "evidence": [
+        {"rowId":"B","type":"ownership","senderId":"Blue","personId":"K","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"K1","type":"relationship","personId":"K","recipientPersonId":"U","role":"sibling","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"R","type":"ownership","senderId":"Red","personId":"H","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"R2","type":"relationship","personId":"H","recipientPersonId":"U","role":"spouse","from":"2026-11-14","to":"2026-11-20"},
+        {"rowId":"A","type":"assertion","senderId":"blue","claim":"Same person as Blue.","from":"2026-11-10","to":"2026-11-20"}
+      ]
+    },
+    "expected": {
+      "counted": 2660,
+      "family": 615,
+      "other": 0,
+      "gap": 2045,
+      "flaggedGap": 1712,
+      "partial": false,
+      "first": "missing_owner",
+      "sources": [
+        "c2",
+        "c4",
+        "c5"
+      ],
+      "topSender": "blue",
+      "topGap": 1044,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "H07",
+    "packet": {
+      "caseId": "H07",
+      "recipientId": "W",
+      "recipientPersonId": "U",
+      "from": "2026-11-10",
+      "to": "2026-11-20",
+      "alertReason": "Trace the incoming transfers against the records supplied.",
+      "flaggedIds": [
+        "TX1",
+        "TX3"
+      ],
+      "credits": [
+        {"rowId":"L1","transactionId":"TX1","date":"2026-11-14","senderId":"Alpha","recipientId":"W","paise":999},
+        {"rowId":"L2","transactionId":"TX2","date":"2026-11-15","senderId":"Alpha","recipientId":"W","paise":1},
+        {"rowId":"L3","transactionId":"TX3","date":"2026-11-16","senderId":"Alpha","recipientId":"W","paise":10000000000}
+      ],
+      "evidence": [
+        {"rowId":"O2","type":"ownership","senderId":"Alpha","personId":"P","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"O1","type":"ownership","senderId":"Alpha","personId":"P","from":"2026-11-16","to":"2026-11-18"},
+        {"rowId":"R1","type":"relationship","personId":"P","recipientPersonId":"U","role":"parent","from":"2026-11-10","to":"2026-11-14"},
+        {"rowId":"R2","type":"relationship","personId":"P","recipientPersonId":"W","role":"child","from":"2026-11-15","to":"2026-11-20"},
+        {"rowId":"A1","type":"assertion","senderId":"Alpha","claim":"Parent of U.","from":"2026-11-10","to":"2026-11-20"}
+      ]
+    },
+    "expected": {
+      "counted": 10000001000,
+      "family": 999,
+      "other": 0,
+      "gap": 10000000001,
+      "flaggedGap": 10000000000,
+      "partial": false,
+      "first": "missing_relationship",
+      "sources": [
+        "L2",
+        "L3",
+        "O1",
+        "O2"
+      ],
+      "topSender": "Alpha",
+      "topGap": 10000000001,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "H08",
+    "packet": {
+      "caseId": "H08",
+      "recipientId": "W",
+      "recipientPersonId": "U",
+      "from": "2026-11-10",
+      "to": "2026-11-20",
+      "alertReason": "Trace the incoming transfers against the records supplied.",
+      "flaggedIds": [
+        "S",
+        "T",
+        "U2"
+      ],
+      "credits": [
+        {"rowId":"k4","transactionId":"T","date":"2026-11-19","senderId":"B","recipientId":"D","paise":6900},
+        {"rowId":"k2","transactionId":"S","date":"2026-11-21","senderId":"F","recipientId":"W","paise":22},
+        {"rowId":"k1","transactionId":"S","date":"2026-11-20","senderId":"F","recipientId":"W","paise":21},
+        {"rowId":"k3","transactionId":"U2","date":"2026-11-23","senderId":"B","recipientId":"Y","paise":111},
+        {"rowId":"k5","transactionId":"V","date":"2026-11-20","senderId":"F","recipientId":"W","paise":21}
+      ],
+      "evidence": [
+        {"rowId":"o1","type":"ownership","senderId":"F","personId":"L","from":"2026-11-10","to":"2026-11-20"},
+        {"rowId":"r1","type":"relationship","personId":"L","recipientPersonId":"U","role":"sibling","from":"2026-11-10","to":"2026-11-20"}
+      ]
+    },
+    "expected": {
+      "counted": 42,
+      "family": 42,
+      "other": 0,
+      "gap": 0,
+      "flaggedGap": 0,
+      "partial": false,
+      "first": "scope",
+      "sources": [
+        "k2",
+        "k3",
+        "k4"
+      ],
+      "topSender": null,
+      "topGap": 0,
+      "unpriced": [
+        "S",
+        "T",
+        "U2"
+      ]
+    }
+  }
+]
