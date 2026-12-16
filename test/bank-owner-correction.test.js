@@ -83,3 +83,17 @@ test('missing or disputed owners cannot inherit the previous relationship gap', 
   }
   assert.doesNotMatch(correctionDetails(result).value, /undefined|\bnull\b/);
 });
+
+test('a changed disputed owner remains visible even when the review is identical', async t => {
+  const original = packet('../examples/bank/ordinary.json');
+  original.evidence.push({ ...original.evidence[0], rowId: 'O2', personId: 'P2' });
+  const revised = structuredClone(original);
+  revised.evidence.at(-1).personId = 'P3';
+  const result = await compareDenied(t, original, revised);
+  assert.equal(result.changed, false);
+  const html = correctionDetails(result).value;
+  assert.match(html, /original denial stands/);
+  assert.match(html, /O2 · edited personId/);
+  assert.match(html, /Affected transfers · T1, T2, T3, T4/);
+  assert.doesNotMatch(html, /<button|P2|P3|Documented owner/);
+});

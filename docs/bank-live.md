@@ -2,6 +2,10 @@
 
 Use `npm run live` and the three public samples in the [README](../README.md). Load two fresh cases under the same instruction. Complete each decision in the native TrueForge UI and refresh the desk. A live bank case has a unique handle under **Snapshot and fixed instruction**. Keep those handles private. They allow local access to case details.
 
+### Rehearse alongside an existing desk
+
+Use a separate checkout with its own register and two free loopback ports. Port changes alone do not isolate a shared register. For example, start the second instance with `NORI_DESK_PORT=34281 NORI_FORGE_PORT=38891 npm run live`. Check it with `npm run doctor -- ollama 34281 38891`. Use the same two environment variables for `npm run score:live`. The default ports remain 4281 and 18891.
+
 ## Score completed sessions
 
 The [ten additional valid transfer checks](../eval/transfer-checks/README.md) also work with this observer. For example, use `node eval/bank-rehearsal.ts paisa-dispute > paisa-dispute.json` and upload the file unchanged. The command emits only the packet. The grader retains the key separately. Use the exact name `paisa-dispute` in the observation line.

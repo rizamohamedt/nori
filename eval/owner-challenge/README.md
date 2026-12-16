@@ -50,3 +50,27 @@ node --test eval/owner-challenge/verify.test.js
 Load [X01.json](X01.json) in the local bank desk or run `node eval/bank-sender-triage.ts eval/owner-challenge/X01.json` for the [sender and person queues](../../docs/bank-sender-triage.md).
 
 Optional fresh hosted calls consume account quota and can differ from the saved run. With the [existing CLI setup](../paired/README.md#optional-hosted-inference), run `node eval/paired/models.js MODEL --owner-challenge` once per requested model, replacing `MODEL` with the exact table ID. Keep any new output separate from the original evidence.
+
+## Follow-up work on the same ten packets
+
+Run `npm run score:owners` to repeat this offline check on Node 24.19+. The [workflow scorer](workflow.js) runs the production review, compares every answer with the original key and calls the same grouping function as **Follow-ups**. The fixed packets were already public when this feature was built.
+
+| Packet | Relationship entries by account | Requests by documented owner and reason |
+| --- | ---: | ---: |
+| X01 | 3 | 2 |
+| X02 | 3 | 2 |
+| X03 | 3 | 2 |
+| X04 | 3 | 2 |
+| X05 | 4 | 4 |
+| X06 | 4 | 3 |
+| X07 | 2 | 2 |
+| X08 | 0 | 0 |
+| X09 | 0 | 0 |
+| X10 | 7 | 3 |
+| **Total** | **29** | **20** |
+
+Six packets needed fewer relationship requests. The original checklist had one entry per account, documented owner and reason within a case. Grouping omits the account from that key, keeping the dates, amounts and citations inside the request. Missing records stay separate from conflicting records, including when both affect the same person on X05. Ownership gaps and unpriced tasks stay outside both counts.
+
+All 19 answers still matched on 10/10 packets. The check also preserved every account entry exactly once and reconciled its group to the relationship gap in the answer key. Each packet went through two separate [temporary register probes](../paired/approvals.js). Ten scripted approvals produced ten verified mock filings. Ten denials produced none. Replaying each decision preserved its result.
+
+This is a count of checklist entries. It does not measure time saved, actual requests sent, model performance or a live approval rate. [Walk through X01 and correct an owner](../../docs/bank-sender-triage.md#work-through-a-cross-account-correction).

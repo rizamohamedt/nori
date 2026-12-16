@@ -25,11 +25,20 @@ In **Senders**, expand **Relationship gaps by person**. The JSON field `people` 
 
 The agent's `inspect_evidence` summary includes the leading person's amounts, counts and up to three row IDs. The desk and JSON have the full list. The filing order and approval requirements stay the same.
 
+## Work through a cross-account correction
+
+1. Start the local desk with `npm start`. Open [Across accounts](http://127.0.0.1:4280/bank/?sample=X01) and run Case A. This loads the exact [X01 packet](../eval/owner-challenge/X01.json). All decisions here are simulated.
+2. Open **Follow-ups**. The first priority still concerns missing ownership. Under the relationship request, expand `Pa900c`. Two accounts need the same kind of proof for the same person. Their separate dates, amounts and source rows appear together under ₹75,15,966.14. A conflict and a missing record remain two different requests, even for the same person.
+3. Deny the proposal. Choose **Compare corrected evidence**. In the synthetic draft, change only `personId` on rows `Edea83` and `E2a175` from `Pa900c` to `PNEW`. Compare the draft with the denied report.
+4. Every transfer verdict and ledger total stays fixed. The largest relationship gap now belongs to `P19cf9` at ₹49,92,229.41. Inspect the three affected bookings to see the reassignment. The original denial stands. Filing a corrected report requires a new proposal and decision.
+
+The [workflow check](../eval/owner-challenge/workflow.js) counts the groups in **Follow-ups**. Each starts with a single packet. A person ID on another alert has no effect on this case.
+
 ## Use the export
 
 In the bank desk, open **Senders** for dates, reasons and supporting rows. Choose **Download follow-ups (CSV)** under **Evidence breakdown** for the full worklist. The link appears whenever there is a task, even if the only issue is an absent flag. Downloading reads one checked local snapshot. It never polls TrueForge or records a decision. Refresh the register first if you just acted in TrueForge.
 
-The first 14 CSV columns keep their original order. Four columns follow them.
+The first 14 CSV columns keep their original order. Five columns follow them.
 
 | Column | Meaning |
 | --- | --- |
@@ -37,6 +46,7 @@ The first 14 CSV columns keep their original order. Four columns follow them.
 | `case_status` | Local register state at download. The command reads only the packet and always reports `unverified`. |
 | `follow_up_status` | Only the selected action can be in a preview, denied or expired preview, or mock filing. Other steps stay `suggested`. |
 | `action_pointers` | Input locations cited for this specific step. The broader booking evidence remains under `sources`. |
+| `person_rank` | Rank across documented owners for relationship gaps only. Filter by rank and reason to reconstruct a grouped request. Ownership gaps, other relationships and unpriced tasks have no person rank. |
 
 A mock filing records a recommendation. It leaves the alert open and contacts nobody. Keep the [verified filing](bank-verification.md) separately for its receipt and approval details.
 

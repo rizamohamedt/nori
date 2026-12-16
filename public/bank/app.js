@@ -1225,16 +1225,21 @@ function leadingGap(change) {
   </section>`
 }
 
+function sourceEditDetails(edits) {
+  if (!edits?.length) return ''
+  return html`<details>
+    <summary>Changed source rows · ${edits.length}</summary>
+    ${edits.map(e=>html`<small>${e.rowId} · ${e.status} ${e.fields.join(', ')}</small>`)}
+  </details>`
+}
+
 function correctionShifts({flaggedChange:f,shifts,evidencePaths,sourceEdits,leadingPerson}) {
   return html`<p><b>Change in counted flagged credits · ${delta(f.ledgerPaise)}</b></p>
     <small>Family · ${delta(f.familyPaise)} · Other or unverified · ${delta(f.unattributedPaise)}</small>
     <small>Documented other · ${delta(f.unattributedPaise-f.gapPaise)}</small>
     <small class="${f.gapPaise>0?'warn':''}">Flagged evidence gaps · ${delta(f.gapPaise)}</small>
     ${leadingGap(leadingPerson)}
-    ${sourceEdits?.length ? html`<details>
-      <summary>Changed source rows · ${sourceEdits.length}</summary>
-      ${sourceEdits.map(e=>html`<small>${e.rowId} · ${e.status} ${e.fields.join(', ')}</small>`)}
-    </details>`:''}
+    ${sourceEditDetails(sourceEdits)}
     ${shifts.length ? html`<details ${shifts.length<=3?'open':''}>
       <summary>Affected transfers · ${shifts.length}</summary>
       ${shifts.map(row=>html`<section class="record">
@@ -1246,7 +1251,9 @@ function correctionShifts({flaggedChange:f,shifts,evidencePaths,sourceEdits,lead
 }
 
 export function correctionDetails(result) {
-  if (!result.changed) return html`<p>No change to the review. The original denial stands.</p>`
+  if (!result.changed) return html`<p>No change to the review. The original denial stands.</p>
+    ${sourceEditDetails(result.sourceEdits)}
+    ${result.affected?.length ? html`<p>Affected transfers · ${result.affected.join(', ')}</p>` : ''}`
   const {before,after,change,prior,next,affected,turnover} = result
   return html`<div class="trace">
     <h3>What would change</h3>

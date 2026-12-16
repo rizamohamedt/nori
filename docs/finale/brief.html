@@ -5,7 +5,7 @@
 <style>
 @page { size:A4; margin:13mm 15mm }
 * { box-sizing:border-box }
-body { margin:0 auto; max-width:180mm; color:#112e2c; font:13px/1.42 -apple-system,BlinkMacSystemFont,Arial,sans-serif; font-variant-numeric:tabular-nums }
+body { margin:0 auto; max-width:180mm; color:#112e2c; font:13px/1.36 -apple-system,BlinkMacSystemFont,Arial,sans-serif; font-variant-numeric:tabular-nums }
 header,footer { display:flex; justify-content:space-between; align-items:baseline }
 header { border-bottom:2px solid; padding-bottom:8px }
 header b { font:normal 36px/1 Georgia,serif; letter-spacing:-1.6px }
@@ -14,7 +14,7 @@ h1 { font:normal 31px/1.13 Georgia,serif; letter-spacing:-.8px; margin:18px 0 8p
 h2 { font-size:15px; margin:13px 0 4px }
 p { margin:4px 0 }
 table { border-collapse:collapse; width:100%; margin:6px 0 8px }
-th,td { padding:6px 10px 6px 0; border-bottom:1px solid #c5d3ce; text-align:left; vertical-align:top }
+th,td { padding:5px 10px 5px 0; border-bottom:1px solid #c5d3ce; text-align:left; vertical-align:top }
 td { font-size:12.5px }
 td.num,th.num { text-align:right; white-space:nowrap; padding-right:13px }
 td:first-child { font-weight:650; white-space:nowrap }
@@ -46,13 +46,14 @@ footer { border-top:1.5px solid; margin-top:14px; padding-top:8px; font-size:11.
 <thead><tr><th>Measurement</th><th>Observed result on synthetic inputs</th></tr></thead>
 <tbody>
 <tr><td>Offline review</td><td>29/29 cases, including five intake stops. All 275 expected citations matched, with no extras. Zero mismatches on 9,000 generated packets.</td></tr>
-<tr><td>Additional checks</td><td>10/10 exact reviews and two malformed packets rejected. Scripted approvals and denials each passed on all ten valid packets.</td></tr>
+<tr><td>Transfer checks</td><td>10/10 exact reviews offline. Both malformed packets stopped at intake. All 57 source references matched.</td></tr>
+<tr><td>Across accounts</td><td>10/10 offline packets matched on all 19 fields. Grouping 29 entries into 20 relationship requests preserved every account, amount, date and citation.</td></tr>
 <tr><td>Live TrueForge</td><td>24/24 historical Claude Haiku 4.5 sessions on eight cases repeated three times. Agent time was 7–8 seconds excluding the decision, about $0.013 per session at list price.</td></tr>
 <tr><td>Local rehearsal</td><td>16/16 recorded Qwen sessions on four repeated inputs across three revisions. Scripted decisions produced 12 filings and four denials. These runs predate the latest changes.</td></tr>
 </tbody></table>
 <p><b>Limits.</b> Nori checks consistency within the supplied records. It cannot authenticate documents or establish where the money originated. The alert stays open. No money moves and no external report is filed.</p>
 <h2>Models and reuse</h2>
-<p class="note">The demo uses Claude Haiku 4.5 via TrueFoundry Gateway. Local TrueForge rehearsals used Qwen3.5 9B. Separate model-only comparisons used Codex CLI (GPT-6.1 Terra and Sol) and Ollama (Qwen3.5 9B, Gemma 3 4B, DeepSeek R1 14B, Dolphin 3 8B and Qwen2.5-VL 3B) outside TrueForge. Both hosted baselines tied the offline reviewer at 20/20.</p>
+<p class="note">The Gateway rehearsal used Claude Haiku 4.5. Local TrueForge rehearsals used Qwen3.5 9B. Separate model-only comparisons used Codex CLI (GPT-6.1 Terra and Sol) and Ollama (Qwen3.5 9B, Gemma 3 4B, DeepSeek R1 14B, Dolphin 3 8B and Qwen2.5-VL 3B) outside TrueForge. Both hosted baselines tied Nori at 20/20 on the paired set.</p>
 <p class="note">Reuse includes TrueForge, LoanLens and an adapted json-source-map walker (MIT). NVIDIA Auto Ontology informed the optional Rust index. Coding tools included Claude, Claude Code and Codex.</p>
 <footer><a href="https://github.com/rizamohamedt/nori">github.com/rizamohamedt/nori</a><span><a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-rubric.md">Review rubric</a> &nbsp; / &nbsp; <a href="https://github.com/rizamohamedt/nori/tree/main/docs/benchmarks">Benchmark evidence</a></span></footer>
 </html>
