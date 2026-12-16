@@ -136,6 +136,7 @@ test('CSV amounts add once per booking, leave unpriced work blank and preserve l
   assert.doesNotMatch(stdout, /Same label|Claim|Unsupported assertion|Private text/);
   const [header, ...lines] = stdout.trimEnd().split('\r\n');
   assert.match(header, /gap_paise,other_paise,sources,next_step/);
+  assert.match(header, /action_pointers,person_rank$/);
   const rows = lines.map(line => line.slice(1, -1).split('","'));
   assert.deepEqual(rows.map(r => [r[3], r[4], r[5], r[10], r[11]]), [
     ['1', 'sender:A', 'tx:T1', '70', ''], ['1', 'sender:A', 'tx:T2', '45', ''],
@@ -144,9 +145,42 @@ test('CSV amounts add once per booking, leave unpriced work blank and preserve l
   ]);
   assert.equal(rows[3][12], 'row:-1@/credits/6');
   assert.equal(rows[6][7], '/flaggedIds/4');
-  assert.deepEqual(rows[5].slice(14), ['scope', 'unverified', 'suggested', '/credits/7']);
-  assert.deepEqual(rows[6].slice(14), ['missing_flag', 'unverified', 'suggested', '/flaggedIds/4']);
+  assert.deepEqual(rows.map(r => r[18]), ['', '1', '', '', '', '', '']);
+  assert.deepEqual(rows[5].slice(14), ['scope', 'unverified', 'suggested', '/credits/7', '']);
+  assert.deepEqual(rows[6].slice(14), ['missing_flag', 'unverified', 'suggested', '/flaggedIds/4', '']);
   assert.equal(stdout, senderTriageCsv(senderTriage(JSON.stringify(packet))));
+});
+
+function csvRows(result: ReturnType<typeof senderTriage>) {
+  return senderTriageCsv(result).trimEnd().split('\r\n').slice(1).map(line => line.slice(1, -1).split('","'));
+}
+
+test('X01 CSV keeps sender order and gives the same person one rank across both accounts', () => {
+  const rows = csvRows(senderTriage(readFileSync('eval/owner-challenge/X01.json', 'utf8')));
+  assert.deepEqual(rows.map(r => [r[3], r[5], r[18]]), [
+    ['1', 'tx:T87366', '2'], ['1', 'tx:T79505', '2'],
+    ['2', 'tx:Tf052b', '1'], ['2', 'tx:Tbbb21', '1'],
+    ['3', 'tx:Tafadf', '1'], ['3', 'tx:Tf251d', '1'],
+    ['4', 'tx:T37eba', ''], ['', 'tx:T77635', ''],
+  ]);
+  const leading = rows.filter(r => r[18] === '1');
+  assert.ok(leading.every(r => r[8] === 'person:Pa900c'));
+  assert.equal(leading.reduce((sum, row) => sum + Number(row[10]), 0), 751596614);
+});
+
+test('only the booking with a relationship conflict gets a rank when copies share its ID', () => {
+  const result = triage({
+    flaggedIds: ['T1', 'T2'],
+    credits: [credit('T1', 'A', 70), credit('T2', 'A', 80, to),
+      { ...credit('T1', 'A', 70, '2026-11-30'), rowId: 'Old' },
+      { ...credit('T1', 'A', 70), rowId: 'Wrong', recipientId: 'Elsewhere' }],
+    evidence: [owner('O1', 'A', 'X'), link('R1', 'X', 'other'), { ...link('R2', 'X', 'parent'), to: from }],
+  });
+  const rows = csvRows(result);
+  assert.deepEqual(rows.map(r => [r[5], r[9], r[18]]), [
+    ['tx:T1', 'relationship_conflict', '1'], ['tx:T2', 'other', ''],
+    ['tx:T1', 'outside_period', ''], ['tx:T1', 'wrong_recipient', ''],
+  ]);
 });
 
 test('the next step cites only its targets on this booking, including when another account shares the issue', () => {

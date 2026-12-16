@@ -14,7 +14,7 @@ function html(parts, ...args) {
 
 const $ = selector => globalThis.document?.querySelector(selector)
 const inspector = $('#inspector')
-const choices = { ordinary:'Ordinary', decoy:'Same name', conflict:'Conflicting rows' }
+const choices = { ordinary:'Ordinary', decoy:'Same name', conflict:'Conflicting rows', X01:'Across accounts' }
 const verdicts = {
   family:'Family link', other:'Documented other relationship', missing_owner:'Owner missing',
   owner_conflict:'Ownership conflict', missing_relationship:'Relationship missing',
@@ -27,7 +27,7 @@ const exclusionLabels = {
 // Landing links select public examples only. No external URL or case handle is accepted.
 export function initialSamples(search) {
   const selected = new URLSearchParams(search).get('sample')
-  if (selected === 'decoy' || selected === 'conflict') return [selected, 'ordinary']
+  if (selected === 'decoy' || selected === 'conflict' || selected === 'X01') return [selected, 'ordinary']
   return ['ordinary', 'decoy']
 }
 const initial = initialSamples(globalThis.location?.search)
@@ -852,17 +852,47 @@ function unpricedTasks(action,triage) {
       ${refs(t.flagPointer ? [...t.creditIds,t.flagPointer] : t.creditIds)}`)}`
 }
 
+// Work on one case at a time. Missing evidence and disputed evidence call for
+// different follow-ups, even if they concern the same documented person.
+export function followUpGroups(requests) {
+  const byPerson = new Map()
+  const groups = []
+  for (const row of requests) {
+    const relationship = row.reason==='missing_relationship' || row.reason==='relationship_conflict'
+    const key = relationship && row.personId ? JSON.stringify([row.reason,row.personId]) : null
+    let group = key && byPerson.get(key)
+    if (!group) {
+      group = {reason:row.reason,personId:row.personId,paise:0,accounts:[]}
+      if (key) byPerson.set(key,group)
+      groups.push(group)
+    }
+    group.accounts.push(row)
+    group.paise += row.paise
+  }
+  return groups
+}
+
+function accountRequest(row) {
+  return html`<p><b>${row.senderId}${row.personId ? ' · '+row.personId:''} · ${money(row.paise)}</b></p>
+    <small>${verdicts[row.reason]} · ${row.dates.join(', ')}</small>
+    ${refs(row.sources)}`
+}
+
 export function requestsPanel({analysis:{requests,triage},report}) {
+  const groups = followUpGroups(requests)
   return html`<p>The first action follows the review rules, regardless of amount. Nothing is sent to the customer.</p>
     ${report.actions.map((action,index)=>{
-      const rows = requests.filter(item=>item.reason===action.id)
+      const rows = groups.filter(item=>item.reason===action.id).sort((a,b)=>b.paise-a.paise)
+      const count = rows.reduce((n,g)=>n+g.accounts.length,0)
       return html`<section class="record">
         <div class="kicker">${index?'Follow-up '+(index+1):'First priority'}</div>
         <h3>${action.text}</h3>
-        ${rows.length ? rows.map(row=>html`
-          <p><b>${row.senderId}${row.personId ? ' · '+row.personId:''} · ${money(row.paise)}</b></p>
-          <small>${verdicts[row.reason]} · ${row.dates.join(', ')}</small>
-          ${refs(row.sources)}`) : unpricedTasks(action,triage)}
+        ${count>rows.length ? html`<small>${count} account entries grouped into ${rows.length} ${rows.length===1?'request':'requests'} by documented owner.</small>` : ''}
+        ${rows.length ? rows.map(group=>group.accounts.length===1 ? accountRequest(group.accounts[0]) : html`
+          <details>
+            <summary>${group.personId} · ${money(group.paise)} across ${group.accounts.length} accounts</summary>
+            ${group.accounts.map(accountRequest)}
+          </details>`) : unpricedTasks(action,triage)}
       </section>`
     })}`
 }
@@ -1175,16 +1205,32 @@ function correctionPosition(row,paths) {
   const links = paths[row.evidence]
   return html`${verdicts[row.verdict] || states[row.state]} · ${row.paise == null ? 'Amount unknown' : money(row.paise)}
     ${row.state==='unlisted' ? '' : html`· ${flag}`}
+    ${row.personId ? html`<small>Documented owner · ${row.personId}</small>` : ''}
     ${row.creditIds.length ? html`<small>Credits · ${row.creditIds.join(', ')}
       ${links ? html`· Dated records · ${links.join(', ')}` : ''}</small>` : ''}
     ${row.excluded.map(e=>html`<small>${exclusionLabels[e.reason]} · ${e.creditIds.join(', ')} · No amount assigned</small>`)}`
 }
 
-function correctionShifts({flaggedChange:f,shifts,evidencePaths,sourceEdits}) {
+function leadingGap(change) {
+  if (!change || (!change.before && !change.after)) return ''
+  const person = (label,p) => p
+    ? html`<p><b>${label} · ${p.personId} · ${money(p.gapPaise)}</b></p>
+        <small>Flagged ${money(p.flaggedGapPaise)} · Accounts ${p.senderIds.join(', ')}</small>
+        <small>Transfers · ${p.transactionIds.join(', ')}</small>`
+    : html`<p>${label} · No relationship gap assigned to a documented owner.</p>`
+  return html`<section class="record">
+    <h3>Leading relationship gap</h3>
+    ${person('Before',change.before)}${person('After',change.after)}
+    <small>These amounts are already included in the ledger. Bookings without a clear owner stay separate.</small>
+  </section>`
+}
+
+function correctionShifts({flaggedChange:f,shifts,evidencePaths,sourceEdits,leadingPerson}) {
   return html`<p><b>Change in counted flagged credits · ${delta(f.ledgerPaise)}</b></p>
     <small>Family · ${delta(f.familyPaise)} · Other or unverified · ${delta(f.unattributedPaise)}</small>
     <small>Documented other · ${delta(f.unattributedPaise-f.gapPaise)}</small>
     <small class="${f.gapPaise>0?'warn':''}">Flagged evidence gaps · ${delta(f.gapPaise)}</small>
+    ${leadingGap(leadingPerson)}
     ${sourceEdits?.length ? html`<details>
       <summary>Changed source rows · ${sourceEdits.length}</summary>
       ${sourceEdits.map(e=>html`<small>${e.rowId} · ${e.status} ${e.fields.join(', ')}</small>`)}

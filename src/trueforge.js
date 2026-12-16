@@ -7,8 +7,18 @@ import { loanTools } from './loan.js';
 import { agent, loanAgent, provider, bankAgent } from './agent.js';
 import { toolDefinitions } from './tools.js';
 
-export const forge = 'http://127.0.0.1:18891';
-export const desk = 'http://127.0.0.1:4281';
+// An isolated rehearsal may run alongside the presentation. Only the two
+// local ports are configurable. The model and connector stay on their own host.
+export function liveEndpoints(env = process.env) {
+  const { NORI_DESK_PORT: desk = '4281', NORI_FORGE_PORT: forge = '18891' } = env;
+  if (desk === forge || [desk, forge].some(p => typeof p !== 'string' ||
+      !/^[1-9]\d{3,4}$/.test(p) || Number(p) < 1024 || Number(p) > 65535)) {
+    throw new Error('Choose two distinct local ports between 1024 and 65535.');
+  }
+  return { desk: 'http://127.0.0.1:' + desk, forge: 'http://127.0.0.1:' + forge };
+}
+
+export const { forge, desk } = liveEndpoints();
 
 // Configuration responses can carry connector credentials. Never print their bodies.
 async function request(path, data) {

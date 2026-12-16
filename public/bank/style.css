@@ -55,7 +55,8 @@ a { color:var(--leaf); font-weight:600; text-underline-offset:3px }
 .intake,.block,.next,.snapshot { display:grid; gap:15px }
 .intake { gap:18px }
 .samples,.counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
-.samples { background:#eff3ef; padding:4px; border-radius:10px }
+.samples { grid-template-columns:repeat(4,minmax(0,1fr)); background:#eff3ef; padding:4px; border-radius:10px }
+@media (max-width:540px) { .samples { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 .samples button { padding:6px 4px; font-size:.82rem; border:0; background:transparent; color:var(--muted); min-height:35px }
 .samples button[aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 4px #173b2920 }
 .snapshot { background:var(--paper); padding:19px; border-radius:12px }

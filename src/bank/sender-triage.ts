@@ -108,12 +108,19 @@ type Triage = ReturnType<typeof senderTriage>;
 type Item = Triage['other'][number] | Triage['unpriced'][number];
 
 export function senderTriageCsv(report: Triage) {
+  const personRanks = new Map<string, number>();
+  report.people.forEach(({ transactionIds }, i) => {
+    for (const id of transactionIds) personRanks.set(id, i + 1);
+  });
   const lines = [
     'input_sha256,partial,priority,rank,sender,transaction,date,flag_pointer,owner,reason,gap_paise,other_paise,sources,next_step,' +
-      'action_id,case_status,follow_up_status,action_pointers',
+      'action_id,case_status,follow_up_status,action_pointers,person_rank',
   ];
   function append(item: Item, rank?: number) {
     const booking = 'paise' in item ? item : null;
+    // An excluded copy can share the transaction ID of a counted booking.
+    const personRank = booking?.reason === 'missing_relationship' || booking?.reason === 'relationship_conflict'
+      ? personRanks.get(booking.transactionId) : undefined;
     // Give IDs a text prefix so spreadsheets preserve leading zeros and
     // treat a leading hyphen as part of the ID. Never include uploaded prose.
     const fields = [
@@ -123,7 +130,7 @@ export function senderTriageCsv(report: Triage) {
       item.reason, booking && booking.reason !== 'other' ? booking.paise : '',
       booking?.reason === 'other' ? booking.paise : '',
       item.sources.map(s => 'row:' + s.rowId + '@' + s.pointer).join(' '), item.nextStep,
-      item.actionId, report.caseStatus, item.followUpStatus, item.actionPointers.join(' '),
+      item.actionId, report.caseStatus, item.followUpStatus, item.actionPointers.join(' '), personRank ?? '',
     ];
     lines.push(fields.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(','));
   }

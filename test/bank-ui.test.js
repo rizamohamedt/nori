@@ -24,7 +24,7 @@ function changes(a,b) {
 }
 
 test('bank links select a named example for case A and keep the ordinary comparison in case B', () => {
-  for (const selected of ['decoy', 'conflict']) {
+  for (const selected of ['decoy', 'conflict', 'X01']) {
     assert.deepEqual(initialSamples('?sample='+selected), [selected, 'ordinary'])
   }
   for (const search of [undefined, '', '?sample=ordinary', '?sample=unknown', '?other=conflict',

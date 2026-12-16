@@ -179,25 +179,38 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
       // Many credits can cite the same dated rows. Share those ID lists and
       // keep assertion text, names and the full revision replay off this route.
       const paths = new Map();
-      function position(input, id, row) {
+      // Use only the owner established for this particular counted booking.
+      // A surviving row ID alone cannot identify who owns the revised credit.
+      const owners = review => new Map(review.transfers.map(t => [t.transactionId, t.personId]));
+      const priorOwners = owners(original.report);
+      const nextOwners = owners(report);
+      function position(input, owners, id, row) {
         const { state, verdict, paise, creditIds, excluded } = row;
         const flagPointer = row.flagged ? '/flaggedIds/' + input.flaggedIds.indexOf(id) : null;
         const links = [...row.ownerIds, ...row.relationshipIds];
         const key = JSON.stringify(links);
         if (links.length && !paths.has(key)) paths.set(key, paths.size);
-        return { state, verdict, paise, flagPointer, creditIds, excluded, evidence: paths.get(key) };
+        return { state, verdict, paise, personId: owners.get(id) ?? null,
+          flagPointer, creditIds, excluded, evidence: paths.get(key) };
       }
       const shifts = affected.map(({ transactionId, before, after }) => ({
-        transactionId, before: position(original.packet, transactionId, before),
-        after: position(packet, transactionId, after),
+        transactionId, before: position(original.packet, priorOwners, transactionId, before),
+        after: position(packet, nextOwners, transactionId, after),
       }));
-      const gapChange = analyze(packet, report).triage.flaggedGapPaise -
-        analyze(original.packet, original.report).triage.flaggedGapPaise;
+      const priorTriage = analyze(original.packet, original.report).triage;
+      const nextTriage = analyze(packet, report).triage;
+      const gapChange = nextTriage.flaggedGapPaise - priorTriage.flaggedGapPaise;
+      function leading({ people }) {
+        if (!people.length) return null;
+        const { personId, gapPaise, flaggedGapPaise, senderIds, transactionIds } = people[0];
+        return { personId, gapPaise, flaggedGapPaise, senderIds, transactionIds };
+      }
       return json(res, 200, {
         inputDigest: { before: original.digest, after: sha(source) },
         changed: !isDeepStrictEqual(original.report, report),
         before: result.before, after: result.after, change: result.change,
         prior: original.report.actions[0], next: report.actions[0],
+        leadingPerson: { before: leading(priorTriage), after: leading(nextTriage) },
         affected: affected.map(row => row.transactionId),
         turnover: result.turnover, flaggedChange: { ...result.exposureChange.flagged, gapPaise: gapChange },
         shifts, evidencePaths: Array.from(paths.keys(), key => JSON.parse(key)),

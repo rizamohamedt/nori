@@ -23,6 +23,7 @@ const files = new Map([
   ['/bank/', ['public/bank/index.html', 'text/html']],
   ['/bank/app.js', ['public/bank/app.js', 'text/javascript']],
   ['/bank/style.css', ['public/bank/style.css', 'text/css']],
+  ['/examples/bank/X01.json', ['eval/owner-challenge/X01.json', 'application/json']],
   ...['ordinary', 'decoy', 'conflict'].map(name => [
     '/examples/bank/' + name + '.json', ['examples/bank/' + name + '.json', 'application/json'],
   ]),
