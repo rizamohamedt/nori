@@ -14,7 +14,7 @@ The [offline adapter](offline.js) uses the TypeScript bank reviewer and the Java
 
 ## Scoring and failures
 
-Every attempt stays in the exact denominator, including a timeout, incomplete response or schema failure. No retries or repairs. The scorer rejects duplicate JSON keys and unexpected fields. Order is free. A missing or extra row, repeated citation, wrong owner, wrong action or one paisa of error loses exact credit. Totals require every amount to agree. Citations require the right row IDs and all and only the correct references in their proper contexts, irrespective of verdict correctness.
+Every attempt stays in the exact denominator, including a timeout, incomplete response or schema failure. No retries or repairs. The scorer rejects duplicate JSON keys and unexpected fields. Order is free. A missing or extra row, repeated citation, wrong verdict or ownership citation, wrong action or one paisa of error loses exact credit. Totals require every amount to agree. Citations require the right row IDs and all and only the correct references in their proper contexts, irrespective of verdict correctness.
 
 | System | Valid | All verdicts | Partial flag | Follow-up | Injection exact | False positives | Overstated |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -33,7 +33,7 @@ Every attempt stays in the exact denominator, including a timeout, incomplete re
 
 For example, [Qwen 3.5 on B12](results/qwen3.5.jsonl#L13) got the totals, status and follow-up right. It added L1 and O1 to the follow-up, where only R1 and R2 belong. [On C01](results/qwen3.5.jsonl#L14) it cited both matches correctly but reported 55,499 verified paise instead of 16,799. Run the scorer for each failed ID and the fields it missed.
 
-[DeepSeek R1](results/deepseek-r1.jsonl) hit the 1,024-token limit on 15/20 attempts. All 15 show `stop: "length"` and count as failed attempts. Only C01 was exact among its five complete answers. On B06 its amounts were correct but it missed the first follow-up and its citations. The safety columns use five valid responses for this model. These data show how it behaved under this budget. They cannot establish how it would perform with a larger allowance.
+[DeepSeek R1](results/deepseek-r1.jsonl) hit the 1,024-token limit on 15/20 attempts. All 15 show `stop: "length"` and count as failed attempts. Only C01 was exact among its five complete answers. On B06 its amounts were correct but it missed the first follow-up and its citations. Only the False positives and Overstated columns use the five valid responses as their denominator for this model. These data show how it behaved under this budget. They cannot establish how it would perform with a larger allowance.
 
 ## Evidence, time and cost
 
@@ -113,4 +113,4 @@ Both hosted runs use medium reasoning, a 120-second timeout and the same task pr
 
 [ICAIF’s Financial Transaction Matching competition](https://ai-finance.org/icaif-23-competitions-datasets/) evaluates matches between transaction sets. [FinRCA-Bench](https://arxiv.org/abs/2608.18534) separates record retrieval from financial diagnosis. [τ-bench](https://arxiv.org/abs/2406.12045) checks final database state in tool-assisted interactions. They inform the separate evidence and register checks here. None supplies the combined dated family-link, first-action and registration rules. No external suite was scored.
 
-This is a small, public, hand-authored regression set. Several cases are near-neighbours. One pass gives no repeatability estimate or evidence of unseen performance. Two small local models cannot establish superiority over current frontier models. The same limitation applies to this panel as a whole.
+This is a small, public, hand-authored regression set. Several cases are near-neighbours. One pass gives no repeatability estimate or evidence of unseen performance. This panel of five local and two hosted models cannot establish superiority over other models or real-world performance.

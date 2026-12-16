@@ -11,6 +11,12 @@
 
 ## Follow an amount
 
+**Other or unverified** includes two different amounts. **Documented other** has a dated owner and a single recorded non-family role. **Evidence gaps** covers missing or conflicting ownership and relationship records. The flagged amount is already included in the gap total.
+
+Use **Evidence gaps only** to isolate those transfers. **Senders** ranks their accounts by total gap, then by flagged gap, then by account ID. Expand an account to inspect its transaction IDs and credit rows. The [sender command](bank-sender-triage.md) uses the same calculation. The agent receives the split and a bounded summary of the largest gap.
+
+Use **Follow-ups** to see the first action and its sources. The [priority rules](bank-rubric.md#calculate-the-answer-by-hand) still apply even when a different issue affects more counted money. Excluded copies, missing flags and withheld groups have no assigned amount. When a transfer has both a counted copy and a scope exclusion, check the cited row IDs.
+
 The [same-name packet](../examples/bank/decoy.json) has four flagged rows of 4,000,000 paise each. O1 and R1 establish the two links for AC1 on C1, C2 and C3. AC1 contributes 12,000,000 paise or 75% of counted credits. C4 contributes the remaining 4,000,000 paise under AC2. Both accounts use the same label. Look at the sender IDs before drawing conclusions.
 
 - **Sender** groups only by sender account ID. The owner list records unique, supported links on the specific booking dates. Missing and disputed ownership can make the sum by owner smaller than the account total. Separate dates do not establish continuous ownership.

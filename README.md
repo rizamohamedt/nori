@@ -86,6 +86,8 @@ Compare synthetic transfers with `npm run review:wallet -- examples/wallet/three
 
 Nori’s offline reviewers and both hosted Codex CLI baselines each matched **20/20** hand-labelled answers on the same synthetic packets. [Inspect every response and timing](eval/paired/results/) or [review the scoring rules, errors and model settings](eval/paired/README.md).
 
+The table compares local rule execution with full model requests. Nori’s live agent, approval and filing time are excluded. A [separate eight-case challenge](eval/review-challenge/README.md) tests evidence gaps and reports live TrueForge checks separately.
+
 | System | Exact | Bank | CreditMatch | Totals | Citations | p50 / p95 (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Nori · offline | 20/20 | 12/12 | 8/8 | 20/20 | 20/20 | 0.27 / 1.386 |

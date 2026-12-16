@@ -177,7 +177,7 @@ textarea { padding:16px; min-height:48vh; width:100%; border:1px solid #95b0a4; 
 .panels .quiet { background:var(--paper); border-color:var(--rule); padding:8px 5px; color:var(--leaf) }
 .record .refs { margin-top:6px }
 .record .ref { background:white; border:1px solid var(--rule) }
-.record .ref[aria-expanded=true] { background:var(--leaf); color:white }
+.record button.ref[aria-expanded=true] { background:var(--leaf); color:white }
 .record .record { border-left:3px solid var(--leaf); border-radius:0; margin-top:10px; background:white }
 
 .distribution { display:block; margin-block:10px; background:var(--rule); border-radius:6px }

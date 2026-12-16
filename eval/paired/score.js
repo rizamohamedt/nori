@@ -16,7 +16,7 @@ function conforms(value, shape) {
 }
 
 function readAnswer(task, record) {
-  if (record.error) return null;
+  if (record.error || (record.stop !== undefined && record.stop !== 'stop')) return null;
   try {
     const { data } = parseSource(record.output, 6);
     return conforms(data, schema[task]) ? data : null;

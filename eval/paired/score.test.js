@@ -104,6 +104,9 @@ test('a length stop earns no partial credit and stays in the attempted case deno
   lines[1] = json(first);
   const result = score(lines.join('\n'));
   assert.deepEqual(result.failures.B01, ['incomplete-or-tool']);
+  delete first.error;
+  lines[1] = json(first);
+  assert.equal(score(lines.join('\n')).valid, '19/20');
   assert.equal(result.valid, '19/20');
   assert.match(result.exact, /\/20$/);
   assert.match(result.unsupported, /\/19$/);

@@ -15,6 +15,10 @@ The [second calculation](../src/bank/reconcile.ts) uses the
   person, role and supporting row IDs, even when two bookings have equal amounts.
 - Add the documented family and remaining amounts separately. Check both
   subtotals and their sum in integer paise.
+- Check which assertions were current for each booking and which evidence
+  went unused. An assertion records a claim. It cannot establish a link.
+- Rebuild every applicable follow-up in priority order. Compare each action ID
+  and its exact source set, including missing flags at their original positions.
 
 A disagreement stops the operation with a category such as `dated evidence`
 or `paise totals`. The loaded case stays available for inspection. An existing
@@ -23,8 +27,8 @@ receipts. A correctly reported gap or conflict can still be filed as unresolved
 after approval.
 
 Both calculations rely on the same input validation and supplied records.
-This check does not authenticate records, determine funds origin, or independently
-grade assertions, unused evidence, follow-up selection or report prose.
+This check cannot authenticate the records, establish the truth of a claim,
+determine funds origin or independently grade the wording of the report.
 It adds no approval, schema field or export field.
 
 Run `node --test test/bank-reconcile.test.ts` to exercise the checks, including

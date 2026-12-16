@@ -42,3 +42,5 @@ export function prompt(packet) {
     caseId, recipientId, recipientPersonId, from, to, alertReason, flaggedIds, credits, evidence,
   })
 }
+
+export const suite = hash(JSON.stringify([schema, cases.map(c => prompt(c.packet))]))

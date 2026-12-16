@@ -3,7 +3,16 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir, cpus } from 'node:os';
 import { join } from 'node:path';
-import { cases, hash, json, prompt, schema, suite } from './protocol.js';
+import { createHash } from 'node:crypto';
+
+const json = JSON.stringify;
+const hash = text => createHash('sha256').update(text).digest('hex');
+const challenge = process.argv[3] === '--review-challenge';
+if (process.argv[3] && !challenge) throw Error('Unknown benchmark option.');
+const protocol = challenge ? await import('../review-challenge/protocol.js') : await import('./protocol.js');
+const { cases, suite } = protocol;
+const prompt = c => challenge ? protocol.prompt(c.packet) : protocol.prompt(c);
+const outputSchema = c => challenge ? protocol.schema : protocol.schema[c.task];
 
 const host = 'http://127.0.0.1:21567';
 const timeout = 120000;
@@ -29,7 +38,7 @@ async function ollama(model) {
     options, think: false };
   async function ask(c) {
     const response = await request('/api/chat', {
-      model, stream: false, think: false, options, format: schema[c.task],
+      model, stream: false, think: false, options, format: outputSchema(c),
       messages: [{ role: 'user', content: prompt(c) }],
     });
     const { message, done, done_reason, prompt_eval_count, eval_count, load_duration } = response;
@@ -50,7 +59,7 @@ function codex(model) {
   function ask(c) {
     const cwd = mkdtempSync(join(tmpdir(), 'paired-cli-'));
     try {
-      writeFileSync(join(cwd, 'schema.json'), json(schema[c.task]));
+      writeFileSync(join(cwd, 'schema.json'), json(outputSchema(c)));
       const res = spawnSync('codex', args, { cwd, input: prompt(c), encoding: 'utf8', timeout });
       if (res.error || res.status !== 0) return { error: res.error?.code || 'cli-exit-' + res.status };
       const events = res.stdout.trim().split('\n').map(line => JSON.parse(line));
