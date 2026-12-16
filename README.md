@@ -200,6 +200,62 @@ Latency measures local parsing and review for Nori, and full requests for models
 
 </details>
 
+## Tech stack
+
+Nori has no npm runtime dependencies. The server, review rules, register and tests use Node built-ins only.
+
+### Languages
+
+| Language | Where |
+| --- | --- |
+| TypeScript and JavaScript on Node.js 24 | Server, bank review rules, MCP server, benchmarks and tests. TypeScript runs through Node's built-in type stripping, with no compile step. |
+| Rust 2021, compiled to WebAssembly | Optional bank evidence index in [`rust/bank-ontology`](rust/bank-ontology), and the Uriel storage probe in [`rust/uriel-probe`](rust/uriel-probe) |
+| Python 3.11+, standard library only | LoanLens document checks in [`loanlens/backend`](loanlens/backend) |
+| HTML, CSS and JavaScript | Website and the bank and CreditMatch desks, with no framework |
+| JSX with React | LoanLens review desk |
+
+### Runtime, agent and models
+
+| Part | Use |
+| --- | --- |
+| [TrueForge](https://github.com/truefoundry/trueforge) 0.189.0 | Agent loop, MCP client, native human approval and the session view |
+| [TrueFoundry Gateway](https://www.truefoundry.com/) | Hosted model route for the live demo |
+| Claude Haiku 4.5 | Model in every recorded live session |
+| [Ollama](https://github.com/ollama/ollama) 0.34.2 with Qwen3.5 9B | Optional local model for TrueForge |
+| Nori MCP server ([`src/mcp.js`](src/mcp.js)) | JSON-RPC tools for each desk, written without an SDK. Write tools need approval in TrueForge. |
+| `node:http`, `node:sqlite`, `node:crypto` | Local server, mock filing register with receipts, and IDs and hashes |
+| [React](https://github.com/facebook/react) 19.2.3 and [esbuild](https://github.com/evanw/esbuild) 0.27.2 | LoanLens front end and its build |
+
+### Ontology and graph
+
+| Project | How Nori uses it |
+| --- | --- |
+| Nori bank ontology | Objects (accounts, people, credits, cases), dated links (ownership, relationship) and approval-gated actions. The TypeScript reviewer is the default. [How it works](docs/bank-ontology.md) |
+| [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) | Design reference for typed, deterministic graph queries. Nori writes its own traversal in Rust and has no NVIDIA runtime dependency. |
+| [Uriel](https://github.com/teerthsharma/uriel) (`uriel-core`, pinned commit) | Embedded graph store. The CI probe writes a dated, cited evidence edge, then checks it after a reopen and a cold restore. Candidate store for persisted evidence graphs. |
+| [Pingora fork](https://github.com/teerthsharma/pingora), [Kronos](https://github.com/shiyu-coder/Kronos), [Rust Messenger](https://github.com/praveenjadhav1510/rust-messenger) | Reviewed for later hosting, market context and bank messaging. Not used in the code. |
+
+### Other open source
+
+| Project | Use |
+| --- | --- |
+| [LoanLens](loanlens/ORIGIN.md) | Upstream document review app, adapted under its MIT license |
+| [json-source-map](https://github.com/epoberezkin/json-source-map) 0.6.1 | Adapted walker that maps cited values to their positions in the input file |
+| [JSONTestSuite](https://github.com/nst/JSONTestSuite) | Hostile and malformed JSON corpus for the intake benchmark |
+
+### Testing, CI and hosting
+
+| Tool | Use |
+| --- | --- |
+| `node:test` and Python `unittest` | Unit and integration tests (`npm test`) |
+| Deterministic scorers, fuzzing, mutation testing and latency runs | [`eval/`](eval), described in [Benchmarks](docs/benchmarks/README.md) |
+| Codex CLI 0.164.0, Ollama with `qwen3.5:9b` and `gemma3:4b` | Model baselines in the [paired review benchmark](eval/paired/README.md) |
+| GitHub Actions | [Verify](.github/workflows/verify.yml) (tests, scores, Rust build and the Uriel probe) and [Benchmark](.github/workflows/benchmark.yml) |
+| GitHub Pages | Public website with synthetic examples |
+| Claude Code | Helped write and review code and docs |
+
+Versions and license notices for every component are in [Dependencies and licenses](docs/dependencies.md).
+
 ## Tests
 
 LoanLens and the full test suite require Python 3.11+ as `python3`. These checks run without model calls.
