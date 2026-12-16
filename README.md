@@ -26,6 +26,8 @@ Nori’s offline rules matched **20/20** synthetic reviews exactly. DeepSeek R1 
 
 [Scoring functions](#evidence-scoring-functions) · [All eight systems, including hosted runs](#paired-review-benchmark) · [All 160 attempts](eval/paired/results/)
 
+**[Harder cross-account test](eval/owner-challenge/README.md)** · Nori matched all 19 fields on **10/10** new synthetic reviews. The two hosted models scored **10/10** and **6/10**. One of the four misses was an unusable call.
+
 Start with **Same name**. Compare T3 and T4, open **Review report** and choose **Deny**. Go back to the case, select **Add proof**, then review the new proposal, approve it and verify its receipt.
 
 The demo runs on synthetic records in your browser. Decisions and receipts are simulated. There is no live agent, payment or external filing.
@@ -55,6 +57,8 @@ Run [Ordinary](examples/bank/ordinary.json) in A and [Same name](examples/bank/d
 In [Conflicting rows](examples/bank/conflict.json), two amounts differ by one paisa. Nori excludes both copies of T4 and marks the total as partial.
 
 For a closer look, [rank missing evidence by sender](docs/bank-sender-triage.md), [check how totals are reconciled](docs/bank-reconciliation.md) or [verify a saved filing and print the analyst handoff](docs/bank-verification.md#prepare-an-analyst-handoff). These tools run locally.
+
+Load [the cross-account example](eval/owner-challenge/X01.json) and open **Senders → Relationship gaps by person**. Nori uses the documented owner on each booking date and keeps disputed ownership separate.
 
 <details>
 <summary>Compare the evidence</summary>

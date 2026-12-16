@@ -1,0 +1,265 @@
+{
+  "caseId": "K79d77",
+  "recipientId": "A24587",
+  "recipientPersonId": "P8327a",
+  "from": "2026-10-01",
+  "to": "2026-10-31",
+  "alertReason": "The same display name appears on credits from three sender accounts.",
+  "flaggedIds": [
+    "Tafadf",
+    "T72130",
+    "Tcfc53",
+    "Tf052b",
+    "T37eba",
+    "T79505",
+    "T87366",
+    "T77635"
+  ],
+  "credits": [
+    {
+      "rowId": "C39153",
+      "transactionId": "Tf052b",
+      "date": "2026-10-09",
+      "senderId": "Ae9aeb",
+      "recipientId": "A24587",
+      "paise": 212289394,
+      "displayName": "S. Jain"
+    },
+    {
+      "rowId": "C9e4c4",
+      "transactionId": "T79505",
+      "date": "2026-10-26",
+      "senderId": "A17a35",
+      "recipientId": "A24587",
+      "paise": 261766964,
+      "displayName": "T. Seth"
+    },
+    {
+      "rowId": "C253a3",
+      "transactionId": "Tf251d",
+      "date": "2026-10-15",
+      "senderId": "A75239",
+      "recipientId": "A24587",
+      "paise": 168050721,
+      "displayName": "S. Jain"
+    },
+    {
+      "rowId": "Caa81c",
+      "transactionId": "T72130",
+      "date": "2026-10-06",
+      "senderId": "A75239",
+      "recipientId": "A24587",
+      "paise": 72405510,
+      "displayName": "S. Jain"
+    },
+    {
+      "rowId": "C6e3e4",
+      "transactionId": "Tddf95",
+      "date": "2026-10-01",
+      "senderId": "A487fa",
+      "recipientId": "A24587",
+      "paise": 4834631,
+      "displayName": "M. Rao"
+    },
+    {
+      "rowId": "C80fc2",
+      "transactionId": "Tbbb21",
+      "date": "2026-10-20",
+      "senderId": "Ae9aeb",
+      "recipientId": "A24587",
+      "paise": 164557060,
+      "displayName": "S. Jain"
+    },
+    {
+      "rowId": "C08bff",
+      "transactionId": "T77635",
+      "date": "2026-10-08",
+      "senderId": "Ac6667",
+      "recipientId": "A24587",
+      "paise": 811667948,
+      "displayName": "K. Lal"
+    },
+    {
+      "rowId": "C9cac0",
+      "transactionId": "T87366",
+      "date": "2026-10-17",
+      "senderId": "A17a35",
+      "recipientId": "A24587",
+      "paise": 237455977,
+      "displayName": "T. Seth"
+    },
+    {
+      "rowId": "Cc2f9d",
+      "transactionId": "Tafadf",
+      "date": "2026-10-07",
+      "senderId": "A75239",
+      "recipientId": "A24587",
+      "paise": 206699439,
+      "displayName": "S. Jain"
+    },
+    {
+      "rowId": "Cf607d",
+      "transactionId": "Tcfc53",
+      "date": "2026-10-22",
+      "senderId": "Ae9aeb",
+      "recipientId": "A24587",
+      "paise": 9864224,
+      "displayName": "S. Jain"
+    },
+    {
+      "rowId": "C8ec66",
+      "transactionId": "T37eba",
+      "date": "2026-10-10",
+      "senderId": "Aec33d",
+      "recipientId": "A24587",
+      "paise": 9392029,
+      "displayName": "S. Jain"
+    },
+    {
+      "rowId": "C7ecdc",
+      "transactionId": "T34353",
+      "date": "2026-10-16",
+      "senderId": "A17a35",
+      "recipientId": "A24587",
+      "paise": 717597,
+      "displayName": "T. Seth"
+    },
+    {
+      "rowId": "C757c0",
+      "transactionId": "Tafadf",
+      "date": "2026-10-07",
+      "senderId": "A75239",
+      "recipientId": "A24587",
+      "paise": 206699439,
+      "displayName": "Household account"
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "E11b58",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "relationship",
+      "personId": "P84dff",
+      "recipientPersonId": "P8327a",
+      "role": "spouse"
+    },
+    {
+      "rowId": "Eb3769",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "assertion",
+      "transactionId": "Tafadf",
+      "claim": "The recipient described this credit as a gift."
+    },
+    {
+      "rowId": "Eede6e",
+      "from": "2026-10-22",
+      "to": "2026-10-31",
+      "type": "relationship",
+      "personId": "Pa900c",
+      "recipientPersonId": "P8327a",
+      "role": "parent"
+    },
+    {
+      "rowId": "Edea83",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "ownership",
+      "senderId": "A75239",
+      "personId": "Pa900c"
+    },
+    {
+      "rowId": "E758ff",
+      "from": "2026-10-01",
+      "to": "2026-10-09",
+      "type": "ownership",
+      "senderId": "Aec33d",
+      "personId": "Pf05b0"
+    },
+    {
+      "rowId": "E81a24",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "ownership",
+      "senderId": "A17a35",
+      "personId": "P19cf9"
+    },
+    {
+      "rowId": "E90568",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "assertion",
+      "senderId": "Ae9aeb",
+      "claim": "The second account belongs to the same parent."
+    },
+    {
+      "rowId": "E21d72",
+      "from": "2026-10-01",
+      "to": "2026-10-16",
+      "type": "relationship",
+      "personId": "P19cf9",
+      "recipientPersonId": "P8327a",
+      "role": "child"
+    },
+    {
+      "rowId": "E87e41",
+      "from": "2026-10-08",
+      "to": "2026-10-28",
+      "type": "ownership",
+      "senderId": "Ae9aeb",
+      "personId": "Pa900c"
+    },
+    {
+      "rowId": "E2a175",
+      "from": "2026-10-01",
+      "to": "2026-10-06",
+      "type": "relationship",
+      "personId": "Pa900c",
+      "recipientPersonId": "P8327a",
+      "role": "parent"
+    },
+    {
+      "rowId": "E7ccf3",
+      "from": "2026-10-01",
+      "to": "2026-10-09",
+      "type": "assertion",
+      "senderId": "Aec33d",
+      "claim": "This was a regular family payment."
+    },
+    {
+      "rowId": "Ee28bc",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "ownership",
+      "senderId": "A487fa",
+      "personId": "P84dff"
+    },
+    {
+      "rowId": "E317b0",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "relationship",
+      "personId": "Pbe122",
+      "recipientPersonId": "P8327a",
+      "role": "other"
+    },
+    {
+      "rowId": "E1d179",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "relationship",
+      "personId": "Pf05b0",
+      "recipientPersonId": "P8327a",
+      "role": "parent"
+    },
+    {
+      "rowId": "Eb2307",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "type": "ownership",
+      "senderId": "Ac6667",
+      "personId": "Pbe122"
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+[
+  {
+    "id": "X01",
+    "output": {
+      "counted": 2159701494,
+      "family": 87821962,
+      "other": 811667948,
+      "gap": 1260211584,
+      "flaggedGap": 927603803,
+      "partial": false,
+      "first": "missing_owner",
+      "sources": [
+        "C8ec66"
+      ],
+      "topSender": "A17a35",
+      "topGap": 499222941,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "X02",
+    "output": {
+      "counted": 3588094771,
+      "family": 195469926,
+      "other": 53220552,
+      "gap": 3339404293,
+      "flaggedGap": 3183696160,
+      "partial": false,
+      "first": "owner_conflict",
+      "sources": [
+        "E62f89",
+        "E70a2f"
+      ],
+      "topSender": "Ad85a9",
+      "topGap": 1447400448,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "X03",
+    "output": {
+      "counted": 2557554749,
+      "family": 1025279609,
+      "other": 492508565,
+      "gap": 1039766575,
+      "flaggedGap": 683935677,
+      "partial": false,
+      "first": "relationship_conflict",
+      "sources": [
+        "E42155",
+        "E53c3f"
+      ],
+      "topSender": "Ae71ca",
+      "topGap": 519883287,
+      "unpriced": [
+        "T700d9"
+      ]
+    }
+  },
+  {
+    "id": "X04",
+    "output": {
+      "counted": 1108910743,
+      "family": 326941181,
+      "other": 71490198,
+      "gap": 710479364,
+      "flaggedGap": 465494575,
+      "partial": false,
+      "first": "missing_flag",
+      "sources": [
+        "/flaggedIds/3",
+        "/flaggedIds/8"
+      ],
+      "topSender": "Aa1ab53",
+      "topGap": 355239682,
+      "unpriced": [
+        "T7009b",
+        "T7c9a9",
+        "Tdef1b",
+        "Tf5120"
+      ]
+    }
+  },
+  {
+    "id": "X05",
+    "output": {
+      "counted": 2223905950,
+      "family": 76088139,
+      "other": 832983776,
+      "gap": 1314834035,
+      "flaggedGap": 853779021,
+      "partial": true,
+      "first": "conflicting_duplicate",
+      "sources": [
+        "C81495",
+        "Cadc91"
+      ],
+      "topSender": "AZc3d5e",
+      "topGap": 625504422,
+      "unpriced": [
+        "T55656"
+      ]
+    }
+  },
+  {
+    "id": "X06",
+    "output": {
+      "counted": 4284447350,
+      "family": 867312489,
+      "other": 45253624,
+      "gap": 3371881237,
+      "flaggedGap": 3301028386,
+      "partial": false,
+      "first": "owner_conflict",
+      "sources": [
+        "E212ab",
+        "E83246",
+        "Ea5858"
+      ],
+      "topSender": "Ace3e6",
+      "topGap": 1666067988,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "X07",
+    "output": {
+      "counted": 1505868574,
+      "family": 219301122,
+      "other": 34645629,
+      "gap": 1251921823,
+      "flaggedGap": 1251798569,
+      "partial": true,
+      "first": "conflicting_duplicate",
+      "sources": [
+        "C5511c",
+        "C68ecc",
+        "C9c744",
+        "Ca2f91",
+        "Cbd61b"
+      ],
+      "topSender": "Aebfee",
+      "topGap": 979485965,
+      "unpriced": [
+        "T0abb7",
+        "T1d5d1",
+        "T384a2",
+        "T5a217",
+        "Tca94f",
+        "Tfef59"
+      ]
+    }
+  },
+  {
+    "id": "X08",
+    "output": {
+      "counted": 2023791909,
+      "family": 2023791909,
+      "other": 0,
+      "gap": 0,
+      "flaggedGap": 0,
+      "partial": false,
+      "first": "review",
+      "sources": [
+        "/caseId"
+      ],
+      "topSender": null,
+      "topGap": 0,
+      "unpriced": []
+    }
+  },
+  {
+    "id": "X09",
+    "output": {
+      "counted": 2663553867,
+      "family": 210825262,
+      "other": 488076685,
+      "gap": 1964651920,
+      "flaggedGap": 1537110019,
+      "partial": false,
+      "first": "missing_flag",
+      "sources": [
+        "/flaggedIds/2"
+      ],
+      "topSender": "A804b8",
+      "topGap": 770907855,
+      "unpriced": [
+        "Tfabf6",
+        "T20976"
+      ]
+    }
+  },
+  {
+    "id": "X10",
+    "output": {
+      "counted": 2268207334,
+      "family": 404153159,
+      "other": 745396979,
+      "gap": 1118657196,
+      "flaggedGap": 652550031,
+      "partial": false,
+      "first": "missing_relationship",
+      "sources": [
+        "C0d9b2",
+        "C39897",
+        "C4beac",
+        "C61968",
+        "C79421",
+        "C91699",
+        "C9f29c",
+        "Ca5a8b",
+        "Ccbede",
+        "Cda8be",
+        "E0e157",
+        "E2064a",
+        "E62a61",
+        "E69bae",
+        "E8e2ad",
+        "Ee1471",
+        "Eff43b"
+      ],
+      "topSender": "A922f0",
+      "topGap": 372885732,
+      "unpriced": [
+        "T37777"
+      ]
+    }
+  }
+]
