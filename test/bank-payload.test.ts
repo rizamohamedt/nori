@@ -60,6 +60,9 @@ test('dense evidence responses expose every verdict and all supported actions wi
   const { evidence, proposal, report } = inspect(packet);
   assert.ok(size(evidence) <= 8192);
   assert.ok(evidence && 'byVerdict' in evidence && evidence.byVerdict);
+  assert.equal(evidence.triage.gapPaise, 5050);
+  assert.equal(evidence.triage.largestGap?.senderId, id(99, 'S'));
+  assert.deepEqual(JSON.parse(JSON.stringify(evidence)), evidence);
   assert.deepEqual(evidence.byVerdict, [{ verdict: 'missing_relationship', count: 100, paise: 5050,
     firstTransaction: id(0, 'T'), firstCredit: id(0, 'C') }]);
   assert.deepEqual(evidence.actions.map(a => a.id), report.actions.map(a => a.id));

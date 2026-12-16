@@ -177,6 +177,34 @@ function unusedCoverage(packet: Packet, report: Report) {
   });
 }
 
+// A documented "other" relationship needs separate review, but has no
+// missing link. Count agreed copies once and preserve all of their citations.
+export function evidenceTriage(packet: Packet, report: Report) {
+  const sum = (rows: Transfer[]) => rows.reduce((n, t) => n + t.paise, 0);
+  const otherPaise = sum(report.transfers.filter(t => t.verdict === 'other'));
+  const gaps = report.transfers.filter(t => t.verdict !== 'family' && t.verdict !== 'other');
+  const senders = [...Map.groupBy(gaps, t => t.senderId)].map(([senderId, rows]) => ({
+    senderId, gapPaise: sum(rows), flaggedGapPaise: sum(rows.filter(t => t.flagged)),
+    transactionIds: rows.map(t => t.transactionId), creditIds: rows.flatMap(t => t.creditIds),
+  })).sort((a, b) => b.gapPaise - a.gapPaise || b.flaggedGapPaise - a.flaggedGapPaise ||
+    compare(a.senderId, b.senderId));
+  const gapPaise = senders.reduce((n, s) => n + s.gapPaise, 0);
+  const flaggedGapPaise = senders.reduce((n, s) => n + s.flaggedGapPaise, 0);
+  if (gapPaise + otherPaise !== report.unattributedPaise ||
+      report.familyPaise + report.unattributedPaise !== report.ledgerPaise) {
+    throw new Error('Sender work does not reconcile to the review.');
+  }
+  const pointers = new Map(packet.flaggedIds.map((id, i) => [id, '/flaggedIds/' + i]));
+  // A scope exception may share a transaction ID with a counted booking.
+  // Preserve the particular excluded copies, with no guessed sender or value.
+  const unpriced = [
+    ...report.exclusions, ...report.missingFlags.map(transactionId => ({
+      transactionId, reason: 'missing_flag', creditIds: [] as string[],
+    })),
+  ].map(issue => ({ ...issue, flagPointer: pointers.get(issue.transactionId) ?? null }));
+  return { gapPaise, flaggedGapPaise, otherPaise, senders, unpriced };
+}
+
 // Analytics project the validated case report. They never reclassify a transfer.
 export function analyze(packet: Packet, report: Report) {
   const { transfers } = report;
@@ -189,7 +217,7 @@ export function analyze(packet: Packet, report: Report) {
     }
   }
   return {
-    checks, flagged, unflagged,
+    checks, flagged, unflagged, triage: evidenceTriage(packet, report),
     flags: flagCoverage(packet, report),
     senders: senderExposure(report),
     days: dailyActivity(transfers),

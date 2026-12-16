@@ -16,7 +16,7 @@ const $ = selector => globalThis.document?.querySelector(selector)
 const inspector = $('#inspector')
 const choices = { ordinary:'Ordinary', decoy:'Same name', conflict:'Conflicting rows' }
 const verdicts = {
-  family:'Family link', other:'Other relationship', missing_owner:'Owner missing',
+  family:'Family link', other:'Documented other relationship', missing_owner:'Owner missing',
   owner_conflict:'Ownership conflict', missing_relationship:'Relationship missing',
   relationship_conflict:'Relationship conflict'
 }
@@ -41,6 +41,7 @@ const money = value => format.format(value / 100)
 const delta = amount => (amount > 0 ? '+' : '') + money(amount)
 const unique = ids => [...new Set(ids)]
 const linked = t => t.verdict === 'family'
+const hasGap = t => !linked(t) && t.verdict !== 'other'
 const rowsFor = t => [...t.creditIds, ...t.ownerIds, ...t.relationshipIds, ...t.assertionIds]
 const parse = raw => { try { return JSON.parse(raw.replace(/^\uFEFF/, '')) } catch { return null } }
 const limit = 128 * 1024
@@ -324,7 +325,7 @@ function refs(ids) {
 function namesFor(data,transfer) {
   return unique(data.packet.credits.filter(row=>transfer.creditIds.includes(row.rowId)).map(row=>row.displayName).filter(Boolean))
 }
-function totals(report) {
+export function totals(report,triage) {
   const {ledgerPaise,familyPaise,unattributedPaise,partial} = report
   const ratio = ledgerPaise ? 100 * familyPaise / ledgerPaise : 0
   return html`<div class="totals">
@@ -339,7 +340,12 @@ function totals(report) {
     </svg>
     <div class="key">
       <span>Documented family<b>${money(familyPaise)}</b></span>
-      <span>Other or unverified<b>${money(unattributedPaise)}</b></span>
+      <span>Other or unverified<b>${money(unattributedPaise)}</b>
+        ${triage && unattributedPaise ? html`
+          <small>Documented other · ${money(triage.otherPaise)}</small>
+          <small>Evidence gaps · ${money(triage.gapPaise)}</small>
+          ${triage.gapPaise ? html`<small>Flagged within gaps · ${money(triage.flaggedGapPaise)}</small>` : ''}` : ''}
+      </span>
     </div>
   </div>`
 }
@@ -474,7 +480,9 @@ export function transferSelection(report,{flagOnly,filter,query}) {
   let paise = 0
   report.transfers.forEach((t,index)=>{
     if (flagOnly && !t.flagged) return
-    if (filter && (filter==='remainder' ? linked(t) : filter!==t.verdict)) return
+    if (filter==='gap') {
+      if (!hasGap(t)) return
+    } else if (filter && (filter==='remainder' ? linked(t) : filter!==t.verdict)) return
     if (term && ![t.transactionId,t.senderId,t.personId,t.date,...rowsFor(t)].some(v=>v?.includes(term))) return
     indexes.add(index)
     paise += t.paise
@@ -493,7 +501,7 @@ function filterLedger(c) {
 
 function ledger(c) {
   const {report} = c.data
-  const options = {'':'All results',remainder:'Other or unverified', ...verdicts}
+  const options = {'':'All results',gap:'Evidence gaps only',remainder:'Other or unverified', ...verdicts}
   return html`<section class="block timeline">
     <div class="bar"><h3>Counted transfers</h3>
       <label><input type="checkbox" data-flag ${c.flagOnly?'checked':''}> Flagged only</label></div>
@@ -509,7 +517,7 @@ function ledger(c) {
         <span class="date"><b>${t.flagged?'⚑ ':''}${t.transactionId}</b><small>${t.date}</small></span>
         <span><b>${t.senderId}</b><small>${namesFor(c.data,t).join(', ') || 'No display name'}</small></span>
         <span class="amount"><b>${money(t.paise)}</b>
-          <small class="${linked(t)?'ok':'warn'}">${t.role && linked(t) ? t.role : verdicts[t.verdict]}</small>
+          <small class="${linked(t)?'ok':hasGap(t)?'warn':''}">${t.role && linked(t) ? t.role : verdicts[t.verdict]}</small>
         </span><span aria-hidden="true">›</span>
         <small class="lineage">${t.creditIds.join(', ')} → ${t.ownerIds.join(', ') || 'No owner'} → ${t.relationshipIds.join(', ') || 'No link'}${t.assertionIds.length?' · Assertion '+t.assertionIds.join(', '):''}</small>
       </button>`)}
@@ -708,9 +716,19 @@ export function scopePanel({analysis:a}) {
   </section>`)}`
 }
 
-export function senderPanel({analysis:{senders,collisions}}) {
+export function senderPanel({analysis:{senders,collisions,triage}}) {
   if (!senders.length) return html`<p>No sender accounts with counted credits.</p>`
   return html`
+    ${triage?.senders.length ? html`<section class="record">
+      <h3>Evidence gaps by sender · ${money(triage.gapPaise)}</h3>
+      <p>Largest gaps first. Only counted transfers with missing or conflicting ownership or relationship records appear here.</p>
+      ${triage.senders.map(s=>html`<details>
+        <summary>${s.senderId} · ${money(s.gapPaise)} · Flagged ${money(s.flaggedGapPaise)}</summary>
+        <small>Transfers · ${s.transactionIds.join(', ')}</small>
+        ${refs(s.creditIds)}
+      </details>`)}
+    </section>
+    <h3>All counted senders</h3>` : ''}
     <p>Shares use the counted total. Percentages are rounded to two decimals and can hide very small credits. Verify amounts against the cited rows.</p>
     ${collisions.map(c=>html`<section class="record">
       <h3 class="warn">Shared display name · <bdi>${c.displayName}</bdi></h3>
@@ -734,16 +752,28 @@ export function senderPanel({analysis:{senders,collisions}}) {
     </section>`)}`
 }
 
-export function requestsPanel({analysis:{requests},report}) {
-  return html`<p>Read-only checklist for the analyst. Follow-ups apply to the listed records and dates. Nothing is sent to the customer.</p>
-    ${report.actions.map(action=>{
+function unpricedTasks(action,triage) {
+  const tasks = triage?.unpriced.filter(t=>action.id==='scope'
+    ? t.reason==='wrong_recipient' || t.reason==='outside_period'
+    : t.reason===action.id)
+  if (!tasks?.length) return refs(action.sources)
+  return html`<small>Outside the counted total · No amount assigned</small>
+    ${action.id==='scope' ? html`<small>Only the cited credit rows are excluded. Other rows can share the same transfer ID.</small>` : ''}
+    ${tasks.map(t=>html`<p><b>${t.transactionId} · ${t.reason==='missing_flag'?'Missing flagged ID':exclusionLabels[t.reason]}</b></p>
+      ${refs(t.flagPointer ? [...t.creditIds,t.flagPointer] : t.creditIds)}`)}`
+}
+
+export function requestsPanel({analysis:{requests,triage},report}) {
+  return html`<p>The first action follows the review rules, regardless of amount. Nothing is sent to the customer.</p>
+    ${report.actions.map((action,index)=>{
       const rows = requests.filter(item=>item.reason===action.id)
       return html`<section class="record">
+        <div class="kicker">${index?'Follow-up '+(index+1):'First priority'}</div>
         <h3>${action.text}</h3>
         ${rows.length ? rows.map(row=>html`
           <p><b>${row.senderId}${row.personId ? ' · '+row.personId:''} · ${money(row.paise)}</b></p>
           <small>${verdicts[row.reason]} · ${row.dates.join(', ')}</small>
-          ${refs(row.sources)}`) : refs(action.sources)}
+          ${refs(row.sources)}`) : unpricedTasks(action,triage)}
       </section>`
     })}`
 }
@@ -815,9 +845,9 @@ function followUp({report,preview}) {
   const top = preview?.action || report.actions[0]
   const rest = report.actions.filter(item=>item.id!==top?.id)
   return top ? html`<div class="next">
-      <div class="kicker">${preview?'Proposed follow-up':'Suggested follow-up'}</div>
+      <div class="kicker">${preview?'Proposed follow-up':'Suggested follow-up'}${rest.length && top.id===report.actions[0].id ? ' · First priority' : ''}</div>
       <p>${top.text}</p>${refs(top.sources)}
-      ${rest.length?html`<details><summary>More actions</summary>${rest.map(item=>html`<p>${item.text}</p>${refs(item.sources)}`)}</details>`:''}
+      ${rest.length?html`<details><summary>More actions · ${rest.length}</summary>${rest.map(item=>html`<p>${item.text}</p>${refs(item.sources)}`)}</details>`:''}
     </div>`:''
 }
 
@@ -838,7 +868,7 @@ function outcome(c) {
       <p>${packet.from} to ${packet.to} · ${packet.recipientId} / ${packet.recipientPersonId}</p>
       <small>Flagged · ${packet.flaggedIds.join(', ')}</small>
     </div>
-    ${totals(report)}
+    ${totals(report,c.data.analysis?.triage)}
     ${followUp(c.data)}
     ${report.partial || report.missingFlags.length ? extras(c.data):''}
     ${analysisMenu(c.data)}
@@ -1016,7 +1046,7 @@ function open(title, content) {
 function inspectMath(c) {
   const report = c.data.report
   open('Case '+c.slot+' · Calculation',html`
-    ${totals(report)}
+    ${totals(report,c.data.analysis?.triage)}
     <p>Sum one amount per counted transaction ID. The family subtotal requires both dated links. Subtract it from the ledger for the remainder. Conflicting duplicates are withheld.</p>
     <div class="trace">
       <p>Credited · ${report.transfers.map(t=>t.transactionId).join(' + ')||'∅'} = ${money(report.ledgerPaise)}</p>

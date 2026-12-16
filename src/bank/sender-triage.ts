@@ -35,27 +35,15 @@ export function senderTriage(source: string) {
     ...detail(t.transactionId, t.verdict, [...t.creditIds, ...t.ownerIds, ...t.relationshipIds]),
   }));
   const other = bookings.filter(t => t.reason === 'other');
-  const gaps = bookings.filter(t => t.reason !== 'other');
-  const groups = Map.groupBy(gaps, t => t.senderId);
-  const senders = [...groups].map(([senderId, rows]) => ({
-    senderId, gapPaise: sum(rows), flaggedGapPaise: sum(rows.filter(t => t.flagPointer)), bookings: rows,
-  })).sort((a, b) => b.gapPaise - a.gapPaise || b.flaggedGapPaise - a.flaggedGapPaise ||
-    (a.senderId < b.senderId ? -1 : a.senderId > b.senderId ? 1 : 0));
-
-  const gapPaise = senders.reduce((n, sender) => n + sender.gapPaise, 0);
-  const flaggedGapPaise = senders.reduce((n, sender) => n + sender.flaggedGapPaise, 0);
-  const otherPaise = sum(other);
-  if (gapPaise + otherPaise !== report.unattributedPaise ||
-      flaggedGapPaise + sum(other.filter(t => t.flagPointer)) !== analysis.flagged.unattributedPaise) {
+  const { gapPaise, flaggedGapPaise, otherPaise } = analysis.triage;
+  const byId = new Map(bookings.map(row => [row.transactionId, row]));
+  const senders = analysis.triage.senders.map(({ senderId, gapPaise, flaggedGapPaise, transactionIds }) => ({
+    senderId, gapPaise, flaggedGapPaise, bookings: transactionIds.map(id => byId.get(id)!),
+  }));
+  if (flaggedGapPaise + sum(other.filter(t => t.flagPointer)) !== analysis.flagged.unattributedPaise) {
     throw new Error('Sender work does not reconcile to the review.');
   }
-
-  // A withheld group may even disagree on sender. Never attach an amount
-  // or an account to these tasks, including when the ranked queue is empty.
-  const unpriced = [
-    ...report.exclusions.map(e => detail(e.transactionId, e.reason, e.creditIds)),
-    ...report.missingFlags.map(id => detail(id, 'missing_flag', [])),
-  ];
+  const unpriced = analysis.triage.unpriced.map(e => detail(e.transactionId, e.reason, e.creditIds));
   return {
     inputDigest: createHash('sha256').update(source).digest('hex'),
     partial: report.partial, priority: report.actions[0].id,

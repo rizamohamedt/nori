@@ -58,6 +58,19 @@ function approvedTrace(t: TestContext) {
   return { events, snapshot };
 }
 
+test('a changed or absent sender breakdown cannot confirm the native vote', t => {
+  const { events, snapshot } = approvedTrace(t);
+  const response = events.find(e => e.tool_call_id === 'inspect_evidence');
+  const data = JSON.parse(response.content);
+  assert.equal(data.triage.largestGap.senderId, 'AC2');
+  data.triage.largestGap.paise++;
+  response.content = JSON.stringify(data);
+  assert.equal(bankTrace(events, snapshot).decision, null);
+  delete data.triage;
+  response.content = JSON.stringify(data);
+  assert.equal(bankTrace(events, snapshot).decision, null);
+});
+
 test('trace binds exact evidence, proposal, connector, native vote and readback', t => {
   const { events, snapshot } = approvedTrace(t);
   assert.deepEqual(bankTrace(events, snapshot), { decision: 'allow', verification: 'Approved report and receipt match' });

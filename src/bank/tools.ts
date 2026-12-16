@@ -1,11 +1,12 @@
 import { ToolError } from '../tools.js';
+import { evidenceTriage } from './analysis.ts';
 import type { BankStore, Snapshot } from './store.ts';
 
 export const instruction = 'Review the loaded case. Account for all supplied records, verify the flagged transfers against their evidence, and prepare a cited case report. Preview the report, request approval once to file it in the mock register, and verify the receipt if approved.';
 
 const specs = [
   ['inspect_case', 'Read the scoped ledger, alert coverage, excluded records and totals in paise.'],
-  ['inspect_evidence', 'Check dated links for all senders. Returns supported follow-ups in priority order.'],
+  ['inspect_evidence', 'Check dated links, documented other amounts and gaps by sender. Use the ordered actions for the filing priority.'],
   ['preview_report', 'Prepare the cited report using the first supported action ID.', 'actionId'],
   ['submit_case_report', 'Request native approval once to file exactly the previewed mock report.', 'proposalId'],
   ['read_receipt', 'Check filing state and read the canonical cited reviewText.'],
@@ -63,6 +64,14 @@ export function inspectCase(s: Snapshot) {
 }
 
 export function inspectEvidence({ packet, report }: Snapshot) {
+  const { otherPaise, gapPaise, flaggedGapPaise, senders, unpriced } = evidenceTriage(packet, report);
+  const top = senders[0];
+  const triage = {
+    otherPaise, gapPaise, flaggedGapPaise, senderCount: senders.length,
+    largestGap: top ? { senderId: top.senderId, paise: top.gapPaise,
+      creditCount: top.creditIds.length, firstCredits: top.creditIds.slice(0, 3) } : null,
+    unpricedTasks: unpriced.length,
+  };
   // Reuse common paths so one sender with many credits need not repeat every citation.
   const paths = new Map<string, number>();
   const links = report.transfers.map(t => {
@@ -74,13 +83,13 @@ export function inspectEvidence({ packet, report }: Snapshot) {
     links, columns: ['verdict', 'personId', 'role', 'ownership', 'relationship', 'assertionOnly'],
     paths: Array.from(paths.keys(), path => JSON.parse(path)),
     evidenceRows: packet.evidence.map((e, i) => [e.rowId, '/evidence/' + i, e.from, e.to]),
-    unusedEvidenceIds: report.unusedEvidenceIds, actions: report.actions,
+    unusedEvidenceIds: report.unusedEvidenceIds, actions: report.actions, triage,
   };
   if (Buffer.byteLength(JSON.stringify(evidence)) <= 8192) return evidence;
   const outcomes = Map.groupBy(report.transfers, t => t.verdict);
   return {
     detail: 'Summary only. Use the full dated evidence paths and action sources in the case desk.',
-    sources: ['/credits', '/evidence'], evidenceCount: packet.evidence.length,
+    sources: ['/credits', '/evidence'], evidenceCount: packet.evidence.length, triage,
     unusedEvidenceCount: report.unusedEvidenceIds.length,
     byVerdict: [...outcomes].map(([verdict, rows]) => ({
       verdict, count: rows.length, paise: rows.reduce((sum, row) => sum + row.paise, 0),
@@ -98,11 +107,18 @@ export function reviewText(s: Snapshot) {
   const cite = (ids: string[]) => ids.length <= 6 ? ids.join(', ') : ids.slice(0, 6).join(', ') + ', see full report';
   const rows = r.transfers.flatMap(t => t.creditIds);
   const evidence = new Set(r.transfers.filter(t => t.verdict === 'family').flatMap(t => [...t.ownerIds, ...t.relationshipIds]));
+  const { otherPaise, gapPaise, flaggedGapPaise, senders } = evidenceTriage(s.packet, r);
+  const top = senders[0];
+  const otherLinks = new Set(r.transfers.filter(t => t.verdict === 'other').flatMap(t => t.relationshipIds));
   return [
     'Counted' + (r.partial ? ' (partial)' : '') + ' ' + r.ledgerPaise + ' paise [' + (cite(rows) || '/credits') + '].',
     'Documented family ' + r.familyPaise + ' paise. Without that link ' + r.unattributedPaise +
       ' paise [' + (cite([...evidence]) || '/evidence') + ', /credits].',
-    ...(r.missingFlags.length ? ['Missing flags [' + cite(r.missingFlags) + '].'] : []),
+    ...(otherPaise ? ['Documented other ' + otherPaise + ' paise [' + cite([...otherLinks]) + '].'] : []),
+    ...(top ? ['Evidence gaps ' + gapPaise + ' paise including ' + flaggedGapPaise +
+      ' flagged. Largest gap ' + top.senderId + ' ' + top.gapPaise + ' paise [' + cite(top.creditIds) + '].'] : []),
+    ...(r.missingFlags.length ? ['Missing flags [' +
+      cite(r.missingFlags.map(id => id + ' /flaggedIds/' + s.packet.flaggedIds.indexOf(id))) + '].'] : []),
     ...(r.exclusions.length ? ['Excluded [' + cite(r.exclusions.flatMap(x => x.creditIds)) + '].'] : []),
     action.text + ' [' + cite(action.sources) + ']',
     'Origin of funds unverified. Alert remains open.',
