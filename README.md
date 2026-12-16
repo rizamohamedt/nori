@@ -1,8 +1,10 @@
 [![Nori](docs/images/nori-banner.jpg)](https://rizamohamedt.github.io/nori/)
 
-**[Open the Nori website](https://rizamohamedt.github.io/nori/)** · [Run the live TrueForge demo locally](#run-the-live-demo)
+**[Try the interactive Nori demo](https://rizamohamedt.github.io/nori/review/)** · [Website](https://rizamohamedt.github.io/nori/) · [Run TrueForge locally](#run-the-live-demo)
 
-Start with **Same name**. Compare the sender accounts on T3 and T4. The public website uses synthetic examples and runs in your browser. It has no live agent. Any decisions and receipts there are simulated.
+Start with **Same name**. Compare T3 and T4, open **Review report** and choose **Deny**. Go back to the case, select **Add proof**, then review the new proposal, approve it and verify its receipt.
+
+The demo runs on synthetic records in your browser. Decisions and receipts are simulated. There is no live agent, payment or external filing.
 
 **We’re building “Palantir for financial systems, and much more.”**
 
