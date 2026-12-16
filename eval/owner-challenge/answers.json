@@ -1,0 +1,423 @@
+{
+  "suite": "e8996085470159d7b055132bf5f5804c9e7bccca0886932e56978c4a4bd8e8d2",
+  "answers": [
+    {
+      "id": "X01",
+      "expected": {
+        "counted": 2159701494,
+        "family": 87821962,
+        "other": 811667948,
+        "gap": 1260211584,
+        "flaggedGap": 927603803,
+        "partial": false,
+        "first": "missing_owner",
+        "sources": [
+          "C8ec66"
+        ],
+        "topSender": "A17a35",
+        "topGap": 499222941,
+        "unpriced": [],
+        "ownerGap": 9392029,
+        "relationshipGap": 1250819555,
+        "topPerson": "Pa900c",
+        "personGap": 751596614,
+        "personFlaggedGap": 418988833,
+        "personAccounts": [
+          "A75239",
+          "Ae9aeb"
+        ],
+        "personTransfers": [
+          "Tafadf",
+          "Tbbb21",
+          "Tf052b",
+          "Tf251d"
+        ],
+        "personSources": [
+          "C253a3",
+          "C39153",
+          "C757c0",
+          "C80fc2",
+          "Cc2f9d",
+          "E87e41",
+          "Edea83"
+        ]
+      }
+    },
+    {
+      "id": "X02",
+      "expected": {
+        "counted": 3588094771,
+        "family": 195469926,
+        "other": 53220552,
+        "gap": 3339404293,
+        "flaggedGap": 3183696160,
+        "partial": false,
+        "first": "owner_conflict",
+        "sources": [
+          "E62f89",
+          "E70a2f"
+        ],
+        "topSender": "Ad85a9",
+        "topGap": 1447400448,
+        "unpriced": [],
+        "ownerGap": 954714183,
+        "relationshipGap": 2384690110,
+        "topPerson": "P33fb8",
+        "personGap": 1253581408,
+        "personFlaggedGap": 1253581408,
+        "personAccounts": [
+          "Ad85a9"
+        ],
+        "personTransfers": [
+          "Ta76b7",
+          "Ta8307"
+        ],
+        "personSources": [
+          "C6f6be",
+          "Cb84da",
+          "E6e98f",
+          "Efe923"
+        ]
+      }
+    },
+    {
+      "id": "X03",
+      "expected": {
+        "counted": 2557554749,
+        "family": 1025279609,
+        "other": 492508565,
+        "gap": 1039766575,
+        "flaggedGap": 683935677,
+        "partial": false,
+        "first": "relationship_conflict",
+        "sources": [
+          "E42155",
+          "E53c3f"
+        ],
+        "topSender": "Ae71ca",
+        "topGap": 519883287,
+        "unpriced": [
+          "T700d9"
+        ],
+        "ownerGap": 0,
+        "relationshipGap": 1039766575,
+        "topPerson": "Pe36a1",
+        "personGap": 519883288,
+        "personFlaggedGap": 164052390,
+        "personAccounts": [
+          "A185a9",
+          "Ab3acd"
+        ],
+        "personTransfers": [
+          "T46143",
+          "Tadfa6",
+          "Tbc94f"
+        ],
+        "personSources": [
+          "Cb3c94",
+          "Cdf30c",
+          "Cfac61",
+          "E303f9",
+          "E42b0f"
+        ]
+      }
+    },
+    {
+      "id": "X04",
+      "expected": {
+        "counted": 1108910743,
+        "family": 326941181,
+        "other": 71490198,
+        "gap": 710479364,
+        "flaggedGap": 465494575,
+        "partial": false,
+        "first": "missing_flag",
+        "sources": [
+          "/flaggedIds/3",
+          "/flaggedIds/8"
+        ],
+        "topSender": "Aa1ab53",
+        "topGap": 355239682,
+        "unpriced": [
+          "T7009b",
+          "T7c9a9",
+          "Tdef1b",
+          "Tf5120"
+        ],
+        "ownerGap": 0,
+        "relationshipGap": 710479364,
+        "topPerson": "Pacc5a7",
+        "personGap": 355239682,
+        "personFlaggedGap": 232747288,
+        "personAccounts": [
+          "A2e861",
+          "AZf6d6f"
+        ],
+        "personTransfers": [
+          "T2dfe5",
+          "T5c6cc",
+          "T6e64a",
+          "Tb9d5c"
+        ],
+        "personSources": [
+          "C0d500",
+          "C175ad",
+          "C7a1fb",
+          "C83b7d",
+          "Cbeb3f",
+          "E7aff5",
+          "Ed8b11",
+          "Eec77a",
+          "Efcdfc"
+        ]
+      }
+    },
+    {
+      "id": "X05",
+      "expected": {
+        "counted": 2223905950,
+        "family": 76088139,
+        "other": 832983776,
+        "gap": 1314834035,
+        "flaggedGap": 853779021,
+        "partial": true,
+        "first": "conflicting_duplicate",
+        "sources": [
+          "C81495",
+          "Cadc91"
+        ],
+        "topSender": "AZc3d5e",
+        "topGap": 625504422,
+        "unpriced": [
+          "T55656"
+        ],
+        "ownerGap": 0,
+        "relationshipGap": 1314834035,
+        "topPerson": "PZ22b8d",
+        "personGap": 625504422,
+        "personFlaggedGap": 394976915,
+        "personAccounts": [
+          "Aaa8dc3"
+        ],
+        "personTransfers": [
+          "T5d198",
+          "T7f686",
+          "Te522c"
+        ],
+        "personSources": [
+          "C1f2ca",
+          "C641e2",
+          "Cd60a4",
+          "Ecea2b"
+        ]
+      }
+    },
+    {
+      "id": "X06",
+      "expected": {
+        "counted": 4284447350,
+        "family": 867312489,
+        "other": 45253624,
+        "gap": 3371881237,
+        "flaggedGap": 3301028386,
+        "partial": false,
+        "first": "owner_conflict",
+        "sources": [
+          "E212ab",
+          "E83246",
+          "Ea5858"
+        ],
+        "topSender": "Ace3e6",
+        "topGap": 1666067988,
+        "unpriced": [],
+        "ownerGap": 2089061576,
+        "relationshipGap": 1282819661,
+        "topPerson": "P6b4f0",
+        "personGap": 974576026,
+        "personFlaggedGap": 937842613,
+        "personAccounts": [
+          "A73324",
+          "Aa8945"
+        ],
+        "personTransfers": [
+          "T37d23",
+          "T6a074",
+          "Tfca1e"
+        ],
+        "personSources": [
+          "C11dd8",
+          "C42774",
+          "Cd71f2",
+          "E09790",
+          "E0fb46",
+          "E2a5a6",
+          "E4497e",
+          "Eed124"
+        ]
+      }
+    },
+    {
+      "id": "X07",
+      "expected": {
+        "counted": 1505868574,
+        "family": 219301122,
+        "other": 34645629,
+        "gap": 1251921823,
+        "flaggedGap": 1251798569,
+        "partial": true,
+        "first": "conflicting_duplicate",
+        "sources": [
+          "C5511c",
+          "C68ecc",
+          "C9c744",
+          "Ca2f91",
+          "Cbd61b"
+        ],
+        "topSender": "Aebfee",
+        "topGap": 979485965,
+        "unpriced": [
+          "T0abb7",
+          "T1d5d1",
+          "T384a2",
+          "T5a217",
+          "Tca94f",
+          "Tfef59"
+        ],
+        "ownerGap": 123254,
+        "relationshipGap": 1251798569,
+        "topPerson": "P27743",
+        "personGap": 979485965,
+        "personFlaggedGap": 979485965,
+        "personAccounts": [
+          "Aebfee"
+        ],
+        "personTransfers": [
+          "Te70f1"
+        ],
+        "personSources": [
+          "Ca664c",
+          "E54130"
+        ]
+      }
+    },
+    {
+      "id": "X08",
+      "expected": {
+        "counted": 2023791909,
+        "family": 2023791909,
+        "other": 0,
+        "gap": 0,
+        "flaggedGap": 0,
+        "partial": false,
+        "first": "review",
+        "sources": [
+          "/caseId"
+        ],
+        "topSender": null,
+        "topGap": 0,
+        "unpriced": [],
+        "ownerGap": 0,
+        "relationshipGap": 0,
+        "topPerson": null,
+        "personGap": 0,
+        "personFlaggedGap": 0,
+        "personAccounts": [],
+        "personTransfers": [],
+        "personSources": []
+      }
+    },
+    {
+      "id": "X09",
+      "expected": {
+        "counted": 2663553867,
+        "family": 210825262,
+        "other": 488076685,
+        "gap": 1964651920,
+        "flaggedGap": 1537110019,
+        "partial": false,
+        "first": "missing_flag",
+        "sources": [
+          "/flaggedIds/2"
+        ],
+        "topSender": "A804b8",
+        "topGap": 770907855,
+        "unpriced": [
+          "T20976",
+          "Tfabf6"
+        ],
+        "ownerGap": 1964651920,
+        "relationshipGap": 0,
+        "topPerson": null,
+        "personGap": 0,
+        "personFlaggedGap": 0,
+        "personAccounts": [],
+        "personTransfers": [],
+        "personSources": []
+      }
+    },
+    {
+      "id": "X10",
+      "expected": {
+        "counted": 2268207334,
+        "family": 404153159,
+        "other": 745396979,
+        "gap": 1118657196,
+        "flaggedGap": 652550031,
+        "partial": false,
+        "first": "missing_relationship",
+        "sources": [
+          "C0d9b2",
+          "C39897",
+          "C4beac",
+          "C61968",
+          "C79421",
+          "C91699",
+          "C9f29c",
+          "Ca5a8b",
+          "Ccbede",
+          "Cda8be",
+          "E0e157",
+          "E2064a",
+          "E62a61",
+          "E69bae",
+          "E8e2ad",
+          "Ee1471",
+          "Eff43b"
+        ],
+        "topSender": "A922f0",
+        "topGap": 372885732,
+        "unpriced": [
+          "T37777"
+        ],
+        "ownerGap": 0,
+        "relationshipGap": 1118657196,
+        "topPerson": "P4db44",
+        "personGap": 466107165,
+        "personFlaggedGap": 279664299,
+        "personAccounts": [
+          "A84534",
+          "A922f0",
+          "Aa27ec"
+        ],
+        "personTransfers": [
+          "T2b1c7",
+          "T37777",
+          "T52895",
+          "T7b6ca",
+          "Ted48e"
+        ],
+        "personSources": [
+          "C0d9b2",
+          "C39897",
+          "C61968",
+          "C79421",
+          "Ca5a8b",
+          "Cda8be",
+          "E0e157",
+          "E62a61",
+          "E8e2ad"
+        ]
+      }
+    }
+  ]
+}
