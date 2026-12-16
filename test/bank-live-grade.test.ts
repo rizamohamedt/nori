@@ -84,3 +84,21 @@ test('repeated live results retain every failed run and treat missing timings as
   assert.equal(failed.measured, 2);
   assert.equal(failed.underThreeMinutes, null);
 });
+
+test('a denied observation must bind its proposed report and have no filing identifiers', async () => {
+  const original = observation('decoy', 'deny');
+  for (const change of [
+    (run: Run) => { run.preview!.reportDigest = '0'.repeat(64); },
+    (run: Run) => { run.preview!.proposalId = ''; },
+    (run: Run) => { Object.assign(run.receipt, { reportId: randomUUID() }); },
+    (run: Run) => { run.preview!.action.text = run.report.actions[0].text = 'Changed after preview'; },
+  ]) {
+    const run = structuredClone(original);
+    change(run);
+    assert.equal(gradeLive('decoy', 'deny', run).pass, false);
+  }
+  const [item] = parseRuns('decoy deny ' + original.handle);
+  const grade = await observe(item, async () => Response.json({ ...original, exportDigest: 'a'.repeat(64) }));
+  assert.equal(grade.pass, false);
+  assert.ok(grade.issues.includes('unexpected filing digest'));
+});

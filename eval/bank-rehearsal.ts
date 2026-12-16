@@ -2,6 +2,7 @@
 // Example: node eval/bank-rehearsal.ts compound > compound.json
 import { cases, type Expected } from './bank-cases.ts'
 import { examples, period } from './bank-fixtures.ts'
+import { checks, fixture as transferFixture } from './transfer-checks/fixtures.ts'
 
 type Fixture = { source: string; expected: Expected }
 const aliases = new Map([
@@ -9,7 +10,8 @@ const aliases = new Map([
   ['owners', 'competing owner on last day'], ['missing', 'missing flagged ID'],
   ['expired', 'expired relationship'],
 ])
-export const sampleNames = [...aliases.keys(), 'compound', 'limit']
+const challenges = checks.filter(item => !('reject' in item.expected))
+export const sampleNames = [...aliases.keys(), 'compound', 'limit', ...challenges.map(item => item.id)]
 
 function compound(): Fixture {
   const packet = examples().conflict
@@ -66,6 +68,8 @@ function atLimit(): Fixture {
 export function rehearsalCase(name: string): Fixture {
   if (name === 'compound') return compound()
   if (name === 'limit') return atLimit()
+  const challenge = challenges.find(item => item.id === name)
+  if (challenge) return transferFixture(challenge)
   const fixture = cases().find(c => c.name === aliases.get(name))
   if (!fixture?.expected) throw new Error('Unknown sample. Choose ' + sampleNames.join(', '))
   return { source: fixture.source, expected: fixture.expected }

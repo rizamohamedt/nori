@@ -1,4 +1,5 @@
 import { stdin } from 'node:process';
+import { isDeepStrictEqual } from 'node:util';
 import { desk } from '../src/trueforge.js';
 import { gradeLive, type Decision, type Run } from './bank-live-grade.ts';
 import { verifyFiling } from '../src/bank/verify.ts';
@@ -35,13 +36,15 @@ export async function observe(item: Item, request: typeof fetch = fetch) {
     const state: Run & { exportDigest: string | null } = await (await read('observation')).json();
     if (state.handle !== handle) throw new Error('Observation mismatch.');
     const grade = gradeLive(name, decision, state);
+    if (!state.receipt.applied && state.exportDigest != null) grade.issues.push('unexpected filing digest');
+    if (grade.issues.length) grade.pass = false;
     if (state.receipt.applied) {
       const source = rehearsalCase(name).source;
       if (!state.exportDigest) throw new Error('Missing anchor.');
       const data = await (await read('filing.json')).text();
       const audit = verifyFiling(source, data, state.exportDigest);
       if (audit.mode !== 'trueforge' || audit.reportDigest !== state.receipt.reportDigest ||
-          JSON.parse(data).receipt.receiptId !== state.receipt.receiptId) throw new Error('Filing mismatch.');
+          !isDeepStrictEqual(JSON.parse(data).receipt, state.receipt)) throw new Error('Filing mismatch.');
     }
     const p = state.progress;
     const metric = (n?: number) => typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
