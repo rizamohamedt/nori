@@ -70,6 +70,25 @@ test('checks dated links even when equal-value transfers trade verdicts and all 
   rejects(r => { r.familyPaise--; r.unattributedPaise++; });
 });
 
+test('checks priority, action citations, contextual statements and unused rows independently of totals', () => {
+  const packet = parsePacket(source);
+  packet.credits.push({ ...packet.credits[3], rowId: 'C5', paise: 4000001 });
+  packet.flaggedIds.unshift('MISSING');
+  packet.evidence[0].to = '2026-12-09';
+  packet.evidence.push(
+    { rowId: 'A', type: 'assertion', transactionId: 'T3', claim: 'Parent', from: packet.from, to: packet.to },
+    { rowId: 'B', type: 'assertion', senderId: 'OTHER', claim: 'Parent', from: packet.from, to: packet.to },
+  );
+  const rejects = check(packet);
+  rejects(r => { r.actions.reverse(); });
+  rejects(r => { r.actions[0].sources = ['C1']; });
+  rejects(r => { r.actions[1].sources = ['/flaggedIds/1']; });
+  rejects(r => { r.actions.pop(); });
+  rejects(r => { r.transfers[2].assertionIds = ['B']; r.unusedEvidenceIds = ['A']; });
+  rejects(r => { r.unusedEvidenceIds = []; });
+  rejects(r => { r.actions[2].sources.push('A'); });
+});
+
 test('checks every paise total independently at the packet limits and with no bookings', () => {
   const packet = parsePacket(source);
   const [credit] = packet.credits;
