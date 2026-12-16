@@ -1,0 +1,71 @@
+{
+  "caseId": "CASE4714",
+  "recipientId": "AC9",
+  "recipientPersonId": "P9",
+  "from": "2026-12-01",
+  "to": "2026-12-15",
+  "alertReason": "Review the context for the flagged incoming credits.",
+  "flaggedIds": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "credits": [
+    {
+      "rowId": "C1",
+      "transactionId": "T1",
+      "date": "2026-12-01",
+      "senderId": "AC1",
+      "displayName": "River Linden",
+      "recipientId": "AC9",
+      "paise": 4000000
+    },
+    {
+      "rowId": "C2",
+      "transactionId": "T2",
+      "date": "2026-12-05",
+      "senderId": "AC1",
+      "displayName": "River Linden",
+      "recipientId": "AC9",
+      "paise": 4000000
+    },
+    {
+      "rowId": "C3",
+      "transactionId": "T3",
+      "date": "2026-12-10",
+      "senderId": "AC1",
+      "displayName": "River Linden",
+      "recipientId": "AC9",
+      "paise": 4000000
+    },
+    {
+      "rowId": "C4",
+      "transactionId": "T4",
+      "date": "2026-12-15",
+      "senderId": "AC1",
+      "displayName": "River Linden",
+      "recipientId": "AC9",
+      "paise": 4000000
+    }
+  ],
+  "evidence": [
+    {
+      "rowId": "O1",
+      "type": "ownership",
+      "senderId": "AC1",
+      "personId": "P1",
+      "from": "2026-12-01",
+      "to": "2026-12-15"
+    },
+    {
+      "rowId": "R1",
+      "type": "relationship",
+      "personId": "P1",
+      "recipientPersonId": "P9",
+      "role": "parent",
+      "from": "2026-12-01",
+      "to": "2026-12-15"
+    }
+  ]
+}
