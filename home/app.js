@@ -173,8 +173,6 @@ new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting
   progress()
 }).observe(gallery)
-get('.belt').append(get('.tools').cloneNode(true))
-get('.belt').lastChild.setAttribute('aria-hidden','true')
 progress()
 
 const rail = get('.rail')
