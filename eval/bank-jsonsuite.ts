@@ -38,9 +38,14 @@ store.close();
 
 const count = (kind: string, outcome?: Outcome) =>
   rows.filter(r => r.kind === kind && (!outcome || r.outcome === outcome)).length;
-const outcomes: Outcome[] = ['decode', 'syntax', 'schema', 'accepted', 'crash'];
-const summary = Object.fromEntries(['y', 'n', 'i'].map(kind =>
-  [kind, { total: count(kind), ...Object.fromEntries(outcomes.map(o => [o, count(kind, o)])) }]));
+const summary = Object.fromEntries(['y', 'n', 'i'].map(kind => [kind, {
+  total: count(kind),
+  decode: count(kind, 'decode'),
+  syntax: count(kind, 'syntax'),
+  schema: count(kind, 'schema'),
+  accepted: count(kind, 'accepted'),
+  crash: count(kind, 'crash'),
+} satisfies Record<Outcome | 'total', number>]));
 const invalidRejected = count('n') - count('n', 'accepted') - count('n', 'crash');
 const validAsSyntax = rows.filter(r => r.kind === 'y' && r.outcome === 'syntax').map(r => r.file);
 const slowest = rows.reduce((a, b) => (b.ms > a.ms ? b : a));

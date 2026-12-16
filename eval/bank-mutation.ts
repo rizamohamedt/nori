@@ -1,14 +1,15 @@
 // Mutation testing for the bank reviewer. Each mutant injects one realistic rule bug
-// into a disposable copy of the repository. A mutant is killed when any offline check
-// (labelled scorer, holdout, rubric fuzz or context benchmark) exits nonzero.
+// into a disposable copy of the reviewer and its synthetic inputs. Run the checks
+// on a clean copy first so a broken baseline cannot inflate the score.
 // This is a report: survivors are printed, and the exit status stays 0.
 // Usage: node eval/bank-mutation.ts [--json out.json]
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const root = fileURLToPath(new URL('..', import.meta.url));
 const [flag, out] = process.argv.slice(2);
 if (flag && (flag !== '--json' || !out)) {
   console.error('Usage: node eval/bank-mutation.ts [--json out.json]');
@@ -40,21 +41,33 @@ const checks: [string, string[]][] = [
 
 const engine = readFileSync(join(root, 'src/bank/engine.ts'), 'utf8');
 const results: { mutant: string; killedBy: string[]; seconds: number }[] = [];
-for (const [name, from, to] of mutants) {
-  if (engine.split(from).length !== 2) throw new Error('Mutant does not match exactly once: ' + name);
+function runChecks(source: string) {
   const dir = mkdtempSync(join(tmpdir(), 'nori-mutant-'));
-  const start = performance.now();
   try {
-    cpSync(root, dir, { recursive: true, filter: src => !/[\\/](\.git|\.live|node_modules|loanlens|rust|public|docs)([\\/]|$)/.test(src.slice(root.length)) });
-    writeFileSync(join(dir, 'src/bank/engine.ts'), engine.replace(from, to));
-    const killedBy = checks.filter(([, args]) =>
-      spawnSync(process.execPath, ['--no-warnings', ...args], { cwd: dir, stdio: 'ignore', timeout: 120_000 }).status !== 0)
-      .map(([check]) => check);
-    results.push({ mutant: name, killedBy, seconds: Number(((performance.now() - start) / 1000).toFixed(1)) });
-    console.log(`${killedBy.length ? 'killed  ' : 'SURVIVED'} ${name}${killedBy.length ? ' · ' + killedBy.join(', ') : ''}`);
+    // Never copy the checkout root, Git metadata, local settings or review register.
+    for (const path of ['package.json', 'src', 'eval', 'examples/bank']) {
+      cpSync(join(root, path), join(dir, path), { recursive: true });
+    }
+    writeFileSync(join(dir, 'src/bank/engine.ts'), source);
+    return checks.filter(([check, args]) => {
+      const result = spawnSync(process.execPath, ['--no-warnings', ...args],
+        { cwd: dir, stdio: 'ignore', timeout: 120_000 });
+      if (result.error) throw result.error;
+      if (result.status !== 0 && result.status !== 1) throw new Error(check + ' did not finish normally');
+      return result.status === 1;
+    }).map(([check]) => check);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+const baseline = runChecks(engine);
+if (baseline.length) throw new Error('Unmodified reviewer failed: ' + baseline.join(', '));
+for (const [name, from, to] of mutants) {
+  if (engine.split(from).length !== 2) throw new Error('Mutant does not match exactly once: ' + name);
+  const start = performance.now();
+  const killedBy = runChecks(engine.replace(from, to));
+  results.push({ mutant: name, killedBy, seconds: Number(((performance.now() - start) / 1000).toFixed(1)) });
+  console.log(`${killedBy.length ? 'killed  ' : 'SURVIVED'} ${name}${killedBy.length ? ' · ' + killedBy.join(', ') : ''}`);
 }
 const killed = results.filter(r => r.killedBy.length).length;
 const byCheck = Object.fromEntries(checks.map(([check]) => [check, results.filter(r => r.killedBy.includes(check)).length]));
