@@ -75,29 +75,35 @@ matchHeader()
 const packets = {
   ordinary: {
     title:'Parent relationship documented', credit:'C4', sender:'AC1', owner:'P1 · O1', relation:'Parent · R1',
-    gross:'₹1,60,000', family:'₹1,60,000', color:'yellow'
+    gross:'₹1,60,000', family:'₹1,60,000', color:'yellow', finding:'Parent link documented'
   },
   decoy: {
     title:'No owner on record for AC2', credit:'C4', sender:'AC2', owner:'Missing', relation:'Unverified',
-    gross:'₹1,60,000', family:'₹1,20,000', color:'red'
+    gross:'₹1,60,000', family:'₹1,20,000', color:'red', finding:'Owner missing'
   },
   conflict: {
-    title:'T4 excluded over a one-paise difference', credit:'C4 + C5', sender:'AC1 (both)', owner:'—', relation:'—',
-    gross:'₹1,20,000 partial', family:'₹1,20,000', color:'green'
+    title:'T4 excluded because C4 and C5 differ by one paisa', credit:'C4 + C5', sender:'AC1', owner:'—', relation:'—',
+    gross:'₹1,20,000 partial', family:'₹1,20,000', color:'green', finding:'Two amounts for T4'
   }
 }
 const options = all('[data-packet]')
+const picker = get('.picker select')
+const entryPoints = all('[data-demo]')
 function displaySample(sample) {
   const option = options.find(item => item.dataset.packet === sample) || options[0]
   const name = option.dataset.packet
-  get('.picker select').value = name
+  picker.value = name
   const packet = packets[name]
-  for (const peer of all('[data-packet]')) peer.setAttribute('aria-pressed', String(peer === option))
+  for (const peer of options) peer.setAttribute('aria-pressed', String(peer === option))
   get('.board').className = 'board ' + packet.color
   get('#finding').textContent = packet.title
   for (const field of ['credit','sender','owner','relation','gross','family']) {
     get('#' + field).textContent = packet[field]
   }
+  get('#slip-amount').textContent = name === 'conflict' ? 'Excluded' : '₹40,000'
+  get('#slip-route').textContent = packet.sender + ' → AC9'
+  get('#slip-finding').textContent = packet.finding
+  for (const link of entryPoints) link.href = './review/?sample=' + name
   get('#packet').href = './examples/bank/' + name + '.json'
   return name
 }
@@ -106,7 +112,7 @@ const stories = [
   ['decoy','The name on C4 matches the other credits, but its sender is AC2. Record O1 only identifies the owner of AC1. The full ₹1,60,000 stays in the ledger, with ₹1,20,000 linked to family.'],
   ['ordinary','Credit C4 shows ₹40,000 from AC1 on 15 December. Ownership row O1 links AC1 to P1. Relationship row R1 identifies P1 as a parent of the recipient on that date.'],
   ['conflict','Rows C4 and C5 both name AC1 for T4. Their amounts differ by one paisa. Nori holds both aside. The remaining three credits total ₹1,20,000, marked partial.'],
-  ['decoy','Yes. In TrueForge, a reviewer can deny the proposed filing. For this example the reviewer can ask for a record identifying the owner of AC2. Denial leaves the mock report unfiled.']
+  ['decoy','Yes. Open the report and choose Deny. The simulation leaves the alert open and issues no receipt. The reviewer can ask for a record identifying the owner of AC2.']
 ]
 const portraits = all('.portrait')
 const dialog = get('#example')
@@ -144,8 +150,7 @@ function answer() {
   get('#question').textContent = get('#prompt').textContent
   get('#explanation').textContent = text
   get('#source-link').href = './examples/bank/' + name + '.json'
-  get('#desk-link').dataset.show = name
-  get('#desk-link').href = './?sample=' + name + '#evidence'
+  get('#desk-link').href = './review/?sample=' + name
   dialog.showModal()
   progress()
 }
@@ -169,10 +174,12 @@ for (const event of ['pointerenter','pointerleave','focusin','focusout']) {
   gallery.addEventListener(event, () => requestAnimationFrame(progress))
 }
 document.addEventListener('visibilitychange', progress)
-new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting
-  progress()
-}).observe(gallery)
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    progress()
+  }).observe(gallery)
+} else cycle.hidden = true
 progress()
 
 const rail = get('.rail')
@@ -209,24 +216,29 @@ all('.steps details').forEach((step,i) => {
 // Only the three public sample IDs can become part of an example link.
 function restoreSample() {
   const samples = new URLSearchParams(location.search).getAll('sample')
-  displaySample(samples.length === 1 ? samples[0] : 'ordinary')
+  displaySample(samples.length === 1 ? samples[0] : 'decoy')
+}
+// Changing the picker should keep the visitor at the top of the page.
+picker.onchange = () => {
+  const name = displaySample(picker.value)
+  history.replaceState(null, '', './?sample=' + name)
 }
 function preview(sample, jump) {
   if (dialog.open) dialog.close()
   const name = displaySample(sample)
   const next = new URL('./?sample=' + name + '#evidence', location.href)
   if (next.href !== location.href) history.pushState(null, '', next)
-  if (jump) get('#evidence').scrollIntoView()
+  if (jump) {
+    const target = get('#evidence')
+    target.focus({preventScroll:true})
+    target.scrollIntoView()
+  }
 }
 for (const option of options) option.onclick = () => preview(option.dataset.packet, false)
-for (const link of all('.story, #desk-link')) link.onclick = event => {
+for (const link of all('.story')) link.onclick = event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
   event.preventDefault()
   preview(link.dataset.show, true)
-}
-get('.picker').onsubmit = event => {
-  event.preventDefault()
-  preview(get('.picker select').value, true)
 }
 window.addEventListener('popstate', restoreSample)
 window.addEventListener('pageshow', restoreSample)

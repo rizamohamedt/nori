@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'self'; object-src 'none'; base-uri 'none'">
   <meta name="theme-color" content="#f8f7f3">
-  <meta name="description" content="Explore three synthetic bank alerts in a read-only preview of Nori.">
-  <title>Nori · Synthetic review preview</title>
+  <meta name="description" content="Trace a synthetic transfer, test the evidence and review a simulated report in Nori.">
+  <title>Nori · Interactive bank review demo</title>
   <link rel="icon" href="./icon.svg">
   <link rel="preload" href="./home/people.jpg" as="image">
   <link rel="stylesheet" href="./home/style.css">
@@ -32,7 +32,7 @@
         <details>
           <summary>Product</summary>
           <div class="flyout">
-            <a href="#evidence">Bank review<small>Trace flagged transfers</small></a>
+            <a data-demo href="./review/?sample=decoy">Bank review<small>Try the interactive demo</small></a>
             <a href="https://github.com/rizamohamedt/nori#creditmatch">CreditMatch<small>Reconcile registration fees</small></a>
             <a href="https://github.com/rizamohamedt/nori#loanlens">LoanLens<small>Check document extracts</small></a>
             <a href="#wallet">Wallet sandbox<small>Compare token transfers locally</small></a>
@@ -44,7 +44,7 @@
           <summary>Resources</summary>
           <div class="flyout">
             <a href="#results">Test results</a>
-            <a href="#guide">Getting started</a>
+            <a href="#guide">Run Nori locally</a>
             <a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-rubric.md">Input guide ↗</a>
             <a href="https://github.com/rizamohamedt/nori/blob/main/docs/code-guide.md">Code guide ↗</a>
           </div>
@@ -61,29 +61,30 @@
       </div>
       <div class="end">
         <a class="github" href="https://github.com/rizamohamedt/nori">GitHub</a>
-        <a class="button" href="#evidence">See examples</a>
+        <a class="button" data-demo href="./review/?sample=decoy">Try the demo</a>
         <button id="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="links"><span></span></button>
       </div>
     </nav>
   </header>
 
-  <main id="overview">
+  <main id="overview" tabindex="-1">
     <section class="hero">
       <h1>Flagged funds?<br>Trace with <em>Nori.</em></h1>
-      <p>Explore synthetic transfers and missing family links in a read-only preview. No uploads or live decisions.</p>
+      <p>Four payments share a sender name. Which have a documented family link? Check the records, change one detail and see how the totals change.</p>
       <p class="static-help">Enable JavaScript to switch cases or <a href="#evidence">read the example files</a>.</p>
-      <form class="picker" action="./#evidence" method="get">
+      <form class="picker" action="./review/" method="get">
         <svg aria-hidden="true"><use href="#mark"/></svg>
-        <select name="sample" aria-label="Choose a synthetic example">
-          <option value="ordinary">Ordinary transfer</option>
+        <select name="sample" aria-label="Choose a synthetic example" autocomplete="off">
           <option value="decoy">Same name</option>
-          <option value="conflict">Conflicting rows</option>
+          <option value="conflict">One paisa apart</option>
+          <option value="ordinary">All linked</option>
         </select>
-        <button class="button">Try a demo <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button class="button">Investigate <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
       </form>
+      <small class="demo-note">Interactive demo · Synthetic data · Simulated decisions</small>
       <div class="gallery" aria-label="Explore synthetic review questions" role="group">
         <button class="portrait one active" data-story="0" aria-label="Why is ₹40,000 missing a family link?"></button>
-        <button class="portrait two" data-story="1" aria-label="Who sent the fourth transfer?"></button>
+        <button class="portrait two" data-story="1" aria-label="Which records link the fourth transfer to a parent?"></button>
         <button class="portrait three" data-story="2" aria-label="What happens when records disagree?"></button>
         <button class="portrait four" data-story="3" aria-label="Can a reviewer decline a proposal?"></button>
         <div class="ask">
@@ -91,8 +92,8 @@
           <div class="prompt-actions">
             <button id="cycle" aria-label="Pause question rotation"><span></span></button>
             <a id="sources" href="./examples/bank/decoy.json" aria-label="View the source JSON"><svg class="icon"><use href="#clip"/></svg></a>
-            <button id="another" aria-label="Next example">Nori <span>1/4</span></button>
-            <button id="answer" aria-label="Show example answer"><svg class="icon"><use href="#next"/></svg></button>
+            <button id="another" aria-label="Next question" aria-describedby="prompt">Next <span>1/4</span></button>
+            <button id="answer" aria-label="Show example answer" aria-describedby="prompt" aria-haspopup="dialog"><svg class="icon"><use href="#next"/></svg></button>
           </div>
         </div>
       </div>
@@ -132,21 +133,21 @@
             <button aria-label="Next case" data-dir="1"><svg class="icon"><use href="#next"/></svg></button>
           </div>
         </div>
-        <div class="rail" tabindex="0" aria-label="Bank examples">
+        <div class="rail" tabindex="0" role="group" aria-label="Bank examples">
           <a class="story photo one" href="./?sample=ordinary#evidence" data-show="ordinary">
-            <span>01 &nbsp; / &nbsp; Ordinary transfer</span>
+            <span>01 &nbsp; / &nbsp; All linked</span>
             <h3>Four payments.<br>One documented link.</h3>
-            <p>All ₹1,60,000 came from AC1. Two dated records connect its owner to the recipient.</p><b>Open example ↗</b>
+            <p>All ₹1,60,000 came from AC1. Two dated records connect its owner to the recipient.</p><b>Compare evidence ↓</b>
           </a>
           <a class="story photo two" href="./?sample=decoy#evidence" data-show="decoy">
             <span>02 &nbsp; / &nbsp; Same name</span>
             <h3>The name matches.<br>The account changed.</h3>
-            <p>AC2 sent the last ₹40,000. The ledger still totals ₹1,60,000, but the family evidence covers only ₹1,20,000.</p><b>Open example ↗</b>
+            <p>AC2 sent the last ₹40,000. The ledger still totals ₹1,60,000, but the family evidence covers only ₹1,20,000.</p><b>Compare evidence ↓</b>
           </a>
           <a class="story photo three" href="./?sample=conflict#evidence" data-show="conflict">
-            <span>03 &nbsp; / &nbsp; Conflicting rows</span>
-            <h3>One transfer.<br>One paisa apart.</h3>
-            <p>Both rows name AC1. The amounts disagree, so Nori excludes T4 and marks the ₹1,20,000 total as partial.</p><b>Open example ↗</b>
+            <span>03 &nbsp; / &nbsp; One paisa apart</span>
+            <h3>One transfer.<br>Two amounts.</h3>
+            <p>Both rows name AC1. The amounts disagree, so Nori excludes T4 and marks the ₹1,20,000 total as partial.</p><b>Compare evidence ↓</b>
           </a>
         </div>
       </div>
@@ -155,12 +156,12 @@
     <section class="section" id="agents">
       <div class="heading">
         <div><span class="label">Agents</span><h2>Three desks.<br>You make the call.</h2></div>
-        <p>Preview bank evidence here. The CreditMatch and LoanLens links open their guides. Live sessions require the local app.</p>
+        <p>Investigate synthetic transfers in the browser. The CreditMatch and LoanLens links open their guides. Live sessions require the local app.</p>
       </div>
       <div class="products">
-        <a href="#evidence">
-          <div class="mini red"><div class="slip"><span>Transfer T4</span><strong>₹40,000</strong><span>AC2 &nbsp; → &nbsp; AC9</span><b>Owner missing</b></div></div>
-          <h3>Bank review ↗</h3><p>Switch between examples to see which records support a family link.</p>
+        <a data-demo href="./review/?sample=decoy">
+          <div class="mini red"><div class="slip"><span>Transfer T4</span><strong id="slip-amount">₹40,000</strong><span id="slip-route">AC2 → AC9</span><b id="slip-finding">Owner missing</b></div></div>
+          <h3>Bank review ↗</h3><p>Try the demo. Inspect source rows, change a record, then approve or deny a simulated report.</p>
         </a>
         <a href="https://github.com/rizamohamedt/nori#creditmatch">
           <div class="mini yellow"><div class="slip"><span>Registration fees</span><strong>₹800.00</strong><span>R1 &nbsp; + &nbsp; R2</span><b>Two matches</b></div></div>
@@ -173,42 +174,42 @@
       </div>
     </section>
 
-    <section class="compare section" id="evidence">
+    <section class="compare section" id="evidence" tabindex="-1" aria-labelledby="evidence-title">
       <div class="heading">
-        <div><span class="label">Explore a transfer</span><h2>What changed<br>on 15 December?</h2></div>
+        <div><span class="label">Explore a transfer</span><h2 id="evidence-title">What changed<br>on 15 December?</h2></div>
         <div><p>Switch between three versions of the same synthetic alert. Watch the evidence for T4 change.</p>
-          <p class="static-help">Synthetic JSON files · <a href="./examples/bank/ordinary.json">Ordinary</a> · <a href="./examples/bank/decoy.json">Same name</a> · <a href="./examples/bank/conflict.json">Conflict</a></p>
+          <p class="static-help">Synthetic JSON files · <a href="./examples/bank/decoy.json">Same name</a> · <a href="./examples/bank/conflict.json">One paisa apart</a> · <a href="./examples/bank/ordinary.json">All linked</a></p>
           <div class="pills" role="group" aria-label="Choose an example">
-            <button data-packet="ordinary" aria-pressed="true">Ordinary</button>
-            <button data-packet="decoy" aria-pressed="false">Same name</button>
-            <button data-packet="conflict" aria-pressed="false">Conflict</button>
+            <button data-packet="decoy" aria-pressed="true">Same name</button>
+            <button data-packet="conflict" aria-pressed="false">One paisa apart</button>
+            <button data-packet="ordinary" aria-pressed="false">All linked</button>
           </div>
         </div>
       </div>
-      <div class="board yellow">
+      <div class="board red">
         <article class="paper" aria-live="polite">
           <header><span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Nori</span><span>CASE4714 &nbsp; / &nbsp; Synthetic</span></header>
-          <h3 id="finding">Parent relationship documented</h3>
+          <h3 id="finding">No owner on record for AC2</h3>
           <div class="trail">
             <div>Credit row<strong id="credit">C4</strong></div>
-            <div>Sender<strong id="sender">AC1</strong></div>
-            <div>Owner<strong id="owner">P1 · O1</strong></div>
-            <div>Family link<strong id="relation">Parent · R1</strong></div>
+            <div>Sender<strong id="sender">AC2</strong></div>
+            <div>Owner<strong id="owner">Missing</strong></div>
+            <div>Family link<strong id="relation">Unverified</strong></div>
           </div>
           <div class="totals">
             <div>Counted<strong id="gross">₹1,60,000</strong></div>
-            <div>Documented family<strong id="family">₹1,60,000</strong></div>
+            <div>Documented family<strong id="family">₹1,20,000</strong></div>
           </div>
-          <footer><a href="./examples/bank/ordinary.json" id="packet">View JSON ↗</a><a class="button" id="open-case" href="https://github.com/rizamohamedt/nori#try-it-locally">Local setup <svg class="icon"><use href="#arrow"/></svg></a></footer>
+          <footer><a href="./examples/bank/decoy.json" id="packet">View JSON ↗</a><a class="button" id="open-case" data-demo href="./review/?sample=decoy">Investigate <svg class="icon"><use href="#arrow"/></svg></a></footer>
         </article>
       </div>
     </section>
 
     <section id="guide" class="section guide">
       <div>
-        <span class="label">Getting started</span>
+        <span class="label">Local app</span>
         <h2>From a flag<br>to a decision.</h2>
-        <p>These steps apply to the local app. Use synthetic JSON only.</p>
+        <p>To compare two packets side by side, <a href="https://github.com/rizamohamedt/nori#try-it-locally">run Nori locally</a>. Use synthetic JSON only.</p>
         <div class="steps">
           <details name="steps" open>
             <summary>Choose two packets</summary>
@@ -233,7 +234,7 @@
           <span id="step-number">01 / 04</span>
           <strong id="step-name">Case A + Case B</strong>
           <span id="step-info">Ordinary · Same name</span>
-          <a class="button" href="https://github.com/rizamohamedt/nori#try-it-locally">Run locally ↗</a>
+          <a class="button" href="https://github.com/rizamohamedt/nori#try-it-locally">Setup guide ↗</a>
         </div>
       </div>
     </section>
@@ -259,10 +260,10 @@
           <p>Use one synthetic UTF-8 JSON file per panel, up to 128 KiB, with 1–100 distinct flagged IDs, up to 100 credits and up to 100 evidence rows. Write amounts as integer paise. See the <a href="https://github.com/rizamohamedt/nori/blob/main/docs/bank-rubric.md">bank input guide</a>.</p>
         </details>
         <details><summary>Does opening an example start the agent?</summary>
-          <p>No. This preview only displays public synthetic examples. To run an agent, follow the local setup guide and choose a model provider.</p>
+          <p>No. This demo runs Nori’s review rules in your browser. All decisions and receipts are simulated. Follow the <a href="https://github.com/rizamohamedt/nori#run-the-live-demo">TrueForge setup guide</a> to run the agent locally with a model provider.</p>
         </details>
         <details><summary>Where does the data go?</summary>
-          <p>The preview serves fixed examples. For local reviews, use a trusted machine and synthetic inputs. The live bank register uses local SQLite. Gateway mode sends model requests to a hosted provider. The local Ollama path runs inference on your machine.</p>
+          <p>You can change synthetic evidence in memory. Nothing is filed or saved. For local reviews, use a trusted machine and synthetic inputs. The live bank register uses local SQLite. Gateway mode sends model requests to a hosted provider. The local Ollama path runs inference on your machine.</p>
         </details>
         <details id="wallet"><summary>Can I compare wallet exports?</summary>
           <p>The separate command-line sandbox reconciles synthetic token transfers. It cannot prove wallet ownership or the origin of funds. See the <a href="https://github.com/rizamohamedt/nori/blob/main/docs/wallet-sandbox.md">wallet example</a>.</p>
@@ -271,7 +272,7 @@
     </section>
     <section class="ending">
       <h2>Another alert?<br><em>Start with Nori.</em></h2>
-      <a class="button" href="#evidence">See examples <svg class="icon"><use href="#arrow"/></svg></a>
+      <a class="button" data-demo href="./review/?sample=decoy">Try the demo <svg class="icon"><use href="#arrow"/></svg></a>
     </section>
     <section class="ticket green">
       <div class="call">
@@ -388,7 +389,7 @@
         <svg aria-hidden="true"><use href="#mark"/></svg>
         <div>
           <h2>Explore Nori</h2>
-          <a href="#evidence">Bank review <span>↗</span></a>
+          <a data-demo href="./review/?sample=decoy">Bank review <span>↗</span></a>
           <a href="https://github.com/rizamohamedt/nori#creditmatch">CreditMatch <span>↗</span></a>
           <a href="https://github.com/rizamohamedt/nori#loanlens">LoanLens <span>↗</span></a>
           <a class="button" href="#evidence">Explore the evidence <svg class="icon"><use href="#arrow"/></svg></a>
@@ -404,7 +405,7 @@
         <p>Trace transfers.<br>Review the evidence.</p>
       </div>
       <nav aria-label="Footer">
-        <div><b>Product</b><a href="#evidence">Bank review</a><a href="https://github.com/rizamohamedt/nori#creditmatch">CreditMatch</a><a href="https://github.com/rizamohamedt/nori#loanlens">LoanLens</a></div>
+        <div><b>Product</b><a data-demo href="./review/?sample=decoy">Bank review</a><a href="https://github.com/rizamohamedt/nori#creditmatch">CreditMatch</a><a href="https://github.com/rizamohamedt/nori#loanlens">LoanLens</a></div>
         <div><b>Explore</b><a href="#cases">Examples</a><a href="#evidence">Transfer trail</a><a href="#wallet">Wallet CLI</a></div>
         <div><b>Resources</b><a href="#guide">Quick start</a><a href="#questions">Questions</a><a href="https://github.com/rizamohamedt/nori/blob/main/docs/dependencies.md">Licenses ↗</a></div>
         <div><b>Nori</b><a href="#vision">Vision</a><a href="#controls">Safeguards</a><a href="https://github.com/rizamohamedt/nori">GitHub ↗</a></div>
@@ -418,7 +419,7 @@
     <span class="label">Synthetic example</span>
     <h2 id="question"></h2><p id="explanation"></p>
     <a class="inline" id="source-link">View source JSON ↗</a>
-    <a class="button" id="desk-link" href="./?sample=decoy#evidence" data-show="decoy">Explore example <svg class="icon"><use href="#arrow"/></svg></a>
+    <a class="button" id="desk-link" href="./review/?sample=decoy">Investigate <svg class="icon"><use href="#arrow"/></svg></a>
   </dialog>
 </body>
 </html>

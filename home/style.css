@@ -71,8 +71,9 @@ summary::-webkit-details-marker { display:none }
 .hero { padding-top:156px; text-align:center }
 h1 { font-size:clamp(46px,6vw,108px); letter-spacing:-.03em; animation:appear .72s var(--ease) }
 .hero>p { width:min(612px,100% - 2 * var(--edge)); margin:24px auto; font-size:19px; line-height:25.2px; letter-spacing:-.035em; text-wrap:pretty }
+.demo-note { display:block; color:#64615b; margin-top:13px; font:13px/1.4 var(--ui); letter-spacing:-.01em }
 .picker {
-  display:flex; align-items:center; width:min(380px,100% - 2 * var(--edge)); margin:auto; gap:10px;
+  display:flex; align-items:center; width:min(418px,100% - 2 * var(--edge)); margin:auto; gap:10px;
   background:#f4f2ed; box-shadow:inset 0 1px 3px #0001,0 0 0 1px #0000000e;
   height:46px; padding:4px 5px 4px 12px; border-radius:9px;
 }
@@ -112,7 +113,7 @@ h1 { font-size:clamp(46px,6vw,108px); letter-spacing:-.03em; animation:appear .7
 @keyframes type { from { clip-path:inset(0 100% 0 0) } to { clip-path:inset(0 0 0 0) } }
 .ask p { color:var(--ink); margin:1px 3px 14px; font:400 15px/24px var(--ui); letter-spacing:-.015em }
 .prompt-actions { display:flex; align-items:center; gap:3px }
-.prompt-actions :is(button,a) { display:grid; place-items:center; border-radius:7px; color:#676767; min-width:30px; height:30px; font:400 13px var(--ui) }
+.prompt-actions :is(button,a):not([hidden]) { display:grid; place-items:center; border-radius:7px; color:#676767; min-width:32px; height:32px; font:400 13px var(--ui) }
 .prompt-actions :is(button,a):hover { background:#f5f3ef }
 #cycle span { height:11px; width:8px; border-inline:2px solid }
 #cycle.paused span { border:6px solid transparent; border-left:9px solid; border-right:0 }
@@ -220,7 +221,9 @@ h1 { font-size:clamp(46px,6vw,108px); letter-spacing:-.03em; animation:appear .7
 .totals { grid-template-columns:1fr 1fr; background:var(--paper); margin:32px 0; padding:20px 6px; border-radius:6px }
 .totals strong { font:400 clamp(23px,3vw,42px) var(--display); letter-spacing:-.04em }
 .totals div:last-child strong { color:var(--red) }
-.paper footer a:first-child:hover,.questions details a { text-decoration:underline; text-underline-offset:4px }
+.paper footer a:first-child:hover,.questions details a,.guide p a { text-decoration:underline; text-underline-offset:4px }
+#evidence:focus { outline:0 }
+#evidence:focus-visible .pills { outline:3px solid #1874bb; outline-offset:5px; border-radius:5px }
 .guide,.questions { align-items:start; padding-bottom:var(--space) }
 .guide>div>p { margin:22px 0 42px; max-width:420px }
 .steps,.questions details { max-width:610px }
@@ -310,8 +313,9 @@ dialog .button { width:100% }
   h1 { font-size:clamp(37px,11.8vw,54px) }
   .hero>p { font-size:18px; text-wrap:pretty }
   .picker { gap:6px }
-  .picker select { font-size:14px }
-  .picker .button { min-width:125px }
+  .picker select { font-size:16px }
+  .picker .button { min-width:112px }
+  .demo-note { font-size:12px; padding-inline:12px; text-wrap:balance }
   .gallery { display:block; height:clamp(420px,120vw,540px) }
   .portrait { position:absolute; inset:0; width:100%; height:100%; transition:opacity .48s }
   .portrait:not(.active) { opacity:0; pointer-events:none; visibility:hidden }
@@ -322,7 +326,7 @@ dialog .button { width:100% }
   .billboard h2 { font-size:clamp(42px,10.2vw,58px) }
   .inset { display:none }
   .billboard p { max-width:440px }
-  .heading,.guide,.products,.limits,.questions,.ticket { grid-template-columns:1fr }
+  .heading,.compare .heading,.guide,.products,.limits,.questions,.ticket { grid-template-columns:1fr }
   .heading>p,.heading>div+div { justify-self:start }
   .scoreboard a,.scoreboard a:first-child,.scoreboard a:last-child { grid-column:span 6; min-height:190px; font-size:14px; padding:15px }
   .scoreboard .photo { display:none }
@@ -336,7 +340,7 @@ dialog .button { width:100% }
   .slip { padding:24px; width:78% }
   .slip strong { font-size:34px }
   .pills { gap:4px }
-  .pills button { padding:9px 12px }
+  .pills button { padding:9px 11px }
   .board { padding:24px 12px }
   .paper { padding:18px 12px; font-size:12px }
   .paper header,.paper footer { gap:4px }
@@ -364,10 +368,15 @@ dialog .button { width:100% }
   dialog { padding:28px 22px }
   dialog h2 { font-size:31px }
 }
+@media (max-width:425px) {
+  .pills { display:grid; grid-template-columns:1fr 1.3fr .83fr }
+  .pills button { font-size:13px; padding:8px 4px; min-height:40px; line-height:1.2 }
+  .picker>svg { display:none }
+}
 @media (max-width:360px) {
   .picker .button { min-width:96px; gap:1px; padding:5px 8px; font-size:14px }
   .picker { padding-left:7px }
-  .pills button { font-size:13px; padding:8px }
+  .picker .button svg { display:none }
   .stub>svg { display:none }
   .stub { display:block; mask:none }
   .stub>div { border:0 }
@@ -384,6 +393,6 @@ dialog .button { width:100% }
   .billboard,.billboard * { animation:none }
 }
 
-html:not(.interactive) :is(.picker, .gallery, .pills, .board, .arrows, #toggle),
+html:not(.interactive) :is(.picker, .demo-note, .gallery, .pills, .board, .arrows, #toggle),
 html.interactive .static-help { display:none }
 .static-help a { text-decoration:underline }
