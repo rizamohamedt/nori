@@ -161,14 +161,27 @@ export function samePacket(current, next) {
 export function consistentUpdate(current, next) {
   if (!samePacket(current,next)) return false
   const {receipt,preview} = next
+  if (typeof receipt?.applied !== 'boolean') return false
+  if (!receipt.applied && (!['pending','denied'].includes(receipt.status) ||
+      receipt.reportId != null || receipt.receiptId != null || next.exportDigest != null)) return false
+  if (receipt.status==='denied' && !preview) return false
   if (current.preview && (!preview || ['proposalId','status','expiresAt','reportDigest'].some(
     key => current.preview[key] !== preview[key]))) return false
-  if (preview?.digest && preview.digest !== current.digest) return false
+  if (preview) {
+    if (preview.digest !== current.digest || !preview.proposalId || !preview.reportDigest) return false
+    // The live preview can first arrive on refresh. Match the displayed
+    // follow-up and its source rows to this case before replacing the panel.
+    const target = current.report?.actions?.[0] ?? current.preview?.action
+    if (target && (preview.action?.id !== target.id || preview.action?.text !== target.text ||
+        JSON.stringify(preview.action?.sources) !== JSON.stringify(target.sources) ||
+        preview.status !== (target.id==='review'?'documented':'unresolved'))) return false
+  }
   if (current.receipt.status === 'denied' && receipt.status !== 'denied') return false
   if (current.receipt.applied && (!receipt.applied || receipt.receiptId !== current.receipt.receiptId ||
       receipt.reportId !== current.receipt.reportId)) return false
   if (!receipt.applied) return true
-  return Boolean(preview && receipt.reportId && receipt.receiptId && receipt.digest === current.digest &&
+  return Boolean(preview && receipt.reportId && receipt.receiptId &&
+    new Set([receipt.reportId,receipt.receiptId,receipt.proposalId]).size===3 && receipt.digest === current.digest &&
     receipt.status === preview.status && receipt.proposalId === preview.proposalId &&
     receipt.reportDigest === preview.reportDigest)
 }

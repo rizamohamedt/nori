@@ -473,3 +473,27 @@ test('corrections bind both packets and never present the old decision as transf
     await assert.rejects(checkCorrection(original,source),/Input changed/)
   }
 })
+
+test('refresh binds the first proposed action to the original findings and their citations', () => {
+  const packet = sample('conflict')
+  const report = review(packet)
+  const base = {handle:'case', live:true, packet, report, digest:'packet',
+    preview:null, receipt:{applied:false,status:'pending'}}
+  const preview = {proposalId:'proposal',digest:'packet',reportDigest:'report',
+    status:'unresolved',action:structuredClone(report.actions[0])}
+  const pending = {...base,preview}
+  const denied = {...pending,receipt:{applied:false,status:'denied'}}
+  assert.equal(mergeStatus(base, pending).preview, preview)
+  assert.equal(mergeStatus(pending, denied).receipt.status,'denied')
+  for (const before of [base,pending]) {
+    for (const change of [{id:'review'},{text:'Changed follow-up'},{sources:['C1']},{sources:['C4','C4']}]) {
+      const next = {...pending,preview:{...preview,action:{...preview.action,...change}}}
+      assert.throws(()=>mergeStatus(before,next), /mismatch/)
+    }
+    for (const next of [{...denied,exportDigest:'export'}, {...denied,receipt:{...denied.receipt,reportId:'id'}},
+      {...pending,preview:{...preview,digest:undefined}}, {...pending,receipt:{status:'denied'}},
+      {...pending,preview:{...preview,status:'documented'}}]) {
+      assert.throws(()=>mergeStatus(before,next),/mismatch/)
+    }
+  }
+})
