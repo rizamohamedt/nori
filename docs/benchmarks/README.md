@@ -1,11 +1,13 @@
 # Nori benchmarks
 
+The original headline results below keep their original denominators. The [additional transfer checks](../../eval/transfer-checks/README.md) cover ten valid cases and two intake stops offline. A [separate local TrueForge rehearsal](rehearsal/README.md) recorded 16 sessions on four known inputs over three revisions. The decisions in those 16 sessions were scripted. The live measurements predate the latest conflict comparison and desk changes.
+
 This page measures Nori against the parts of the finale brief that judges score from the test set and live runs:
 - measured accuracy
 - trust and safety
 - cost and efficiency
 
-Every offline number is reproducible with one command and no model calls. The live numbers come from paid TrueForge sessions with the selected model.
+Offline checks use no model calls. The 24 Gateway sessions below used the configured hosted model. Their cost is a list-price estimate.
 
 | Brief criterion | What is measured here | Standard or method it follows | Result |
 | --- | --- | --- | --- |

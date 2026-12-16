@@ -4,8 +4,8 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { createApp } from '../src/server.js';
 import { filingHandoff } from '../src/bank/handoff.ts';
-import { senderTriage } from '../src/bank/sender-triage.ts';
-import { trace } from '../public/bank/app.js';
+import { senderTriage, senderTriageCsv } from '../src/bank/sender-triage.ts';
+import { analysisMenu, trace, validationPanel, conflictPanel } from '../public/bank/app.js';
 
 async function fixture(t, options = {}) {
   const server = createApp({ bankPath: ':memory:', ...options });
@@ -41,6 +41,26 @@ async function fixture(t, options = {}) {
   }
   return { origin, request, sample, load, view, status, decide, retry };
 }
+
+test('equal bookings stay separate and visible per account even if the reviewer skips preflight', async t => {
+  const { request, sample } = await fixture(t);
+  const packet = await sample('ordinary');
+  packet.credits[1].date = '2026-12-02';
+  packet.credits[2].senderId = 'AC2';
+  Object.assign(packet.credits[3], { senderId: 'AC2', date: '2026-12-10' });
+  packet.credits.push({ ...packet.credits[0], rowId: 'C5' });
+  const loaded = await request('/api/bank', packet, 201);
+  assert.deepEqual(loaded.matches, [['T1', 'T2'], ['T3', 'T4']]);
+  assert.equal(loaded.report.ledgerPaise, 16000000);
+  assert.equal(loaded.report.transfers.length, 4);
+  assert.equal(loaded.preview.action.id, 'missing_owner');
+  const markup = analysisMenu(loaded).value;
+  assert.match(markup, /AC1 · ₹40,000\.00 each[\s\S]*T1[\s\S]*data-source="C5"[\s\S]*T2/);
+  assert.match(markup, /AC2 · ₹40,000\.00 each[\s\S]*T3[\s\S]*T4/);
+  assert.doesNotMatch(analysisMenu({ ...loaded, matches: undefined }).value, /Check equal credits/);
+  const warnings = validationPanel(await request('/api/bank/preflight', packet)).value;
+  assert.match(warnings, /consecutive days[\s\S]*Each distinct booking still counts/);
+});
 
 test('a corrected duplicate changes the totals without clearing a missing flag or expired ownership', async t => {
   const { origin, request, sample, view, decide } = await fixture(t);
@@ -200,6 +220,68 @@ async function runtime(t) {
   }
   return { ...app, token, open };
 }
+
+test('follow-up downloads preserve original bytes, cited steps and distinct case outcomes', async t => {
+  const { origin, request, sample, decide, view } = await fixture(t);
+  const packet = await sample('decoy');
+  packet.flaggedIds.push('Absent');
+  packet.credits.push({ ...packet.credits[3], rowId: 'C5' });
+  const raw = '\uFEFF' + JSON.stringify(packet);
+  const input = raw + ' '.repeat(131072 - Buffer.byteLength(raw));
+  const offline = senderTriageCsv(senderTriage(input));
+  for (const decision of ['approve', 'deny']) {
+    const initial = await request('/api/bank', input, 201);
+    const path = '/api/bank/' + initial.handle + '/triage.csv';
+    assert.ok(analysisMenu(initial).value.includes(path));
+    assert.doesNotMatch(analysisMenu({ ...initial, triageCsv: undefined }).value, /triage\.csv/);
+    const state = await decide(initial.handle, { decision, proposalId: initial.preview.proposalId });
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'text/csv; charset=utf-8');
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const csv = await response.text();
+    const digest = createHash('sha256').update(csv).digest('base64');
+    assert.equal(response.headers.get('content-digest'), 'sha-256=:' + digest + ':');
+    const [status, step] = decision === 'approve' ? ['mock_filed', 'in_mock_filing'] : ['denied', 'in_denied_preview'];
+    assert.equal(response.headers.get('content-disposition'),
+      'attachment; filename="nori-follow-ups-' + state.digest.slice(0, 12) + '-' + status + '.csv"');
+    assert.equal(csv, offline.replaceAll('"unverified"', '"' + status + '"')
+      .replace('"suggested","/flaggedIds/4"', '"' + step + '","/flaggedIds/4"'));
+    assert.ok(csv.includes('row:C4@/credits/3 row:C5@/credits/4'));
+    assert.ok(!csv.includes(initial.handle) && !csv.includes(packet.alertReason));
+    assert.deepEqual(await view(initial.handle), state);
+    await request(path, {}, 404);
+  }
+  await request('/api/bank/' + randomUUID() + '/triage.csv', undefined, 422);
+});
+
+test('case export includes missing-only tasks and suppresses an empty download in the desk', async t => {
+  const { origin, request, load, sample } = await fixture(t);
+  const ordinary = await load('ordinary');
+  assert.doesNotMatch(analysisMenu(ordinary).value, /triage\.csv/);
+  const packet = { ...await sample('ordinary'), credits: [], flaggedIds: ['Absent'] };
+  const missing = await request('/api/bank', packet, 201);
+  assert.match(analysisMenu(missing).value, /triage\.csv/);
+  const csv = await (await fetch(origin + '/api/bank/' + missing.handle + '/triage.csv')).text();
+  assert.match(csv, /"tx:Absent","","\/flaggedIds\/0","","missing_flag","",""/);
+  assert.match(csv, /"pending","in_preview"/);
+});
+
+test('downloading the worklist never reconciles a live vote or starts a turn', async t => {
+  const { origin, open, status } = await runtime(t);
+  const { loaded, session, call } = await open('decoy');
+  const csv = async () => (await fetch(origin + '/api/bank/' + loaded.handle + '/triage.csv')).text();
+  assert.match(await csv(), /"loaded","suggested"/);
+  await call('inspect_case');
+  await call('inspect_evidence');
+  await call('preview_report', { actionId: 'missing_owner' });
+  session.decision = 'deny';
+  assert.match(await csv(), /"pending","in_preview"/);
+  assert.match(await csv(), /"pending","in_preview"/);
+  const readback = await status(loaded.handle);
+  assert.deepEqual(readback.history.map(e => e.event), ['loaded', 'previewed', 'denied']);
+  assert.match(await csv(), /"denied","in_denied_preview"/);
+});
 
 test('compact status reconciles a native denial once and agrees with full readback', async t => {
   const { open, status, view } = await runtime(t);
@@ -532,4 +614,27 @@ test('correcting a one-paise dispute exposes the next missing flag without conce
   assert.deepEqual(result.change, { ledgerPaise: 4000000, familyPaise: 0, unattributedPaise: 4000000 });
   assert.deepEqual(result.affected, ['T4']);
   assert.deepEqual(await view(handle), denied);
+});
+
+test('withheld copies have clickable field differences while status stays compact', async t => {
+  const {load, status, request, sample} = await fixture(t);
+  const result = await load('conflict');
+  const [group] = result.conflicts;
+  assert.deepEqual(group.fields, ['paise']);
+  const html = conflictPanel(group).value;
+  assert.match(html, /Amounts differ by 1 paisa/);
+  assert.match(html, /40,000\.00/);
+  assert.match(html, /40,000\.01/);
+  assert.match(html, /data-source="C5"/);
+  assert.match(html, /\/credits\/4/);
+  assert.ok(!('conflicts' in await status(result.handle)));
+  assert.deepEqual((await load('ordinary')).conflicts, []);
+  const packet = await sample('conflict');
+  packet.credits[4].paise = packet.credits[3].paise;
+  packet.credits.push({...packet.credits[4], rowId:'C6', senderId:'S2', displayName:'hidden note'});
+  const shifted = await request('/api/bank',packet,201);
+  const view = conflictPanel(shifted.conflicts[0]).value;
+  assert.match(view.split('<details>')[0], /data-source="C6"/);
+  assert.match(view, /Show 1 more copy/);
+  assert.doesNotMatch(view,/hidden note|40,000|Amounts differ/);
 });

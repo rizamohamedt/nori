@@ -1,7 +1,7 @@
 import { parseSource } from '../vendor/source-map.js';
 import { analyze } from './analysis.ts';
 import { review } from './engine.ts';
-import type { Packet } from './types.ts';
+import type { Packet, Transfer } from './types.ts';
 import { packetJson, parsePacket } from './parse.ts';
 
 export type Diagnostic = { code: string; pointers: string[]; line?: number; column?: number };
@@ -114,13 +114,27 @@ function warnings(packet: Packet) {
   const { coverage, collisions } = analyze(packet, report);
   for (const unused of coverage) add('unused_' + unused.reason, [unused.rowId]);
   for (const collision of collisions) add('same_display_name', collision.sources);
-  // Each counted transfer represents one distinct ID for this recipient.
-  // Equal bookings can be legitimate, so cite the rows without merging them.
-  const bookings = Map.groupBy(report.transfers, t => JSON.stringify([t.senderId, t.date, t.paise]));
-  for (const group of bookings.values()) {
-    if (group.length > 1) add('same_sender_date_and_amount', group.flatMap(t => t.creditIds));
-  }
+  for (const { code, rows } of bookingMatches(report.transfers)) add(code, rows.flatMap(t => t.creditIds));
   return [...findings].map(([code, paths]) => ({ code, pointers: [...paths] }));
+}
+
+// Keep individual groups for the desk. Preflight collapses their pointers by
+// warning code, so independently matching accounts must not be inferred there.
+export function bookingMatches(transfers: Transfer[]) {
+  // Counted transfers already have distinct IDs for this recipient. Cite
+  // matching bookings without merging them. ISO dates start at midnight UTC.
+  const bookingKey = (t: Transfer, offsetDays: number) =>
+    JSON.stringify([t.senderId, Date.parse(t.date) / 86_400_000 + offsetDays, t.paise]);
+  const bookings = Map.groupBy(transfers, t => bookingKey(t, 0));
+  const matches: { code: string; rows: Transfer[] }[] = [];
+  for (const group of bookings.values()) {
+    if (group.length > 1) matches.push({ code: 'same_sender_date_and_amount', rows: group });
+    const previous = bookings.get(bookingKey(group[0], -1));
+    if (previous) {
+      matches.push({ code: 'same_sender_and_amount_on_consecutive_days', rows: [...previous, ...group] });
+    }
+  }
+  return matches;
 }
 
 export function preflight(source: string): Preflight {

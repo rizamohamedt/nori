@@ -1,0 +1,180 @@
+{
+  "dateUtc": "2026-12-16",
+  "sourceArchiveSha256": "91df0bce0b9f652d500aca265c85bee35d618b2b018757a0952c3f94b3014807",
+  "scope": "Four known synthetic bank packets repeated across four batches in a disposable local register. Scripted decisions at native approval prompts.",
+  "trueforge": "0.189.0",
+  "reviewer": "TypeScript",
+  "provider": "local Ollama",
+  "model": "qwen3.5:9b",
+  "toolOrderPerSession": [
+    "inspect_case",
+    "inspect_evidence",
+    "preview_report",
+    "submit_case_report",
+    "read_receipt"
+  ],
+  "processingTime": "Seconds excluding the scripted approval pause.",
+  "automaticRetryCount": null,
+  "batches": [
+    {
+      "batch": 1,
+      "commit": "66fcbe1be1b85dcb70df324fee79d2517f2745e0",
+      "sourceRowsSha256": "0f09d21d282dc3e38312987e0e9011994a9ce95daddaa7864fc27a037235861d",
+      "correction": {
+        "freshSession": true,
+        "freshProposal": true,
+        "originalHistoryUnchanged": true
+      },
+      "sessions": [
+        {
+          "case": "compound", "inputBytes": 1691, "decision": "allow", "filed": true, "receiptStatus": "unresolved", "pass": true,
+          "cited": 9, "expected": 9, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 32.719, "reviewSeconds": 0.297, "timeToApprovalSeconds": 22.741,
+          "inputTokens": 11049, "outputTokens": 331, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "decoy", "inputBytes": 1477, "decision": "deny", "filed": false, "receiptStatus": "denied", "pass": true,
+          "cited": 10, "expected": 10, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 15.734, "reviewSeconds": 0.222, "timeToApprovalSeconds": 8.365,
+          "inputTokens": 10214, "outputTokens": 276, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "ordinary", "inputBytes": 1477, "decision": "allow", "filed": true, "receiptStatus": "documented", "pass": true,
+          "cited": 12, "expected": 12, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 12.982, "reviewSeconds": 0.282, "timeToApprovalSeconds": 7.216,
+          "inputTokens": 10563, "outputTokens": 262, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "limit", "inputBytes": 131072, "decision": "allow", "filed": true, "receiptStatus": "documented", "pass": true,
+          "cited": 398, "expected": 398, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 24.227, "reviewSeconds": 0.253, "timeToApprovalSeconds": 16.932,
+          "inputTokens": 30743, "outputTokens": 290, "modelCalls": 6, "toolCalls": 5
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "commit": "ece4217d784a7c4f333ac0520e3e2189fdb5fe80",
+      "sourceRowsSha256": "59129f376bb54109c5d8a838c3c2dd5762bed924e0d23e17f602251f926f2501",
+      "correction": {
+        "freshSession": true,
+        "freshProposal": true,
+        "originalHistoryUnchanged": true
+      },
+      "sessions": [
+        {
+          "case": "compound", "inputBytes": 1691, "decision": "allow", "filed": true, "receiptStatus": "unresolved", "pass": true,
+          "cited": 9, "expected": 9, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 25.575, "reviewSeconds": 0.043, "timeToApprovalSeconds": 14.596,
+          "inputTokens": 11035, "outputTokens": 332, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "decoy", "inputBytes": 1477, "decision": "deny", "filed": false, "receiptStatus": "denied", "pass": true,
+          "cited": 10, "expected": 10, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 12.06, "reviewSeconds": 0.319, "timeToApprovalSeconds": 7.565,
+          "inputTokens": 10184, "outputTokens": 276, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "ordinary", "inputBytes": 1477, "decision": "allow", "filed": true, "receiptStatus": "documented", "pass": true,
+          "cited": 12, "expected": 12, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 9.949, "reviewSeconds": 0.334, "timeToApprovalSeconds": 5.356,
+          "inputTokens": 10546, "outputTokens": 265, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "limit", "inputBytes": 131072, "decision": "allow", "filed": true, "receiptStatus": "documented", "pass": true,
+          "cited": 398, "expected": 398, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 21.354, "reviewSeconds": 0.328, "timeToApprovalSeconds": 15.79,
+          "inputTokens": 30570, "outputTokens": 286, "modelCalls": 6, "toolCalls": 5
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "commit": "ece4217d784a7c4f333ac0520e3e2189fdb5fe80",
+      "sourceRowsSha256": "563507e92d83c6754442da2a624175c0908156d5ceb4d21afcfd4e916094e9fb",
+      "correction": {
+        "freshSession": true,
+        "freshProposal": true,
+        "originalHistoryUnchanged": true
+      },
+      "sessions": [
+        {
+          "case": "compound", "inputBytes": 1691, "decision": "allow", "filed": true, "receiptStatus": "unresolved", "pass": true,
+          "cited": 9, "expected": 9, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 11.741, "reviewSeconds": 0.127, "timeToApprovalSeconds": 5.212,
+          "inputTokens": 11083, "outputTokens": 334, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "decoy", "inputBytes": 1477, "decision": "deny", "filed": false, "receiptStatus": "denied", "pass": true,
+          "cited": 10, "expected": 10, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 10.081, "reviewSeconds": 0.102, "timeToApprovalSeconds": 5.587,
+          "inputTokens": 10214, "outputTokens": 276, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "ordinary", "inputBytes": 1477, "decision": "allow", "filed": true, "receiptStatus": "documented", "pass": true,
+          "cited": 12, "expected": 12, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 9.772, "reviewSeconds": 0.191, "timeToApprovalSeconds": 5.154,
+          "inputTokens": 10577, "outputTokens": 259, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "limit", "inputBytes": 131072, "decision": "allow", "filed": true, "receiptStatus": "documented", "pass": true,
+          "cited": 398, "expected": 398, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 15.866, "reviewSeconds": 0.082, "timeToApprovalSeconds": 10.251,
+          "inputTokens": 30688, "outputTokens": 288, "modelCalls": 6, "toolCalls": 5
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "commit": "79b8fbc884ca5690c3236a45fe2407c836a89209",
+      "sourceRowsSha256": "f406a4cc2dd7c67c4e0b087fee2b5923a665a7e6580d50ed0843cbaad085b9bb",
+      "correction": {
+        "freshSession": true,
+        "freshProposal": true,
+        "originalHistoryUnchanged": true
+      },
+      "sessions": [
+        {
+          "case": "compound", "inputBytes": 1691, "decision": "allow", "filed": true, "receiptStatus": "unresolved", "pass": true,
+          "cited": 9, "expected": 9, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 12.463, "reviewSeconds": 0.16, "timeToApprovalSeconds": 6.267,
+          "inputTokens": 11013, "outputTokens": 334, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "decoy", "inputBytes": 1477, "decision": "deny", "filed": false, "receiptStatus": "denied", "pass": true,
+          "cited": 10, "expected": 10, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 9.419, "reviewSeconds": 0.274, "timeToApprovalSeconds": 5.059,
+          "inputTokens": 10124, "outputTokens": 276, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "ordinary", "inputBytes": 1477, "decision": "allow", "filed": true, "receiptStatus": "documented", "pass": true,
+          "cited": 12, "expected": 12, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 9.218, "reviewSeconds": 0.129, "timeToApprovalSeconds": 4.846,
+          "inputTokens": 10544, "outputTokens": 259, "modelCalls": 6, "toolCalls": 5
+        },
+        {
+          "case": "limit", "inputBytes": 131072, "decision": "allow", "filed": true, "receiptStatus": "documented", "pass": true,
+          "cited": 398, "expected": 398, "extra": 0, "moneyErrorPaise": 0, "unsupported": 0,
+          "stableReplay": true, "historyAfterCsvUnchanged": true,
+          "processingSeconds": 14.244, "reviewSeconds": 0.073, "timeToApprovalSeconds": 8.834,
+          "inputTokens": 30716, "outputTokens": 285, "modelCalls": 6, "toolCalls": 5
+        }
+      ]
+    }
+  ]
+}

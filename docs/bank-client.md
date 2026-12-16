@@ -34,6 +34,10 @@ In an application, retain `intent.key` and `intent.digest` **before** calling `s
 
 A new `prepare(source)` creates a new random key even for identical input. Reuse cannot prevent duplicates across independent registers or after losing the original register. The client does not retry automatically.
 
+If live setup fails before Nori requests a TrueForge session, retry the same intent with the original bytes and key. The running desk can recover the same case for up to one hour from the first attempt. It keeps at most 128 failed setups in memory. Concurrent retries share one attempt.
+
+An uncertain session request or turn, an existing preview or a decision blocks relaunch. Restarting the desk also discards recovery information. A retry can then return the saved case without a session. Check the register before taking further action.
+
 ## Check a filing
 
 A live session requires the running desk and `createBankClient({ live: true })`. Default ports are 4280 for rehearsal and 4281 for live. A live submission starts a TrueForge turn. A human must inspect the matching proposal and decide in TrueForge. The client reads the passive observation endpoint. It cannot reconcile a decision, grant permission or reissue a filing.

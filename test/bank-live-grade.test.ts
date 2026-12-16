@@ -84,3 +84,39 @@ test('repeated live results retain every failed run and treat missing timings as
   assert.equal(failed.measured, 2);
   assert.equal(failed.underThreeMinutes, null);
 });
+
+test('a denied observation must bind its proposed report and have no filing identifiers', async () => {
+  const original = observation('decoy', 'deny');
+  for (const change of [
+    (run: Run) => { run.preview!.reportDigest = '0'.repeat(64); },
+    (run: Run) => { run.preview!.proposalId = ''; },
+    (run: Run) => { Object.assign(run.receipt, { reportId: randomUUID() }); },
+    (run: Run) => { run.preview!.action.text = run.report.actions[0].text = 'Changed after preview'; },
+  ]) {
+    const run = structuredClone(original);
+    change(run);
+    assert.equal(gradeLive('decoy', 'deny', run).pass, false);
+  }
+  const [item] = parseRuns('decoy deny ' + original.handle);
+  const grade = await observe(item, async () => Response.json({ ...original, exportDigest: 'a'.repeat(64) }));
+  assert.equal(grade.pass, false);
+  assert.ok(grade.issues.includes('unexpected filing digest'));
+});
+
+test('the observer keeps input breadth, decisions and timed observations separate', async () => {
+  const run = observation('decoy', 'deny');
+  const [item] = parseRuns('decoy deny ' + run.handle);
+  const success = await observe(item, async () => Response.json(run));
+  const missing = await observe(item, async () => Response.error());
+  const timed = (seconds: number) => ({ ...success, timing: { ...success.timing!, processingSeconds: seconds } });
+  const summary = summarize([timed(20), timed(0), {...timed(10), decision:'allow'}, {...missing,name:'ordinary'}]);
+  assert.equal(summary.distinctSamples, 2);
+  assert.equal(summary.samplesPassingEveryAttempt, 1);
+  assert.equal(summary.measured, 3);
+  assert.equal(summary.processingP50Seconds, 10);
+  assert.equal(summary.processingP95Seconds, 20);
+  assert.equal(summary.underThreeMinutes, null);
+  assert.deepEqual(summary.allow, { attempts:1, passed:1 });
+  assert.deepEqual(summary.deny, { attempts:3, passed:2 });
+  assert.equal(summarize([missing]).processingP95Seconds, null);
+});

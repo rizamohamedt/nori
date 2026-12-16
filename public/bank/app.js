@@ -161,14 +161,27 @@ export function samePacket(current, next) {
 export function consistentUpdate(current, next) {
   if (!samePacket(current,next)) return false
   const {receipt,preview} = next
+  if (typeof receipt?.applied !== 'boolean') return false
+  if (!receipt.applied && (!['pending','denied'].includes(receipt.status) ||
+      receipt.reportId != null || receipt.receiptId != null || next.exportDigest != null)) return false
+  if (receipt.status==='denied' && !preview) return false
   if (current.preview && (!preview || ['proposalId','status','expiresAt','reportDigest'].some(
     key => current.preview[key] !== preview[key]))) return false
-  if (preview?.digest && preview.digest !== current.digest) return false
+  if (preview) {
+    if (preview.digest !== current.digest || !preview.proposalId || !preview.reportDigest) return false
+    // The live preview can first arrive on refresh. Match the displayed
+    // follow-up and its source rows to this case before replacing the panel.
+    const target = current.report?.actions?.[0] ?? current.preview?.action
+    if (target && (preview.action?.id !== target.id || preview.action?.text !== target.text ||
+        JSON.stringify(preview.action?.sources) !== JSON.stringify(target.sources) ||
+        preview.status !== (target.id==='review'?'documented':'unresolved'))) return false
+  }
   if (current.receipt.status === 'denied' && receipt.status !== 'denied') return false
   if (current.receipt.applied && (!receipt.applied || receipt.receiptId !== current.receipt.receiptId ||
       receipt.reportId !== current.receipt.reportId)) return false
   if (!receipt.applied) return true
-  return Boolean(preview && receipt.reportId && receipt.receiptId && receipt.digest === current.digest &&
+  return Boolean(preview && receipt.reportId && receipt.receiptId &&
+    new Set([receipt.reportId,receipt.receiptId,receipt.proposalId]).size===3 && receipt.digest === current.digest &&
     receipt.status === preview.status && receipt.proposalId === preview.proposalId &&
     receipt.reportDigest === preview.reportDigest)
 }
@@ -264,6 +277,8 @@ export function validationPanel(result) {
     <b>${title}</b>
     ${findings.map(f=>html`<details ${!result.valid?'open':''}>
       <summary>${f.code.replaceAll('_',' ')} ${f.line ? '· line '+f.line+(f.column?' column '+f.column:''):''}</summary>
+      ${['same_sender_date_and_amount','same_sender_and_amount_on_consecutive_days'].includes(f.code)
+        ? html`<p>Compare the transaction IDs on the statement. Each distinct booking still counts.</p>` : ''}
       <code>${f.pointers.filter(Boolean).join(' · ') || 'Packet'}</code>
     </details>`)}
     <small>No case started. No data filed.</small>
@@ -524,8 +539,39 @@ function ledger(c) {
   </section>`
 }
 
-function extras({packet,report,analysis}) {
+// Compare only the in-scope copies withheld by the reviewer. A wider spread
+// describes disagreement between observations, never an amount owed or at risk.
+export function conflictPanel({fields,copies}) {
+  const labels = {senderId:'Sender account',date:'Booking date',paise:'Amount'}
+  const show = (key,row) => key === 'paise' ? money(row.paise) : row[key]
+  // Matching copies can be adjacent. Always show a witness for each difference,
+  // plus the two price extremes when amounts vary.
+  const amounts = copies.map(row=>row.paise)
+  const spread = fields.includes('paise') ? Math.max(...amounts)-Math.min(...amounts) : 0
+  const visible = new Set([copies[0]])
+  for (const key of fields) {
+    if (key==='paise') {
+      visible.add(copies[amounts.indexOf(Math.min(...amounts))])
+      visible.add(copies[amounts.indexOf(Math.max(...amounts))])
+    } else visible.add(copies.find(item=>item[key]!==copies[0][key]))
+  }
+  const rest = copies.filter(item=>!visible.has(item))
+  const row = item=>html`<li>
+    <div><button class="ref" data-source="${item.rowId}" title="Inspect credit row">${item.rowId}</button>
+      <small>${item.source}</small></div>
+    <div>${fields.map(key=>html`<div><span>${labels[key]}</span> <b>${show(key,item)}</b></div>`)}</div>
+  </li>`
+  return html`<div class="conflict-review">
+    <b>${spread ? 'Amounts differ by '+(spread===1?'1 paisa':money(spread))+(copies.length>2?' from lowest to highest':'') : 'Booking details disagree'}</b>
+    <ul>${copies.filter(item=>visible.has(item)).map(row)}</ul>
+    ${rest.length ? html`<details><summary>Show ${rest.length} more ${rest.length===1?'copy':'copies'}</summary><ul>${rest.map(row)}</ul></details>` : ''}
+    <p>All copies stay outside the total until the ledger is corrected.</p>
+  </div>`
+}
+
+function extras({packet,report,analysis,conflicts=[]}) {
   const {exclusions,missingFlags,unusedEvidenceIds} = report
+  const withheld = new Map(conflicts.map(group=>[group.transactionId,group]))
   return html`<section class="block extras">
     <h3>Outside the total</h3>
     ${!missingFlags.length && !exclusions.length ? html`<p>No exclusions or missing flagged IDs.</p>` : ''}
@@ -533,7 +579,8 @@ function extras({packet,report,analysis}) {
       ${refs(['/flaggedIds/'+packet.flaggedIds.indexOf(id)])}</div>`)}
     ${exclusions.map(issue=>html`<div><b>${issue.transactionId}</b>
       ${packet.flaggedIds.includes(issue.transactionId)?' · Flagged':''} · ${exclusionLabels[issue.reason]}
-      ${refs(issue.creditIds)}</div>`)}
+      ${issue.reason==='conflicting_duplicate' && withheld.has(issue.transactionId)
+        ? conflictPanel(withheld.get(issue.transactionId)) : refs(issue.creditIds)}</div>`)}
     ${unusedEvidenceIds.length?html`<div class="bar">
       <h3>Unused evidence</h3>
       ${analysis?.coverage?.length?html`<button class="text" data-panel="coverage" aria-haspopup="dialog">Why unused? ↗</button>`:''}
@@ -545,7 +592,8 @@ function timeline(entries) {
   if (!entries?.length) return ''
   const labels = {loaded:'Packet loaded',previewed:'Report previewed',denied:'Filing denied',
     filed:'Report filed',imported:'Earlier snapshot imported'}
-  return html`<details class="events"><summary>Register history · ${entries.length}</summary>
+  return html`<details class="events"><summary>Register history · ${entries.length} · Local chain checked</summary>
+    <p>The last successful read checked event order, timestamps and linked digests against this snapshot.</p>
     <p>Local events in UTC. An import records migration time. Earlier actions may predate this history.</p>
     <ol>${entries.map(e=>html`<li>
       <b>${labels[e.event] || e.event}</b>
@@ -685,14 +733,35 @@ const panels = {
   requests: { label:'Follow-ups', draw:requestsPanel },
 }
 
+function bookingAdvisory({matches,report}) {
+  if (!matches?.length) return ''
+  const transfers = new Map(report.transfers.map(t=>[t.transactionId,t]))
+  return html`<details>
+    <summary class="warn">Check equal credits from the same sender</summary>
+    <p>Compare these IDs with the statement. Same-day or consecutive-day payments can be legitimate. Each distinct booking still counts. Groups can overlap.</p>
+    ${matches.map(ids=>{
+      const rows = ids.map(id=>transfers.get(id))
+      return html`<section class="record">
+        <b>${rows[0].senderId} · ${money(rows[0].paise)} each</b>
+        ${rows.map(t=>html`<small>${t.date} · ${t.transactionId}${t.flagged?' · Flagged':''}</small>${refs(t.creditIds)}`)}
+      </section>`
+    })}
+  </details>`
+}
+
 export function analysisMenu(data) {
   if (!data.analysis) return ''
   return html`<section class="block analysis">
     <div class="bar"><h3>Evidence breakdown</h3>
       <small>${data.analysis.checks.rawRows} rows · ${data.analysis.checks.counted} counted transfers</small>
     </div>
+    ${bookingAdvisory(data)}
     <div class="panels">${Object.entries(panels).map(([name,panel])=>
       html`<button class="quiet" data-panel="${name}" aria-haspopup="dialog">${panel.label} ↗</button>`)}</div>
+    ${data.triageCsv && data.handle ? html`<div>
+      <a href="/api/bank/${encodeURIComponent(data.handle)}/triage.csv" download>Download follow-ups (CSV) ↓</a>
+      <small>Private list with amounts, sources and local register status at download. No sender is contacted.</small>
+    </div>` : ''}
   </section>`
 }
 
@@ -716,8 +785,10 @@ export function scopePanel({analysis:a}) {
   </section>`)}`
 }
 
-export function senderPanel({analysis:{senders,collisions,triage}}) {
+export function senderPanel({analysis:{senders,collisions,triage,requests=[]},report}) {
   if (!senders.length) return html`<p>No sender accounts with counted credits.</p>`
+  const actions = new Map(report?.actions.map(a=>[a.id,a.text]))
+  const gaps = requests.filter(r=>r.reason!=='other')
   return html`
     ${triage?.senders.length ? html`<section class="record">
       <h3>Evidence gaps by sender · ${money(triage.gapPaise)}</h3>
@@ -726,7 +797,11 @@ export function senderPanel({analysis:{senders,collisions,triage}}) {
       ${triage.senders.map(s=>html`<details>
         <summary>${s.senderId} · ${money(s.gapPaise)} · Flagged ${money(s.flaggedGapPaise)}</summary>
         <small>Transfers · ${s.transactionIds.join(', ')}</small>
-        ${refs(s.creditIds)}
+        ${gaps.filter(r=>r.senderId===s.senderId).map(r=>html`
+          <p><b>${verdicts[r.reason]} · ${money(r.paise)}</b></p>
+          <small>${r.personId ? r.personId+' · ':''}${r.dates.join(', ')}</small>
+          <p>${actions.get(r.reason)}</p>${refs(r.sources)}`)}
+        ${gaps.length ? '' : refs(s.creditIds)}
       </details>`)}
     </section>
     ${triage.people?.length ? html`<section class="record">
@@ -1094,17 +1169,50 @@ export async function checkCorrection(original, source) {
   return result
 }
 
+function correctionPosition(row,paths) {
+  const states = {missing:'Missing flagged ID',withheld:'Withheld',excluded:'Excluded',unlisted:'Not in packet'}
+  const flag = row.flagPointer ? 'Flagged '+row.flagPointer : 'Unflagged'
+  const links = paths[row.evidence]
+  return html`${verdicts[row.verdict] || states[row.state]} · ${row.paise == null ? 'Amount unknown' : money(row.paise)}
+    ${row.state==='unlisted' ? '' : html`· ${flag}`}
+    ${row.creditIds.length ? html`<small>Credits · ${row.creditIds.join(', ')}
+      ${links ? html`· Dated records · ${links.join(', ')}` : ''}</small>` : ''}
+    ${row.excluded.map(e=>html`<small>${exclusionLabels[e.reason]} · ${e.creditIds.join(', ')} · No amount assigned</small>`)}`
+}
+
+function correctionShifts({flaggedChange:f,shifts,evidencePaths,sourceEdits}) {
+  return html`<p><b>Change in counted flagged credits · ${delta(f.ledgerPaise)}</b></p>
+    <small>Family · ${delta(f.familyPaise)} · Other or unverified · ${delta(f.unattributedPaise)}</small>
+    <small>Documented other · ${delta(f.unattributedPaise-f.gapPaise)}</small>
+    <small class="${f.gapPaise>0?'warn':''}">Flagged evidence gaps · ${delta(f.gapPaise)}</small>
+    ${sourceEdits?.length ? html`<details>
+      <summary>Changed source rows · ${sourceEdits.length}</summary>
+      ${sourceEdits.map(e=>html`<small>${e.rowId} · ${e.status} ${e.fields.join(', ')}</small>`)}
+    </details>`:''}
+    ${shifts.length ? html`<details ${shifts.length<=3?'open':''}>
+      <summary>Affected transfers · ${shifts.length}</summary>
+      ${shifts.map(row=>html`<section class="record">
+        <h3>${row.transactionId}</h3>
+        <p><b>Before</b> · ${correctionPosition(row.before,evidencePaths)}</p>
+        <p><b>After</b> · ${correctionPosition(row.after,evidencePaths)}</p>
+      </section>`)}
+    </details>`:''}`
+}
+
 export function correctionDetails(result) {
   if (!result.changed) return html`<p>No change to the review. The original denial stands.</p>`
-  const {before,after,change,prior,next,affected} = result
+  const {before,after,change,prior,next,affected,turnover} = result
   return html`<div class="trace">
     <h3>What would change</h3>
     ${[['Counted','ledgerPaise'],['Family','familyPaise'],['Other or unverified','unattributedPaise']].map(
-      ([label,key])=>html`<p>${label} · ${money(before[key])} → ${money(after[key])} (${delta(change[key])})</p>`)}
+      ([label,key])=>html`<p>${label} · ${money(before[key])} → ${money(after[key])} (${delta(change[key])})</p>
+        ${turnover?.added[key] && turnover.removed[key] ? html`<small>Increases ${money(turnover.added[key])} · Decreases ${money(turnover.removed[key])}</small>` : ''}`)}
     ${before.partial || after.partial ? html`<p class="warn">Ledger · ${before.partial?'Partial':'Complete'} → ${after.partial?'Partial':'Complete'}. Withheld amounts are excluded.</p>` : ''}
-    <p>Previously · ${prior.text} [${prior.sources.join(', ')}]</p>
-    <p><b>Next · ${next.text}</b> [${next.sources.join(', ')}]</p>
-    <p>Affected transfers · ${affected.join(', ') || 'None'}</p>
+    ${prior.text===next.text && prior.sources.join(',')===next.sources.join(',')
+      ? html`<p><b>Both reviews</b> · ${next.text} [${next.sources.join(', ')}]</p>`
+      : html`<p>Previously · ${prior.text} [${prior.sources.join(', ')}]</p>
+        <p><b>Next · ${next.text}</b> [${next.sources.join(', ')}]</p>`}
+    ${result.shifts ? correctionShifts(result) : html`<p>Affected transfers · ${affected.join(', ') || 'None'}</p>`}
     <p>The original denial stands. A new report requires a fresh decision.</p>
   </div>`
 }

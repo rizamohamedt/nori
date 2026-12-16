@@ -52,9 +52,13 @@ Open [Nori](http://127.0.0.1:4280/) or the [bank desk](http://127.0.0.1:4280/ban
 
 ## Check the bank examples
 
+**Check the bank workflow offline** with `npm run score:bank` on Node.js 24.19 or later. It prints separate results for labelled inputs, held-out packets, transfer checks and the effect of adding dated evidence. It uses temporary registers and makes no model requests.
+
 Run [Ordinary](examples/bank/ordinary.json) in A and [Same name](examples/bank/decoy.json) in B. Compare **T4**. The sender’s name matches, but the new account has no ownership record. That leaves ₹40,000 without a documented family link.
 
-In [Conflicting rows](examples/bank/conflict.json), two amounts differ by one paisa. Nori excludes both copies of T4 and marks the total as partial.
+In [Conflicting rows](examples/bank/conflict.json), C4 says ₹40,000.00 and C5 says ₹40,000.01. Open **Outside the total** to compare the source rows. Nori withholds both copies of T4 and labels the total partial. Correcting the ledger requires a fresh review.
+
+For a harder example, [try a disputed transfer with a missing flag and a different recipient](eval/transfer-checks/README.md#try-a-difficult-case). Run `npm run score:transfers` offline to check ten valid reviews, two intake stops and both scripted decisions on every valid input.
 
 For a closer look, [rank missing evidence by sender](docs/bank-sender-triage.md), [check how totals are reconciled](docs/bank-reconciliation.md) or [verify a saved filing and print the analyst handoff](docs/bank-verification.md#prepare-an-analyst-handoff). These tools run locally.
 
@@ -86,7 +90,7 @@ Run `npm run setup:forge` once. Keep ports 4281 and 18891 free. Choose one provi
 2. In each TrueForge session, check the cited rows, totals and proposal ID. Previews expire after 10 minutes.
 3. Keep automatic approval off. Choose **Approve once** or **Deny**, then **Refresh** the desk. Approval records a mock filing and receipt. Denial leaves the proposal unfiled. A correction needs a fresh preview and decision.
 
-[Finale runbook, brief and slides](docs/finale/runbook.md) · [Recorded sessions](docs/finale/live-results.md)
+[Finale runbook, brief and slides](docs/finale/runbook.md) · [24 recorded Gateway sessions](docs/benchmarks/README.md#live-trueforge-sessions) · [16 recorded local sessions with scripted decisions](docs/benchmarks/rehearsal/README.md)
 
 ## Limits
 
@@ -267,6 +271,7 @@ LoanLens and the full test suite require Python 3.11+ as `python3`. These checks
 ```sh
 npm test
 npm run score
+npm run score:transfers
 npm run fuzz
 npm run benchmark
 ```

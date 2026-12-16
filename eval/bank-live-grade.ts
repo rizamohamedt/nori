@@ -24,7 +24,14 @@ export function gradeLive(name: string, decision: Decision, run: Run) {
       || !isDeepStrictEqual(run.packet, JSON.parse(fixture.source))) issues.push('input or mode');
   const { preview, receipt, progress } = run;
   const expectedStatus = fixture.expected.actions[0].id === 'review' ? 'documented' : 'unresolved';
-  if (!preview || preview.digest !== run.digest || preview.status !== expectedStatus ||
+  // A denial has no filing export to replay. Verify the proposed content even
+  // then, and reject an altered report if both returned digests were copied.
+  const expectedDigest = sha(JSON.stringify({
+    digest: run.digest, caseId: run.packet.caseId, status: expectedStatus, report: run.report,
+    action: run.report.actions[0], fundsOrigin: 'unverified', alertDisposition: 'open',
+  }));
+  if (!preview || !preview.proposalId || preview.reportDigest !== expectedDigest ||
+      preview.digest !== run.digest || preview.status !== expectedStatus ||
       preview.action.id !== fixture.expected.actions[0].id || !isDeepStrictEqual(preview.action, run.report.actions[0])) {
     issues.push('preview');
   }
@@ -37,7 +44,7 @@ export function gradeLive(name: string, decision: Decision, run: Run) {
     if (!receipt.applied || !receipt.receiptId || !receipt.reportId || receipt.digest !== run.digest ||
         receipt.status !== expectedStatus || receipt.proposalId !== preview?.proposalId ||
         receipt.reportDigest !== preview?.reportDigest) issues.push('receipt');
-  } else if (receipt.applied || receipt.status !== 'denied' || receipt.receiptId) {
+  } else if (!isDeepStrictEqual(receipt, { applied: false, status: 'denied' })) {
     issues.push('denial');
   }
   return {

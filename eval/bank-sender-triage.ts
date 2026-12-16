@@ -1,33 +1,6 @@
 import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
 import { byteLimit } from '../src/bank/contract.ts';
-import { senderTriage } from '../src/bank/sender-triage.ts';
-
-type Triage = ReturnType<typeof senderTriage>;
-type Item = Triage['other'][number] | Triage['unpriced'][number];
-
-function csv(report: Triage) {
-  const lines = [
-    'input_sha256,partial,priority,rank,sender,transaction,date,flag_pointer,owner,reason,gap_paise,other_paise,sources,next_step',
-  ];
-  function append(item: Item, rank?: number) {
-    const booking = 'paise' in item ? item : null;
-    // Give IDs a text prefix so spreadsheets preserve leading zeros and
-    // treat a leading hyphen as part of the ID. Never include uploaded prose.
-    const fields = [
-      'sha256:' + report.inputDigest, report.partial, report.priority, rank ?? '',
-      booking ? 'sender:' + booking.senderId : '', 'tx:' + item.transactionId,
-      booking?.date ?? '', item.flagPointer ?? '', booking?.personId ? 'person:' + booking.personId : '',
-      item.reason, booking && booking.reason !== 'other' ? booking.paise : '',
-      booking?.reason === 'other' ? booking.paise : '',
-      item.sources.map(s => 'row:' + s.rowId + '@' + s.pointer).join(' '), item.nextStep,
-    ];
-    lines.push(fields.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(','));
-  }
-  report.senders.forEach((sender, i) => sender.bookings.forEach(item => append(item, i + 1)));
-  for (const item of report.other) append(item);
-  for (const item of report.unpriced) append(item);
-  return lines.join('\r\n') + '\r\n';
-}
+import { senderTriage, senderTriageCsv } from '../src/bank/sender-triage.ts';
 
 function readSource(path: string) {
   const before = lstatSync(path, { bigint: true });
@@ -64,7 +37,7 @@ if (import.meta.main) {
   } else {
     try {
       const result = senderTriage(readSource(args[0]));
-      process.stdout.write(asCsv ? csv(result) : JSON.stringify(result, null, 2) + '\n');
+      process.stdout.write(asCsv ? senderTriageCsv(result) : JSON.stringify(result, null, 2) + '\n');
     } catch {
       console.error('Cannot build sender triage. Check the original UTF-8 packet with bank-lint.');
       process.exitCode = 1;

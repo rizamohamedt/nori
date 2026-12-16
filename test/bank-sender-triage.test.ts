@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { cases } from '../eval/bank-cases.ts';
-import { senderTriage } from '../src/bank/sender-triage.ts';
+import { senderTriage, senderTriageCsv, senderTriageForSnapshot } from '../src/bank/sender-triage.ts';
+import { createBankStore } from '../src/bank/store.ts';
 import type { Packet } from '../src/bank/types.ts';
 
 const from = '2026-12-01';
@@ -143,6 +144,80 @@ test('CSV amounts add once per booking, leave unpriced work blank and preserve l
   ]);
   assert.equal(rows[3][12], 'row:-1@/credits/6');
   assert.equal(rows[6][7], '/flaggedIds/4');
+  assert.deepEqual(rows[5].slice(14), ['scope', 'unverified', 'suggested', '/credits/7']);
+  assert.deepEqual(rows[6].slice(14), ['missing_flag', 'unverified', 'suggested', '/flaggedIds/4']);
+  assert.equal(stdout, senderTriageCsv(senderTriage(JSON.stringify(packet))));
+});
+
+test('the next step cites only its targets on this booking, including when another account shares the issue', () => {
+  const result = triage({
+    credits: [credit('T1', 'A', 20), credit('T2', 'B', 10)],
+    evidence: [owner('O1', 'A', 'X'), owner('O2', 'A', 'Y'), owner('O3', 'B', 'Z'), owner('O4', 'B', 'W')],
+  });
+  assert.deepEqual(result.senders.map(s => s.bookings[0].actionPointers), [
+    ['/evidence/0', '/evidence/1'], ['/evidence/2', '/evidence/3'],
+  ]);
+  assert.deepEqual(result.senders[0].bookings[0].sources.map(s => s.rowId), ['CT1', 'O1', 'O2']);
+  assert.deepEqual(triage().other[0].actionPointers, ['/evidence/3']);
+});
+
+test('a store export preserves the original bytes and distinguishes preview selection from priority', t => {
+  const now = Date.parse('2026-12-16T10:00:00Z');
+  const store = createBankStore(':memory:', () => now);
+  t.after(() => store.close());
+  const source = '\uFEFF' + JSON.stringify(sample, null, 2) + '\n';
+  const handle = store.load(source);
+  const loaded = store.view(handle);
+  const { packet, report, digest } = loaded;
+  assert.deepEqual(senderTriageForSnapshot({ packet, report, digest }), senderTriage(source));
+  assert.equal(senderTriageForSnapshot(loaded).caseStatus, 'loaded');
+  const preview = store.preview(handle, 'missing_owner');
+  const deadline = Date.parse(preview.expiresAt);
+  const snapshot = store.view(handle);
+  const pending = senderTriageForSnapshot(snapshot, deadline - 1);
+  assert.equal(pending.inputDigest, createHash('sha256').update(source).digest('hex'));
+  assert.equal(pending.priority, 'owner_conflict');
+  assert.equal(pending.caseStatus, 'pending');
+  assert.deepEqual(pending.senders[0].bookings.map(row => row.followUpStatus), ['in_preview', 'suggested']);
+  assert.equal(pending.senders[1].bookings[0].followUpStatus, 'suggested');
+  const expired = senderTriageForSnapshot(snapshot, deadline);
+  assert.equal(expired.caseStatus, 'expired');
+  assert.equal(expired.senders[0].bookings[0].followUpStatus, 'in_expired_preview');
+  assert.deepEqual(store.view(handle), snapshot);
+  assert.equal(store.history(handle).length, 2);
+});
+
+test('identical inputs can have separate terminal decisions and neither implies sender contact', t => {
+  const store = createBankStore();
+  t.after(() => store.close());
+  const source = JSON.stringify({ ...sample, flaggedIds: [...sample.flaggedIds, 'Absent'] });
+  const first = store.load(source);
+  const second = store.load(source);
+  const a = store.preview(first, 'missing_flag');
+  const b = store.preview(second, 'missing_flag');
+  store.submit(first, a.proposalId);
+  store.deny(second, b.proposalId);
+  const afterExpiry = Date.parse(b.expiresAt) + 1;
+  for (const [handle, status, selection] of [
+    [first, 'mock_filed', 'in_mock_filing'], [second, 'denied', 'in_denied_preview'],
+  ]) {
+    const snapshot = store.view(handle);
+    const result = senderTriageForSnapshot(snapshot, afterExpiry);
+    const csv = senderTriageCsv(result);
+    assert.equal(result.caseStatus, status);
+    assert.equal(result.unpriced[0].followUpStatus, selection);
+    assert.equal(result.senders[0].bookings[0].followUpStatus, 'suggested');
+    assert.ok(csv.includes(['missing_flag', status, selection, '/flaggedIds/4'].join('","')));
+    assert.doesNotMatch(csv, /\b(sent|executed|resolved)\b|Same label|Private text|Unsupported assertion/);
+    for (const id of [handle, snapshot.preview!.proposalId, snapshot.receipt.receiptId]) {
+      if (id) assert.ok(!csv.includes(id));
+    }
+    assert.deepEqual(store.view(handle), snapshot);
+  }
+  const filed = store.view(first);
+  assert.throws(() => senderTriageForSnapshot({ ...filed, preview: store.view(second).preview }));
+  filed.report.actions[0].text = 'Unsupported request';
+  assert.throws(() => senderTriageForSnapshot(filed));
 });
 
 test('CLI preserves the original digest through the byte limit and handles an empty queue', t => {

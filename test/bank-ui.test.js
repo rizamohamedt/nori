@@ -222,10 +222,11 @@ test('dated owner drilldown omits disputed bookings from both owner amounts', ()
   const packet = sample()
   packet.evidence[0].to = '2026-12-10'
   packet.evidence.push({...packet.evidence[0], rowId:'O2', personId:'P2', from:'2026-12-10', to:'2026-12-15'})
-  const markup = senderPanel(snapshot(packet)).value
-  assert.match(markup,/P1 · ₹80,000.00/)
-  assert.match(markup,/P2 · ₹40,000.00/)
-  assert.doesNotMatch(markup,/2026-12-10/)
+  const [gaps,owners] = senderPanel(snapshot(packet)).value.split('<h3>All counted senders</h3>')
+  assert.match(gaps,/Ownership conflict · ₹40,000\.00[\s\S]*2026-12-10[\s\S]*data-source="O1"[\s\S]*data-source="O2"/)
+  assert.match(owners,/P1 · ₹80,000\.00/)
+  assert.match(owners,/P2 · ₹40,000\.00/)
+  assert.doesNotMatch(owners,/2026-12-10/)
 })
 
 test('analyst checklist preserves issue priority and cites missing flags without pricing them', () => {
@@ -470,5 +471,29 @@ test('corrections bind both packets and never present the old decision as transf
   for (const key of ['before','after']) {
     result.inputDigest = {...digests,[key]:'mismatch'}
     await assert.rejects(checkCorrection(original,source),/Input changed/)
+  }
+})
+
+test('refresh binds the first proposed action to the original findings and their citations', () => {
+  const packet = sample('conflict')
+  const report = review(packet)
+  const base = {handle:'case', live:true, packet, report, digest:'packet',
+    preview:null, receipt:{applied:false,status:'pending'}}
+  const preview = {proposalId:'proposal',digest:'packet',reportDigest:'report',
+    status:'unresolved',action:structuredClone(report.actions[0])}
+  const pending = {...base,preview}
+  const denied = {...pending,receipt:{applied:false,status:'denied'}}
+  assert.equal(mergeStatus(base, pending).preview, preview)
+  assert.equal(mergeStatus(pending, denied).receipt.status,'denied')
+  for (const before of [base,pending]) {
+    for (const change of [{id:'review'},{text:'Changed follow-up'},{sources:['C1']},{sources:['C4','C4']}]) {
+      const next = {...pending,preview:{...preview,action:{...preview.action,...change}}}
+      assert.throws(()=>mergeStatus(before,next), /mismatch/)
+    }
+    for (const next of [{...denied,exportDigest:'export'}, {...denied,receipt:{...denied.receipt,reportId:'id'}},
+      {...pending,preview:{...preview,digest:undefined}}, {...pending,receipt:{status:'denied'}},
+      {...pending,preview:{...preview,status:'documented'}}]) {
+      assert.throws(()=>mergeStatus(before,next),/mismatch/)
+    }
   }
 })

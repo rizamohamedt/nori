@@ -90,6 +90,15 @@ input[type=checkbox] { accent-color:var(--leaf); vertical-align:middle }
 .ok { color:#126046; font-weight:600 }
 .warn { color:var(--amber); font-weight:600 }
 .extras { background:#fcfcf9 }
+.conflict-review { margin:8px 0; padding:12px 14px; border-left:3px solid #b87022; background:#fff7e8 }
+.conflict-review > b { color:var(--amber) }
+.conflict-review ul { padding:0; margin:6px 0; list-style:none }
+.conflict-review li,.conflict-review li > div + div > div { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px }
+.conflict-review li { padding:7px 0; border-top:1px solid #e6d8c1 }
+.conflict-review li > div { min-width:0 }
+.conflict-review li > div + div { flex:1 1 13rem }
+.conflict-review span,.conflict-review p { color:var(--muted); font-size:.82rem }
+.conflict-review summary { margin:7px 0 }
 .review { gap:13px }
 [role=alert] { padding:14px; background:#fff0dd; color:var(--amber); font-weight:550 }
 [role=status]:not(:empty):not(#mode) { padding:15px; background:#e0f4e8; color:#164934 }

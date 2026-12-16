@@ -93,6 +93,18 @@ test('ownership gaps alone stay unassigned and older sender rankings still rende
   assert.doesNotMatch(older,/Ownership gaps|Relationship gaps by person|NaN|undefined/)
 })
 
+test('ranked gap details show only the relevant owners, dates, next steps and source rows', () => {
+  const data = snapshot(p=>{
+    p.evidence[1].role = 'other'
+    p.evidence[1].to = '2026-12-05'
+    p.evidence[0].to = '2026-12-10'
+  })
+  const panel = senderPanel(data).value.split('<h3>All counted senders</h3>')[0]
+  assert.match(panel,/Owner missing · ₹40,000\.00[\s\S]*2026-12-15[\s\S]*Request proof[\s\S]*data-source="C4"/)
+  assert.match(panel,/Relationship missing · ₹40,000\.00[\s\S]*P1 · 2026-12-10[\s\S]*Request dated evidence[\s\S]*data-source="O1"/)
+  assert.doesNotMatch(panel,/data-source="(C1|C2|R1)"|Documented other/)
+})
+
 test('documented other still has a review action without creating an evidence gap', () => {
   const data = snapshot(p=>{p.evidence[1].role = 'other'})
   assert.equal(transferSelection(data.report,{filter:'gap'}).indexes.size,0)
