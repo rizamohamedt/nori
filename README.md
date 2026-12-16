@@ -19,10 +19,10 @@
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/images/paired-benchmark-mobile.svg">
-  <img width="100%" src="docs/images/paired-benchmark.svg" alt="Evidence links found across 12 synthetic bank cases and 8 CreditMatch cases. Nori, GPT-6.1 Terra and GPT-6.1 Sol each found all 95 links with no extras. DeepSeek R1 matched one full case and the other four models matched none.">
+  <img width="100%" src="docs/images/paired-benchmark.svg" alt="Evidence recall versus precision across 20 synthetic cases. Nori offline, GPT-6.1 Terra and GPT-6.1 Sol share the point (1, 1), with all 95 links correct and no extras. Link F1 scores for the other five models range from 0.254 to 0.564.">
 </picture>
 
-Nori’s offline rules and both hosted models tied at **20/20 exact reviews** on this synthetic set. [See the scores](#paired-review-benchmark) · [Inspect all 160 responses](eval/paired/results/)
+Nori’s offline rules and both hosted models tied at **20/20 exact reviews** on this synthetic set. [Scoring functions](#evidence-scoring-functions) · [Full results](#paired-review-benchmark) · [All 160 attempts](eval/paired/results/)
 
 Start with **Same name**. Compare T3 and T4, open **Review report** and choose **Deny**. Go back to the case, select **Add proof**, then review the new proposal, approve it and verify its receipt.
 
@@ -126,6 +126,28 @@ The [12 bank investigations](eval/paired/bank.js) cover dated evidence, conflict
 Nori and both hosted baselines returned **95/95** required links with zero extras. All three matched **3/3** packets containing embedded instructions. These cases alone cannot establish general safety.
 
 **Scripted bank decisions** passed on 12/12 approvals and 12/12 denials. Each approval produced one matching mock filing after replay. Denials produced none. These checks used temporary SQLite registers. Model-only runs had no write tools or approval score.
+
+### Evidence scoring functions
+
+For each system, $m$ counts links in valid answers across all 20 cases. Of those, $h$ match the 95 required links. The [scorer](eval/paired/score.js) counts a match only once and only on the correct row or action. Truncated answers contribute no links, but their required links still count toward recall.
+
+$$
+P(h,m)=\frac{h}{m}, \qquad R(h)=\frac{h}{95}
+$$
+
+The graph combines precision $P$ and recall $R$ into a single F₁ score over all links.
+
+$$
+F_1=\frac{2PR}{P+R}=\frac{2h}{95+m}
+$$
+
+Each curve shows the precision and recall pairs that produce the same F₁ score $f$, from 0.02 to 0.98 in steps of 0.02.
+
+$$
+P_f(R)=\frac{fR}{2R-f}, \qquad \frac{f}{2-f}\le R\le 1.
+$$
+
+Gemma 3 and Dolphin 3 both found 53 of 95 links. Gemma returned 147 links and Dolphin returned 153, so their F₁ scores differ (0.438 vs. 0.427). Neither matched an entire review.
 
 <details>
 <summary>Reproduce the results and interpret the comparison</summary>

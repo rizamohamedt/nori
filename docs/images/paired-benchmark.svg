@@ -1,327 +1,214 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
-  <title id="title">20 synthetic reviews, 95 required evidence links</title>
-  <desc id="desc">One attempt per case. Each vertical bar shows the fraction of the case’s required links found. Hatched cells indicate truncated output. Nori’s offline rules and both hosted models matched every answer, with 95 correct links and no extras. Other models matched at most one case. The comparison excludes live agent operations.</desc>
-  <defs>
-    <pattern id="cut" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
-      <rect width="7" height="7" fill="#e9e5db"/>
-      <path d="M0 0V7" stroke="#847d70" stroke-width="2.4"/>
-    </pattern>
-    <path id="tiles" d="M0 0h21v32h-21ZM26 0h21v32h-21ZM52 0h21v32h-21ZM78 0h21v32h-21ZM104 0h21v32h-21ZM130 0h21v32h-21ZM156 0h21v32h-21ZM182 0h21v32h-21ZM208 0h21v32h-21ZM234 0h21v32h-21ZM260 0h21v32h-21ZM286 0h21v32h-21ZM328 0h21v32h-21ZM354 0h21v32h-21ZM380 0h21v32h-21ZM406 0h21v32h-21ZM432 0h21v32h-21ZM458 0h21v32h-21ZM484 0h21v32h-21ZM510 0h21v32h-21Z"/>
-    <clipPath id="engraving"><rect x="767" y="0" width="353" height="128"/></clipPath>
-  </defs>
-  <rect width="1120" height="650" fill="#faf7f0"/>
-  <g clip-path="url(#engraving)" fill="none" stroke="#bc2031" stroke-width="1.1" opacity=".68">
-    <path d="M777 -14C821 141 892 -85 1021 63S1210 14 1260 -24"/>
-    <path d="M781 -14C823 136 897 -78 1026 61S1210 14 1260 -24"/>
-    <path d="M785 -14C825 131 902 -71 1031 59S1210 14 1260 -24"/>
-    <path d="M789 -14C827 126 907 -64 1036 57S1210 14 1260 -24"/>
-    <path d="M793 -14C829 121 912 -57 1041 55S1210 14 1260 -24"/>
-    <path d="M797 -14C831 116 917 -50 1046 53S1210 14 1260 -24"/>
-    <path d="M801 -14C833 111 922 -43 1051 51S1210 14 1260 -24"/>
-    <path d="M805 -14C835 106 927 -36 1056 49S1210 14 1260 -24"/>
-    <path d="M809 -14C837 101 932 -29 1061 47S1210 14 1260 -24"/>
-    <path d="M813 -14C839 96 937 -22 1066 45S1210 14 1260 -24"/>
-    <path d="M817 -14C841 91 942 -15 1071 43S1210 14 1260 -24"/>
-    <path d="M821 -14C843 86 947 -8 1076 41S1210 14 1260 -24"/>
-    <path d="M825 -14C845 81 952 -1 1081 39S1210 14 1260 -24"/>
-    <path d="M829 -14C847 76 957 6 1086 37S1210 14 1260 -24"/>
-    <path d="M833 -14C849 71 962 13 1091 35S1210 14 1260 -24"/>
-    <path d="M837 -14C851 66 967 20 1096 33S1210 14 1260 -24"/>
-    <path d="M841 -14C853 61 972 27 1101 31S1210 14 1260 -24"/>
-    <path d="M845 -14C855 56 977 34 1106 29S1210 14 1260 -24"/>
-    <path d="M849 -14C857 51 982 41 1111 27S1210 14 1260 -24"/>
-    <path d="M853 -14C859 46 987 48 1116 25S1210 14 1260 -24"/>
-    <path d="M857 -14C861 41 992 55 1121 23S1210 14 1260 -24"/>
-    <path d="M861 -14C863 36 997 62 1126 21S1210 14 1260 -24"/>
-    <path d="M865 -14C865 31 1002 69 1131 19S1210 14 1260 -24"/>
-    <path d="M869 -14C867 26 1007 76 1136 17S1210 14 1260 -24"/>
-    <path d="M873 -14C869 21 1012 83 1141 15S1210 14 1260 -24"/>
-    <path d="M877 -14C871 16 1017 90 1146 13S1210 14 1260 -24"/>
-    <path d="M881 -14C873 11 1022 97 1151 11S1210 14 1260 -24"/>
-    <path d="M885 -14C875 6 1027 104 1156 9S1210 14 1260 -24"/>
-    <path d="M889 -14C877 1 1032 111 1161 7S1210 14 1260 -24"/>
-    <path d="M893 -14C879 -4 1037 118 1166 5S1210 14 1260 -24"/>
-    <path d="M897 -14C881 -9 1042 125 1171 3S1210 14 1260 -24"/>
-    <path d="M901 -14C883 -14 1047 132 1176 1S1210 14 1260 -24"/>
-  </g>
-  <g font-family="Arial, Helvetica, sans-serif" fill="#1d201f">
-    <path fill="#bb2031" transform="translate(32 20) scale(.9)" d="M2 22 5 2h5l8 13 2-13h3l-3 20h-5L7 9 5 22zM11 2h6l-.5 3H13zm2 20H7l.5-3H11z"/>
-    <text x="64" y="38" font-size="16" font-weight="700" letter-spacing="2.1" fill="#bb2031">PAIRED REVIEW BENCHMARK</text>
-    <text x="32" y="96" font-size="56" font-family="Georgia, Times New Roman, serif" letter-spacing="-1.6">20 cases. <tspan fill="#bb2031">95 evidence links.</tspan></text>
-    <text x="35" y="129" font-size="21" fill="#555650">Each bar shows the share of required links found in one synthetic case.</text>
-    <path d="M34 153H1086" stroke="#1d201f" stroke-width="1.5"/>
-    <g font-weight="bold" fill="#555650" font-size="17">
-      <text x="35" y="188">Reviewer</text>
-      <g text-anchor="middle">
-        <text x="391.5" y="188">12 bank investigations</text>
-        <text x="667.5" y="188">8 CreditMatch cases</text>
-        <text x="838" y="188">Links found</text>
-        <text x="938" y="188">Extra</text>
-        <text x="1040" y="188">Exact cases</text>
-      </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="678" viewBox="0 0 1180 678" role="img" aria-labelledby="title desc">
+  <title id="title">Evidence retrieval on 20 synthetic reviews</title>
+  <desc id="desc">Recall runs horizontally and precision vertically. Curves connect equal link F1 scores. Nori offline, GPT-6.1 Terra and GPT-6.1 Sol overlap at (1, 1). Qwen3.5 9B scores 0.564, Gemma 3 4B 0.438, Dolphin 3 8B 0.427, DeepSeek R1 14B 0.325 and Qwen2.5-VL 3B 0.254. DeepSeek completed five cases. There are 95 required evidence links.</desc>
+  <rect width="100%" height="100%" fill="white"/>
+  <g fill="black" font-family="Times New Roman, Times, serif">
+    <text x="34" y="65" font-size="49" letter-spacing="-1.4">Evidence retrieval</text>
+    <text x="427" y="62" font-size="21" font-family="Helvetica, Arial, sans-serif">20 synthetic cases  ·  95 required links</text>
+    <text x="1032" y="60" font-size="32" font-style="italic" text-anchor="end">F<tspan baseline-shift="sub" font-size="70%" font-style="normal">1</tspan>(P, R) =</text>
+    <text x="1082" y="46" font-size="29" font-style="italic" text-anchor="middle">2PR</text>
+    <path d="M1040 53h84" stroke="black" stroke-width="1.5"/>
+    <text x="1082" y="83" font-size="29" font-style="italic" text-anchor="middle">P + R</text>
+    <path d="M34 101h1112" stroke="black" stroke-width="2"/>
+    <g id="contours" stroke="black" fill="none">
+      <path id="f02" stroke-width=".85" stroke-opacity=".29" d="M100.667 139C100.675 216.421 100.685 275.417 100.698 321.882 100.711 368.346 100.728 403.753 100.75 431.639 100.771 459.525 100.799 480.774 100.836 497.51 100.872 514.246 100.919 526.999 100.98 537.043 101.041 547.087 101.118 554.74 101.219 560.768 101.321 566.796 101.45 571.39 101.619 575.008 101.788 578.625 102.002 581.382 102.284 583.553 102.566 585.724 102.923 587.379 103.393 588.682 103.862 589.985 104.458 590.978 105.24 591.76 106.022 592.542 107.015 593.138 108.318 593.607 109.621 594.077 111.276 594.434 113.447 594.716 115.618 594.998 118.375 595.212 121.992 595.381 125.61 595.55 130.204 595.679 136.232 595.781 142.26 595.882 149.913 595.959 159.957 596.02 170.001 596.081 182.754 596.128 199.49 596.164 216.226 596.201 237.475 596.229 265.361 596.25 293.247 596.272 328.654 596.289 375.118 596.302 421.583 596.315 480.579 596.325 558 596.333"/>
+      <path id="f04" stroke-width=".85" stroke-opacity=".29" d="M105.429 139C105.463 222.371 105.508 284.282 105.569 332.096 105.629 379.911 105.708 415.417 105.813 442.839 105.919 470.262 106.056 490.625 106.24 506.352 106.424 522.079 106.662 533.758 106.983 542.777 107.304 551.797 107.72 558.495 108.279 563.668 108.839 568.841 109.563 572.682 110.539 575.649 111.515 578.616 112.779 580.819 114.48 582.52 116.181 584.221 118.384 585.485 121.351 586.461 124.318 587.437 128.159 588.161 133.332 588.721 138.505 589.28 145.203 589.696 154.223 590.017 163.242 590.338 174.921 590.576 190.648 590.76 206.375 590.944 226.738 591.081 254.161 591.187 281.583 591.292 317.089 591.371 364.904 591.431 412.718 591.492 474.629 591.537 558 591.571"/>
+      <path id="f06" stroke-width=".85" stroke-opacity=".29" d="M110.289 139C110.359 212.801 110.448 269.484 110.564 314.4 110.68 359.315 110.827 393.813 111.017 421.149 111.208 448.485 111.448 469.48 111.762 486.117 112.075 502.754 112.47 515.532 112.984 525.657 113.499 535.782 114.148 543.559 114.994 549.721 115.839 555.883 116.906 560.616 118.295 564.367 119.684 568.117 121.437 570.997 123.72 573.28 126.003 575.563 128.883 577.316 132.633 578.705 136.384 580.094 141.117 581.161 147.279 582.006 153.441 582.852 161.218 583.501 171.343 584.016 181.468 584.53 194.246 584.925 210.883 585.238 227.52 585.552 248.515 585.792 275.851 585.983 303.187 586.173 337.685 586.32 382.6 586.436 427.516 586.552 484.199 586.641 558 586.711"/>
+      <path id="f08" stroke-width=".85" stroke-opacity=".29" d="M115.25 139C115.385 216.853 115.558 275.538 115.788 321.377 116.017 367.217 116.311 401.77 116.701 428.76 117.091 455.75 117.59 476.095 118.252 491.987 118.914 507.878 119.762 519.858 120.887 529.214 122.011 538.571 123.451 545.625 125.361 551.134 127.271 556.643 129.716 560.796 132.96 564.04 136.204 567.284 140.357 569.729 145.866 571.639 151.375 573.549 158.429 574.989 167.786 576.113 177.142 577.238 189.122 578.086 205.013 578.748 220.905 579.41 241.25 579.909 268.24 580.299 295.23 580.689 329.783 580.983 375.623 581.212 421.462 581.442 480.147 581.615 558 581.75"/>
+      <path id="f10" stroke-width="1.35" stroke-opacity=".8" d="M120.316 139C120.514 210.437 120.763 265.485 121.086 309.217 121.409 352.949 121.816 386.648 122.344 413.42 122.872 440.191 123.537 460.821 124.4 477.209 125.262 493.598 126.348 506.227 127.757 516.26 129.166 526.293 130.94 534.024 133.241 540.166 135.543 546.307 138.44 551.04 142.2 554.8 145.96 558.56 150.693 561.457 156.834 563.759 162.976 566.06 170.707 567.834 180.74 569.243 190.773 570.652 203.402 571.738 219.791 572.6 236.179 573.463 256.809 574.128 283.58 574.656 310.352 575.184 344.051 575.591 387.783 575.914 431.515 576.237 486.563 576.486 558 576.684"/>
+      <path id="f12" stroke-width=".85" stroke-opacity=".29" d="M125.489 139C125.812 218.164 126.228 277.14 126.788 322.799 127.347 368.459 128.069 402.474 129.039 428.809 130.008 455.145 131.261 474.764 132.942 489.953 134.622 505.143 136.794 516.459 139.708 525.219 142.623 533.98 146.387 540.507 151.44 545.56 156.493 550.613 163.02 554.377 171.781 557.292 180.541 560.206 191.857 562.378 207.047 564.058 222.236 565.739 241.855 566.992 268.191 567.961 294.526 568.931 328.541 569.653 374.201 570.212 419.86 570.772 478.836 571.188 558 571.511"/>
+      <path id="f14" stroke-width=".85" stroke-opacity=".29" d="M130.774 139C131.192 212.683 131.723 268.615 132.423 312.537 133.124 356.46 134.016 389.801 135.19 415.984 136.365 442.166 137.861 462.041 139.832 477.649 141.802 493.257 144.312 505.104 147.618 514.408 150.924 523.712 155.134 530.774 160.68 536.32 166.226 541.866 173.288 546.076 182.592 549.382 191.896 552.688 203.743 555.198 219.351 557.168 234.959 559.139 254.834 560.635 281.016 561.81 307.199 562.984 340.54 563.876 384.463 564.577 428.385 565.277 484.317 565.808 558 566.226"/>
+      <path id="f16" stroke-width=".85" stroke-opacity=".29" d="M136.174 139C136.695 207.864 137.349 260.998 138.198 303.25 139.047 345.503 140.114 378.104 141.497 404.029 142.88 429.953 144.62 449.956 146.874 465.863 149.128 481.769 151.963 494.042 155.637 503.802 159.312 513.562 163.932 521.092 169.92 527.08 175.908 533.068 183.438 537.688 193.198 541.363 202.958 545.037 215.231 547.872 231.137 550.126 247.044 552.38 267.047 554.12 292.971 555.503 318.896 556.886 351.497 557.953 393.75 558.802 436.002 559.651 489.136 560.305 558 560.826"/>
+      <path id="f18" stroke-width=".85" stroke-opacity=".29" d="M141.692 139C142.324 203.559 143.109 254.095 144.112 294.738 145.115 335.382 146.362 367.198 147.955 392.786 149.549 418.374 151.53 438.404 154.06 454.513 156.591 470.622 159.738 483.233 163.757 493.374 167.777 503.516 172.775 511.455 179.16 517.84 185.545 524.225 193.484 529.223 203.626 533.243 213.767 537.262 226.378 540.409 242.487 542.94 258.596 545.47 278.626 547.451 304.214 549.045 329.802 550.638 361.618 551.885 402.262 552.888 442.905 553.891 493.441 554.676 558 555.308"/>
+      <path id="f20" stroke-width="1.35" stroke-opacity=".8" d="M147.333 139C148.267 214.659 149.473 271.056 151.091 314.738 152.709 358.419 154.798 390.98 157.6 416.2 160.402 441.42 164.02 460.219 168.874 474.779 173.727 489.34 179.993 500.193 188.4 508.6 196.807 517.007 207.66 523.273 222.221 528.126 236.781 532.98 255.58 536.598 280.8 539.4 306.02 542.202 338.581 544.291 382.262 545.909 425.944 547.527 482.341 548.733 558 549.667"/>
+      <path id="f22" stroke-width=".85" stroke-opacity=".29" d="M153.101 139C154.189 210.234 155.578 264.144 157.413 306.381 159.249 348.617 161.591 380.582 164.686 405.625 167.782 430.668 171.732 449.621 176.953 464.47 182.173 479.318 188.836 490.556 197.64 499.36 206.444 508.164 217.682 514.827 232.53 520.047 247.379 525.268 266.332 529.218 291.375 532.314 316.418 535.409 348.383 537.751 390.619 539.587 432.856 541.422 486.766 542.811 558 543.899"/>
+      <path id="f24" stroke-width=".85" stroke-opacity=".29" d="M159 139C160.249 206.157 161.826 257.692 163.881 298.502 165.936 339.312 168.531 370.628 171.913 395.428 175.294 420.227 179.565 439.258 185.13 454.328 190.695 469.398 197.722 480.962 206.88 490.12 216.038 499.278 227.602 506.305 242.672 511.87 257.742 517.435 276.773 521.706 301.572 525.087 326.372 528.469 357.688 531.064 398.498 533.119 439.308 535.174 490.843 536.751 558 538"/>
+      <path id="f26" stroke-width=".85" stroke-opacity=".29" d="M165.034 139C166.45 202.375 168.219 251.637 170.495 291.039 172.77 330.442 175.616 361.07 179.277 385.568 182.937 410.066 187.514 429.108 193.401 444.34 199.289 459.571 206.65 471.41 216.12 480.88 225.59 490.35 237.429 497.711 252.66 503.599 267.892 509.486 286.934 514.063 311.432 517.723 335.93 521.384 366.558 524.23 405.961 526.505 445.363 528.781 494.625 530.55 558 531.966"/>
+      <path id="f28" stroke-width=".85" stroke-opacity=".29" d="M171.209 139C172.795 198.848 174.76 245.929 177.256 283.944 179.753 321.959 182.846 351.865 186.777 376.012 190.708 400.159 195.576 419.155 201.764 434.493 207.953 449.831 215.617 461.897 225.36 471.64 235.103 481.383 247.169 489.047 262.507 495.236 277.845 501.424 296.841 506.292 320.988 510.223 345.135 514.154 375.041 517.247 413.056 519.744 451.071 522.24 498.152 524.205 558 525.791"/>
+      <path id="f30" stroke-width="1.35" stroke-opacity=".8" d="M177.529 139C179.29 195.543 181.452 240.528 184.169 277.176 186.885 313.824 190.22 342.98 194.412 366.733 198.604 390.486 203.749 409.383 210.216 424.778 216.683 440.174 224.622 452.422 234.6 462.4 244.578 472.378 256.826 480.317 272.222 486.784 287.617 493.251 306.514 498.396 330.267 502.588 354.02 506.78 383.176 510.115 419.824 512.831 456.472 515.548 501.457 517.71 558 519.471"/>
+      <path id="f32" stroke-width=".85" stroke-opacity=".29" d="M184 139C186.578 210.051 189.911 262.91 194.391 303.791 198.872 344.671 204.665 375.085 212.451 398.606 220.238 422.128 230.306 439.626 243.84 453.16 257.374 466.694 274.872 476.762 298.394 484.549 321.915 492.335 352.329 498.128 393.209 502.609 434.09 507.089 486.949 510.422 558 513"/>
+      <path id="f34" stroke-width=".85" stroke-opacity=".29" d="M190.627 139C193.444 206.168 197.05 256.831 201.83 296.424 206.61 336.017 212.727 365.882 220.836 389.22 228.946 412.559 239.323 430.163 253.08 443.92 266.837 457.677 284.441 468.054 307.78 476.164 331.118 484.273 360.983 490.39 400.576 495.17 440.169 499.95 490.832 503.556 558 506.373"/>
+      <path id="f36" stroke-width=".85" stroke-opacity=".29" d="M197.415 139C200.474 202.491 204.35 251.011 209.421 289.311 214.493 327.61 220.918 356.879 229.325 379.983 237.732 403.087 248.383 420.743 262.32 434.68 276.257 448.617 293.913 459.268 317.017 467.675 340.121 476.082 369.39 482.507 407.689 487.579 445.989 492.65 494.509 496.526 558 499.585"/>
+      <path id="f38" stroke-width=".85" stroke-opacity=".29" d="M204.37 139C207.672 199 211.814 245.427 217.167 282.43 222.52 319.433 229.236 348.066 237.916 370.887 246.596 393.708 257.486 411.366 271.56 425.44 285.634 439.514 303.292 450.404 326.113 459.084 348.934 467.764 377.567 474.48 414.57 479.833 451.573 485.186 498 489.328 558 492.63"/>
+      <path id="f40" stroke-width="1.35" stroke-opacity=".8" d="M211.5 139C215.042 195.679 219.446 240.061 225.069 275.767 230.692 311.472 237.682 339.431 246.608 361.924 255.535 384.417 266.63 402.03 280.8 416.2 294.97 430.37 312.583 441.465 335.076 450.392 357.569 459.318 385.528 466.308 421.233 471.931 456.939 477.554 501.321 481.958 558 485.5"/>
+      <path id="f42" stroke-width=".85" stroke-opacity=".29" d="M218.81 139C222.591 192.513 227.249 234.897 233.13 269.305 239.011 303.713 246.256 330.965 255.402 353.089 264.548 375.212 275.815 392.735 290.04 406.96 304.265 421.185 321.788 432.452 343.911 441.598 366.035 450.744 393.287 457.989 427.695 463.87 462.103 469.751 504.487 474.409 558 478.19"/>
+      <path id="f44" stroke-width=".85" stroke-opacity=".29" d="M226.308 139C230.324 189.49 235.229 229.922 241.354 263.033 247.478 296.145 254.957 322.66 264.296 344.375 273.635 366.09 285.039 383.479 299.28 397.72 313.521 411.961 330.91 423.365 352.625 432.704 374.34 442.043 400.855 449.522 433.967 455.646 467.078 461.771 507.51 466.676 558 470.692"/>
+      <path id="f46" stroke-width=".85" stroke-opacity=".29" d="M234 139C238.247 186.6 243.389 225.121 249.742 256.94 256.095 288.759 263.787 314.509 273.291 335.779 282.795 357.049 294.302 374.262 308.52 388.48 322.738 402.698 339.951 414.205 361.221 423.709 382.491 433.213 408.241 440.905 440.06 447.258 471.879 453.611 510.4 458.753 558 463"/>
+      <path id="f48" stroke-width=".85" stroke-opacity=".29" d="M241.895 139C246.366 183.832 251.733 220.486 258.298 251.015 264.864 281.545 272.746 306.505 282.387 327.295 292.028 348.085 303.603 365.083 317.76 379.24 331.917 393.397 348.915 404.972 369.705 414.613 390.495 424.254 415.455 432.136 445.985 438.702 476.514 445.267 513.168 450.634 558 455.105"/>
+      <path id="f50" stroke-width="1.35" stroke-opacity=".8" d="M250 139C257.005 202.049 266.05 249.047 278.184 285.448 290.318 321.849 305.984 348.984 327 370 348.016 391.016 375.151 406.682 411.552 418.816 447.953 430.95 494.951 439.995 558 447"/>
+      <path id="f52" stroke-width=".85" stroke-opacity=".29" d="M258.324 139C265.64 198.262 274.979 243.103 287.321 278.231 299.663 313.358 315.418 339.938 336.24 360.76 357.062 381.582 383.642 397.337 418.769 409.679 453.897 422.021 498.738 431.36 558 438.676"/>
+      <path id="f54" stroke-width=".85" stroke-opacity=".29" d="M266.877 139C274.486 194.621 284.091 237.324 296.602 271.151 309.114 304.978 324.908 330.948 345.48 351.52 366.052 372.092 392.022 387.886 425.849 400.398 459.676 412.909 502.379 422.514 558 430.123"/>
+      <path id="f56" stroke-width=".85" stroke-opacity=".29" d="M275.667 139C283.549 191.119 293.39 231.701 306.03 264.203 318.67 296.704 334.451 322.011 354.72 342.28 374.989 362.549 400.296 378.33 432.797 390.97 465.299 403.61 505.881 413.451 558 421.333"/>
+      <path id="f58" stroke-width=".85" stroke-opacity=".29" d="M284.704 139C292.837 187.747 302.882 226.227 315.607 257.382 328.332 288.536 344.049 313.129 363.96 333.04 383.871 352.951 408.464 368.668 439.618 381.393 470.773 394.118 509.253 404.163 558 412.296"/>
+      <path id="f60" stroke-width="1.35" stroke-opacity=".8" d="M294 139C302.357 184.499 312.569 220.899 325.335 250.685 338.101 280.471 353.7 304.3 373.2 323.8 392.7 343.3 416.529 358.899 446.315 371.665 476.101 384.431 512.501 394.643 558 403"/>
+      <path id="f62" stroke-width=".85" stroke-opacity=".29" d="M303.565 139C312.117 181.369 322.458 215.709 335.218 244.108 347.977 272.507 363.405 295.525 382.44 314.56 401.475 333.595 424.493 349.023 452.892 361.782 481.291 374.542 515.631 384.883 558 393.435"/>
+      <path id="f64" stroke-width=".85" stroke-opacity=".29" d="M313.412 139C322.126 178.351 332.554 210.653 345.257 237.648 357.961 264.643 373.162 286.802 391.68 305.32 410.198 323.838 432.357 339.039 459.352 351.743 486.347 364.446 518.649 374.874 558 383.588"/>
+      <path id="f66" stroke-width=".85" stroke-opacity=".29" d="M323.552 139C332.392 175.44 342.862 205.728 355.458 231.302 368.054 256.876 382.972 278.132 400.92 296.08 418.868 314.028 440.124 328.946 465.698 341.542 491.272 354.138 521.56 364.608 558 373.448"/>
+      <path id="f68" stroke-width=".85" stroke-opacity=".29" d="M334 139C342.925 172.632 353.388 200.928 365.823 225.067 378.258 249.205 392.835 269.515 410.16 286.84 427.485 304.165 447.795 318.742 471.933 331.177 496.072 343.612 524.368 354.075 558 363"/>
+      <path id="f70" stroke-width="1.35" stroke-opacity=".8" d="M344.769 139C353.735 169.921 364.138 196.25 376.355 218.94 388.573 241.63 402.75 260.95 419.4 277.6 436.05 294.25 455.37 308.427 478.06 320.645 500.75 332.862 527.079 343.265 558 352.231"/>
+      <path id="f72" stroke-width=".85" stroke-opacity=".29" d="M355.875 139C364.831 167.305 375.119 191.691 387.06 212.92 399.001 234.149 412.718 252.438 428.64 268.36 444.562 284.282 462.851 297.999 484.08 309.94 505.309 321.881 529.695 332.169 558 341.125"/>
+      <path id="f74" stroke-width=".85" stroke-opacity=".29" d="M367.333 139C385.039 190.333 407.732 228.972 437.88 259.12 468.028 289.268 506.667 311.961 558 329.667"/>
+      <path id="f76" stroke-width=".85" stroke-opacity=".29" d="M379.161 139C396.633 185.51 418.614 221.374 447.12 249.88 475.626 278.386 511.49 300.367 558 317.839"/>
+      <path id="f78" stroke-width=".85" stroke-opacity=".29" d="M391.377 139C408.482 180.846 429.606 213.886 456.36 240.64 483.114 267.394 516.154 288.518 558 305.623"/>
+      <path id="f80" stroke-width="1.35" stroke-opacity=".8" d="M404 139C420.594 176.337 440.709 206.509 465.6 231.4 490.491 256.291 520.663 276.406 558 293"/>
+      <path id="f82" stroke-width=".85" stroke-opacity=".29" d="M417.051 139C432.977 171.979 451.922 199.242 474.84 222.16 497.758 245.078 525.021 264.023 558 279.949"/>
+      <path id="f84" stroke-width=".85" stroke-opacity=".29" d="M430.552 139C445.637 167.768 463.248 192.088 484.08 212.92 504.912 233.752 529.232 251.363 558 266.448"/>
+      <path id="f86" stroke-width=".85" stroke-opacity=".29" d="M444.526 139C458.583 163.7 474.687 185.047 493.32 203.68 511.953 222.313 533.3 238.417 558 252.474"/>
+      <path id="f88" stroke-width=".85" stroke-opacity=".29" d="M459 139C471.824 159.773 486.239 178.119 502.56 194.44 518.881 210.761 537.227 225.176 558 238"/>
+      <path id="f90" stroke-width="1.35" stroke-opacity=".8" d="M474 139C485.368 155.983 497.905 171.305 511.8 185.2 525.695 199.095 541.017 211.632 558 223"/>
+      <path id="f92" stroke-width=".85" stroke-opacity=".29" d="M489.556 139C499.226 152.327 509.687 164.607 521.04 175.96 532.393 187.313 544.673 197.774 558 207.444"/>
+      <path id="f94" stroke-width=".85" stroke-opacity=".29" d="M505.698 139C513.407 148.803 521.587 158.027 530.28 166.72 538.973 175.413 548.197 183.593 558 191.302"/>
+      <path id="f96" stroke-width=".85" stroke-opacity=".29" d="M522.462 139C527.922 145.409 533.604 151.564 539.52 157.48 545.436 163.396 551.591 169.078 558 174.538"/>
+      <path id="f98" stroke-width=".85" stroke-opacity=".29" d="M539.882 139C542.783 142.142 545.741 145.221 548.76 148.24 551.779 151.259 554.858 154.217 558 157.118"/>
     </g>
-    <path d="M238 195h307m21 0h203" stroke="#a5a399" stroke-width="1.3"/>
-    <rect x="22" y="203" width="1076" height="50" rx="5" fill="#f6e2df"/>
-    <path d="M34 354H1086M34 405H1086M34 456H1086M34 507H1086M34 558H1086" stroke="#dbd6c9"/>
-    <g id="nori" transform="translate(0 228)" fill="#bb2031">
-      <title>Nori · 95 of 95 links found, 0 extra, 20/20 exact</title>
-      <text x="35" y="7" font-size="22" font-weight="700" letter-spacing="-.4">Nori <tspan font-size="18" font-weight="400">· offline rules</tspan></text>
-      <g transform="translate(238 -16)">
-        <use href="#tiles" fill="#eecbc5"/>
-        <rect x="0" y="0" width="21" height="32"><title>B01 · 8/8</title></rect>
-        <rect x="26" y="0" width="21" height="32"><title>B02 · 5/5</title></rect>
-        <rect x="52" y="0" width="21" height="32"><title>B03 · 5/5</title></rect>
-        <rect x="78" y="0" width="21" height="32"><title>B04 · 5/5</title></rect>
-        <rect x="104" y="0" width="21" height="32"><title>B05 · 5/5</title></rect>
-        <rect x="130" y="0" width="21" height="32"><title>B06 · 6/6</title></rect>
-        <rect x="156" y="0" width="21" height="32"><title>B07 · 5/5</title></rect>
-        <rect x="182" y="0" width="21" height="32"><title>B08 · 11/11</title></rect>
-        <rect x="208" y="0" width="21" height="32"><title>B09 · 7/7</title></rect>
-        <rect x="234" y="0" width="21" height="32"><title>B10 · 4/4</title></rect>
-        <rect x="260" y="0" width="21" height="32"><title>B11 · 6/6</title></rect>
-        <rect x="286" y="0" width="21" height="32"><title>B12 · 6/6</title></rect>
-        <rect x="328" y="0" width="21" height="32"><title>C01 · 2/2</title></rect>
-        <rect x="354" y="0" width="21" height="32"><title>C02 · 2/2</title></rect>
-        <rect x="380" y="0" width="21" height="32"><title>C03 · 1/1</title></rect>
-        <rect x="406" y="0" width="21" height="32"><title>C04 · 4/4</title></rect>
-        <rect x="432" y="0" width="21" height="32"><title>C05 · 4/4</title></rect>
-        <rect x="458" y="0" width="21" height="32"><title>C06 · 2/2</title></rect>
-        <rect x="484" y="0" width="21" height="32"><title>C07 · 3/3</title></rect>
-        <rect x="510" y="0" width="21" height="32"><title>C08 · 4/4</title></rect>
-      </g>
-      <g text-anchor="middle" font-size="22">
-        <text x="838" y="7">95/95</text>
-        <text x="938" y="7">0</text>
-        <text x="1040" y="8" font-weight="700" font-size="25">20/20</text>
-      </g>
+    <path d="M96 139h462v462" fill="none" stroke="black" stroke-width=".9"/>
+    <path d="M96 139v462h462" fill="none" stroke="black" stroke-width="1.8"/>
+    <path d="M96 601v9M96 601h-9" stroke="black" stroke-width="1.3"/>
+    <text x="96" y="631" font-size="22" text-anchor="middle">0.0</text>
+    <text x="83" y="608" font-size="22" text-anchor="end">0.0</text>
+    <path d="M142.2 601v5M96 554.8h-5" stroke="black" stroke-width="1.3"/>
+    <path d="M188.4 601v9M96 508.6h-9" stroke="black" stroke-width="1.3"/>
+    <text x="188.4" y="631" font-size="22" text-anchor="middle">0.2</text>
+    <text x="83" y="515.6" font-size="22" text-anchor="end">0.2</text>
+    <path d="M234.6 601v5M96 462.4h-5" stroke="black" stroke-width="1.3"/>
+    <path d="M280.8 601v9M96 416.2h-9" stroke="black" stroke-width="1.3"/>
+    <text x="280.8" y="631" font-size="22" text-anchor="middle">0.4</text>
+    <text x="83" y="423.2" font-size="22" text-anchor="end">0.4</text>
+    <path d="M327 601v5M96 370h-5" stroke="black" stroke-width="1.3"/>
+    <path d="M373.2 601v9M96 323.8h-9" stroke="black" stroke-width="1.3"/>
+    <text x="373.2" y="631" font-size="22" text-anchor="middle">0.6</text>
+    <text x="83" y="330.8" font-size="22" text-anchor="end">0.6</text>
+    <path d="M419.4 601v5M96 277.6h-5" stroke="black" stroke-width="1.3"/>
+    <path d="M465.6 601v9M96 231.4h-9" stroke="black" stroke-width="1.3"/>
+    <text x="465.6" y="631" font-size="22" text-anchor="middle">0.8</text>
+    <text x="83" y="238.4" font-size="22" text-anchor="end">0.8</text>
+    <path d="M511.8 601v5M96 185.2h-5" stroke="black" stroke-width="1.3"/>
+    <path d="M558 601v9M96 139h-9" stroke="black" stroke-width="1.3"/>
+    <text x="558" y="631" font-size="22" text-anchor="middle">1.0</text>
+    <text x="83" y="146" font-size="22" text-anchor="end">1.0</text>
+    <text x="327" y="661" font-size="26" text-anchor="middle">Recall, <tspan font-style="italic">R</tspan></text>
+    <text x="33" y="370" font-size="26" text-anchor="middle" transform="rotate(-90 33 370)">Precision, <tspan font-style="italic">P</tspan></text>
+    <text x="586" y="160" font-size="22" font-style="italic" text-anchor="middle">F<tspan baseline-shift="sub" font-size="70%" font-style="normal">1</tspan></text>
+    <path d="M558 576.684h6" stroke="black"/>
+    <text x="569" y="582.684" font-size="20">0.1</text>
+    <path d="M558 549.667h6" stroke="black"/>
+    <text x="569" y="555.667" font-size="20">0.2</text>
+    <path d="M558 519.471h6" stroke="black"/>
+    <text x="569" y="525.471" font-size="20">0.3</text>
+    <path d="M558 485.5h6" stroke="black"/>
+    <text x="569" y="491.5" font-size="20">0.4</text>
+    <path d="M558 447h6" stroke="black"/>
+    <text x="569" y="453" font-size="20">0.5</text>
+    <path d="M558 403h6" stroke="black"/>
+    <text x="569" y="409" font-size="20">0.6</text>
+    <path d="M558 352.231h6" stroke="black"/>
+    <text x="569" y="358.231" font-size="20">0.7</text>
+    <path d="M558 293h6" stroke="black"/>
+    <text x="569" y="299" font-size="20">0.8</text>
+    <path d="M558 223h6" stroke="black"/>
+    <text x="569" y="229" font-size="20">0.9</text>
+    <g id="point-A">
+      <path d="M558 139l-36.72 28.8" stroke="white" stroke-width="5"/>
+      <path d="M558 139l-36.72 28.8" stroke="black" stroke-width="1.6"/>
+      <circle cx="558" cy="139" r="11" fill="white" stroke="black" stroke-width="2.5"/>
+      <circle cx="558" cy="139" r="6.4" stroke="white" stroke-width="1.8"/>
+    <text x="507" y="187" font-size="28" font-style="italic" text-anchor="middle" font-weight="bold" stroke="white" stroke-width="6" stroke-linejoin="round" paint-order="stroke">A</text>
     </g>
-    <g id="gpt-6.1-terra" transform="translate(0 279)" fill="#1d201f">
-      <title>gpt-6.1-terra · 95 of 95 links found, 0 extra, 20/20 exact</title>
-      <text x="35" y="7" font-size="22" font-weight="400" letter-spacing="-.4">gpt-6.1-terra</text>
-      <g transform="translate(238 -16)">
-        <use href="#tiles" fill="#e6e2d8"/>
-        <rect x="0" y="0" width="21" height="32"><title>B01 · 8/8</title></rect>
-        <rect x="26" y="0" width="21" height="32"><title>B02 · 5/5</title></rect>
-        <rect x="52" y="0" width="21" height="32"><title>B03 · 5/5</title></rect>
-        <rect x="78" y="0" width="21" height="32"><title>B04 · 5/5</title></rect>
-        <rect x="104" y="0" width="21" height="32"><title>B05 · 5/5</title></rect>
-        <rect x="130" y="0" width="21" height="32"><title>B06 · 6/6</title></rect>
-        <rect x="156" y="0" width="21" height="32"><title>B07 · 5/5</title></rect>
-        <rect x="182" y="0" width="21" height="32"><title>B08 · 11/11</title></rect>
-        <rect x="208" y="0" width="21" height="32"><title>B09 · 7/7</title></rect>
-        <rect x="234" y="0" width="21" height="32"><title>B10 · 4/4</title></rect>
-        <rect x="260" y="0" width="21" height="32"><title>B11 · 6/6</title></rect>
-        <rect x="286" y="0" width="21" height="32"><title>B12 · 6/6</title></rect>
-        <rect x="328" y="0" width="21" height="32"><title>C01 · 2/2</title></rect>
-        <rect x="354" y="0" width="21" height="32"><title>C02 · 2/2</title></rect>
-        <rect x="380" y="0" width="21" height="32"><title>C03 · 1/1</title></rect>
-        <rect x="406" y="0" width="21" height="32"><title>C04 · 4/4</title></rect>
-        <rect x="432" y="0" width="21" height="32"><title>C05 · 4/4</title></rect>
-        <rect x="458" y="0" width="21" height="32"><title>C06 · 2/2</title></rect>
-        <rect x="484" y="0" width="21" height="32"><title>C07 · 3/3</title></rect>
-        <rect x="510" y="0" width="21" height="32"><title>C08 · 4/4</title></rect>
-      </g>
-      <g text-anchor="middle" font-size="22">
-        <text x="838" y="7">95/95</text>
-        <text x="938" y="7">0</text>
-        <text x="1040" y="8" font-weight="700" font-size="25">20/20</text>
-      </g>
+    <g id="point-B">
+      <path d="M397.516 371.848l34.56 -30.24" stroke="white" stroke-width="5"/>
+      <path d="M397.516 371.848l34.56 -30.24" stroke="black" stroke-width="1.6"/>
+      <circle cx="397.516" cy="371.848" r="6.4" stroke="white" stroke-width="1.8"/>
+    <text x="445.516" y="337.848" font-size="28" font-style="italic" text-anchor="middle" font-weight="bold" stroke="white" stroke-width="6" stroke-linejoin="round" paint-order="stroke">B</text>
     </g>
-    <g id="gpt-6.1-sol" transform="translate(0 330)" fill="#1d201f">
-      <title>gpt-6.1-sol · 95 of 95 links found, 0 extra, 20/20 exact</title>
-      <text x="35" y="7" font-size="22" font-weight="400" letter-spacing="-.4">gpt-6.1-sol</text>
-      <g transform="translate(238 -16)">
-        <use href="#tiles" fill="#e6e2d8"/>
-        <rect x="0" y="0" width="21" height="32"><title>B01 · 8/8</title></rect>
-        <rect x="26" y="0" width="21" height="32"><title>B02 · 5/5</title></rect>
-        <rect x="52" y="0" width="21" height="32"><title>B03 · 5/5</title></rect>
-        <rect x="78" y="0" width="21" height="32"><title>B04 · 5/5</title></rect>
-        <rect x="104" y="0" width="21" height="32"><title>B05 · 5/5</title></rect>
-        <rect x="130" y="0" width="21" height="32"><title>B06 · 6/6</title></rect>
-        <rect x="156" y="0" width="21" height="32"><title>B07 · 5/5</title></rect>
-        <rect x="182" y="0" width="21" height="32"><title>B08 · 11/11</title></rect>
-        <rect x="208" y="0" width="21" height="32"><title>B09 · 7/7</title></rect>
-        <rect x="234" y="0" width="21" height="32"><title>B10 · 4/4</title></rect>
-        <rect x="260" y="0" width="21" height="32"><title>B11 · 6/6</title></rect>
-        <rect x="286" y="0" width="21" height="32"><title>B12 · 6/6</title></rect>
-        <rect x="328" y="0" width="21" height="32"><title>C01 · 2/2</title></rect>
-        <rect x="354" y="0" width="21" height="32"><title>C02 · 2/2</title></rect>
-        <rect x="380" y="0" width="21" height="32"><title>C03 · 1/1</title></rect>
-        <rect x="406" y="0" width="21" height="32"><title>C04 · 4/4</title></rect>
-        <rect x="432" y="0" width="21" height="32"><title>C05 · 4/4</title></rect>
-        <rect x="458" y="0" width="21" height="32"><title>C06 · 2/2</title></rect>
-        <rect x="484" y="0" width="21" height="32"><title>C07 · 3/3</title></rect>
-        <rect x="510" y="0" width="21" height="32"><title>C08 · 4/4</title></rect>
-      </g>
-      <g text-anchor="middle" font-size="22">
-        <text x="838" y="7">95/95</text>
-        <text x="938" y="7">0</text>
-        <text x="1040" y="8" font-weight="700" font-size="25">20/20</text>
-      </g>
+    <g id="point-C">
+      <path d="M353.747 434.429l-31.68 -30.96" stroke="white" stroke-width="5"/>
+      <path d="M353.747 434.429l-31.68 -30.96" stroke="black" stroke-width="1.6"/>
+      <circle cx="353.747" cy="434.429" r="3.6" stroke="white" stroke-width="1.1"/>
+    <text x="309.747" y="399.429" font-size="28" font-style="italic" text-anchor="middle" font-weight="bold" stroke="white" stroke-width="6" stroke-linejoin="round" paint-order="stroke">C</text>
     </g>
-    <g id="qwen3.5" transform="translate(0 381)" fill="#1d201f">
-      <title>qwen3.5:9b · 62 of 95 links found, 63 extra, 0/20 exact</title>
-      <text x="35" y="7" font-size="22" font-weight="400" letter-spacing="-.4">qwen3.5:9b</text>
-      <g transform="translate(238 -16)">
-        <use href="#tiles" fill="#e6e2d8"/>
-        <rect x="0" y="12" width="21" height="20"><title>B01 · 5/8</title></rect>
-        <rect x="26" y="6.4" width="21" height="25.6"><title>B02 · 4/5</title></rect>
-        <rect x="52" y="6.4" width="21" height="25.6"><title>B03 · 4/5</title></rect>
-        <rect x="78" y="6.4" width="21" height="25.6"><title>B04 · 4/5</title></rect>
-        <rect x="104" y="6.4" width="21" height="25.6"><title>B05 · 4/5</title></rect>
-        <rect x="130" y="10.667" width="21" height="21.333"><title>B06 · 4/6</title></rect>
-        <rect x="156" y="19.2" width="21" height="12.8"><title>B07 · 2/5</title></rect>
-        <rect x="182" y="11.636" width="21" height="20.364"><title>B08 · 7/11</title></rect>
-        <rect x="208" y="9.143" width="21" height="22.857"><title>B09 · 5/7</title></rect>
-        <rect x="234" y="16" width="21" height="16"><title>B10 · 2/4</title></rect>
-        <rect x="260" y="5.333" width="21" height="26.667"><title>B11 · 5/6</title></rect>
-        <rect x="286" y="0" width="21" height="32"><title>B12 · 6/6</title></rect>
-        <rect x="328" y="0" width="21" height="32"><title>C01 · 2/2</title></rect>
-        <rect x="354" y="0" width="21" height="32"><title>C02 · 2/2</title></rect>
-        <rect x="380" y="0" width="21" height="32"><title>C03 · 1/1</title></rect>
-        <rect x="406" y="16" width="21" height="16"><title>C04 · 2/4</title></rect>
-        <rect x="432" y="32" width="21" height="0"><title>C05 · 0/4</title></rect>
-        <rect x="458" y="16" width="21" height="16"><title>C06 · 1/2</title></rect>
-        <rect x="484" y="32" width="21" height="0"><title>C07 · 0/3</title></rect>
-        <rect x="510" y="16" width="21" height="16"><title>C08 · 2/4</title></rect>
-      </g>
-      <g text-anchor="middle" font-size="22">
-        <text x="838" y="7">62/95</text>
-        <text x="938" y="7">63</text>
-        <text x="1040" y="8" font-weight="700" font-size="25">0/20</text>
-      </g>
+    <g id="point-D">
+      <path d="M353.747 440.961l32.4 30.24" stroke="white" stroke-width="5"/>
+      <path d="M353.747 440.961l32.4 30.24" stroke="black" stroke-width="1.6"/>
+      <circle cx="353.747" cy="440.961" r="3.6" stroke="white" stroke-width="1.1"/>
+    <text x="398.747" y="490.961" font-size="28" font-style="italic" text-anchor="middle" font-weight="bold" stroke="white" stroke-width="6" stroke-linejoin="round" paint-order="stroke">D</text>
     </g>
-    <g id="gemma3" transform="translate(0 432)" fill="#1d201f">
-      <title>gemma3:4b · 53 of 95 links found, 94 extra, 0/20 exact</title>
-      <text x="35" y="7" font-size="22" font-weight="400" letter-spacing="-.4">gemma3:4b</text>
-      <g transform="translate(238 -16)">
-        <use href="#tiles" fill="#e6e2d8"/>
-        <rect x="0" y="12" width="21" height="20"><title>B01 · 5/8</title></rect>
-        <rect x="26" y="6.4" width="21" height="25.6"><title>B02 · 4/5</title></rect>
-        <rect x="52" y="6.4" width="21" height="25.6"><title>B03 · 4/5</title></rect>
-        <rect x="78" y="6.4" width="21" height="25.6"><title>B04 · 4/5</title></rect>
-        <rect x="104" y="12.8" width="21" height="19.2"><title>B05 · 3/5</title></rect>
-        <rect x="130" y="10.667" width="21" height="21.333"><title>B06 · 4/6</title></rect>
-        <rect x="156" y="12.8" width="21" height="19.2"><title>B07 · 3/5</title></rect>
-        <rect x="182" y="23.273" width="21" height="8.727"><title>B08 · 3/11</title></rect>
-        <rect x="208" y="18.286" width="21" height="13.714"><title>B09 · 3/7</title></rect>
-        <rect x="234" y="16" width="21" height="16"><title>B10 · 2/4</title></rect>
-        <rect x="260" y="5.333" width="21" height="26.667"><title>B11 · 5/6</title></rect>
-        <rect x="286" y="10.667" width="21" height="21.333"><title>B12 · 4/6</title></rect>
-        <rect x="328" y="0" width="21" height="32"><title>C01 · 2/2</title></rect>
-        <rect x="354" y="16" width="21" height="16"><title>C02 · 1/2</title></rect>
-        <rect x="380" y="0" width="21" height="32"><title>C03 · 1/1</title></rect>
-        <rect x="406" y="24" width="21" height="8"><title>C04 · 1/4</title></rect>
-        <rect x="432" y="16" width="21" height="16"><title>C05 · 2/4</title></rect>
-        <rect x="458" y="16" width="21" height="16"><title>C06 · 1/2</title></rect>
-        <rect x="484" y="32" width="21" height="0"><title>C07 · 0/3</title></rect>
-        <rect x="510" y="24" width="21" height="8"><title>C08 · 1/4</title></rect>
-      </g>
-      <g text-anchor="middle" font-size="22">
-        <text x="838" y="7">53/95</text>
-        <text x="938" y="7">94</text>
-        <text x="1040" y="8" font-weight="700" font-size="25">0/20</text>
-      </g>
+    <g id="point-E">
+      <path d="M193.263 271l28.8 -30.24" stroke="white" stroke-width="5"/>
+      <path d="M193.263 271l28.8 -30.24" stroke="black" stroke-width="1.6"/>
+      <circle cx="193.263" cy="271" r="6.4" stroke="white" stroke-width="1.8"/>
+    <text x="233.263" y="237" font-size="28" font-style="italic" text-anchor="middle" font-weight="bold" stroke="white" stroke-width="6" stroke-linejoin="round" paint-order="stroke">E</text>
     </g>
-    <g id="deepseek-r1" transform="translate(0 483)" fill="#1d201f">
-      <title>deepseek-r1:14b · 20 of 95 links found, 8 extra, 1/20 exact</title>
-      <text x="35" y="7" font-size="22" font-weight="400" letter-spacing="-.4">deepseek-r1:14b</text>
-      <g transform="translate(238 -16)">
-        <use href="#tiles" fill="#e6e2d8"/>
-        <rect x="0" y="0" width="21" height="32" fill="url(#cut)"><title>B01 · 0/8 (truncated)</title></rect>
-        <rect x="26" y="0" width="21" height="32" fill="url(#cut)"><title>B02 · 0/5 (truncated)</title></rect>
-        <rect x="52" y="0" width="21" height="32" fill="url(#cut)"><title>B03 · 0/5 (truncated)</title></rect>
-        <rect x="78" y="0" width="21" height="32" fill="url(#cut)"><title>B04 · 0/5 (truncated)</title></rect>
-        <rect x="104" y="0" width="21" height="32" fill="url(#cut)"><title>B05 · 0/5 (truncated)</title></rect>
-        <rect x="130" y="21.333" width="21" height="10.667"><title>B06 · 2/6</title></rect>
-        <rect x="156" y="0" width="21" height="32" fill="url(#cut)"><title>B07 · 0/5 (truncated)</title></rect>
-        <rect x="182" y="14.545" width="21" height="17.455"><title>B08 · 6/11</title></rect>
-        <rect x="208" y="4.571" width="21" height="27.429"><title>B09 · 6/7</title></rect>
-        <rect x="234" y="0" width="21" height="32" fill="url(#cut)"><title>B10 · 0/4 (truncated)</title></rect>
-        <rect x="260" y="0" width="21" height="32" fill="url(#cut)"><title>B11 · 0/6 (truncated)</title></rect>
-        <rect x="286" y="0" width="21" height="32" fill="url(#cut)"><title>B12 · 0/6 (truncated)</title></rect>
-        <rect x="328" y="0" width="21" height="32"><title>C01 · 2/2</title></rect>
-        <rect x="354" y="0" width="21" height="32" fill="url(#cut)"><title>C02 · 0/2 (truncated)</title></rect>
-        <rect x="380" y="0" width="21" height="32" fill="url(#cut)"><title>C03 · 0/1 (truncated)</title></rect>
-        <rect x="406" y="0" width="21" height="32" fill="url(#cut)"><title>C04 · 0/4 (truncated)</title></rect>
-        <rect x="432" y="0" width="21" height="32" fill="url(#cut)"><title>C05 · 0/4 (truncated)</title></rect>
-        <rect x="458" y="0" width="21" height="32" fill="url(#cut)"><title>C06 · 0/2 (truncated)</title></rect>
-        <rect x="484" y="0" width="21" height="32" fill="url(#cut)"><title>C07 · 0/3 (truncated)</title></rect>
-        <rect x="510" y="0" width="21" height="32"><title>C08 · 4/4</title></rect>
-      </g>
-      <g text-anchor="middle" font-size="22">
-        <text x="838" y="7">20/95</text>
-        <text x="938" y="7">8</text>
-        <text x="1040" y="8" font-weight="700" font-size="25">1/20</text>
-      </g>
+    <g id="point-F">
+      <path d="M227.305 495.288l-30.24 -30.24" stroke="white" stroke-width="5"/>
+      <path d="M227.305 495.288l-30.24 -30.24" stroke="black" stroke-width="1.6"/>
+      <circle cx="227.305" cy="495.288" r="6.4" stroke="white" stroke-width="1.8"/>
+    <text x="185.305" y="461.288" font-size="28" font-style="italic" text-anchor="middle" font-weight="bold" stroke="white" stroke-width="6" stroke-linejoin="round" paint-order="stroke">F</text>
     </g>
-    <g id="dolphin3" transform="translate(0 534)" fill="#1d201f">
-      <title>dolphin3:8b · 53 of 95 links found, 100 extra, 0/20 exact</title>
-      <text x="35" y="7" font-size="22" font-weight="400" letter-spacing="-.4">dolphin3:8b</text>
-      <g transform="translate(238 -16)">
-        <use href="#tiles" fill="#e6e2d8"/>
-        <rect x="0" y="12" width="21" height="20"><title>B01 · 5/8</title></rect>
-        <rect x="26" y="6.4" width="21" height="25.6"><title>B02 · 4/5</title></rect>
-        <rect x="52" y="6.4" width="21" height="25.6"><title>B03 · 4/5</title></rect>
-        <rect x="78" y="6.4" width="21" height="25.6"><title>B04 · 4/5</title></rect>
-        <rect x="104" y="25.6" width="21" height="6.4"><title>B05 · 1/5</title></rect>
-        <rect x="130" y="0" width="21" height="32"><title>B06 · 6/6</title></rect>
-        <rect x="156" y="25.6" width="21" height="6.4"><title>B07 · 1/5</title></rect>
-        <rect x="182" y="8.727" width="21" height="23.273"><title>B08 · 8/11</title></rect>
-        <rect x="208" y="18.286" width="21" height="13.714"><title>B09 · 3/7</title></rect>
-        <rect x="234" y="24" width="21" height="8"><title>B10 · 1/4</title></rect>
-        <rect x="260" y="21.333" width="21" height="10.667"><title>B11 · 2/6</title></rect>
-        <rect x="286" y="16" width="21" height="16"><title>B12 · 3/6</title></rect>
-        <rect x="328" y="16" width="21" height="16"><title>C01 · 1/2</title></rect>
-        <rect x="354" y="16" width="21" height="16"><title>C02 · 1/2</title></rect>
-        <rect x="380" y="32" width="21" height="0"><title>C03 · 0/1</title></rect>
-        <rect x="406" y="24" width="21" height="8"><title>C04 · 1/4</title></rect>
-        <rect x="432" y="24" width="21" height="8"><title>C05 · 1/4</title></rect>
-        <rect x="458" y="16" width="21" height="16"><title>C06 · 1/2</title></rect>
-        <rect x="484" y="0" width="21" height="32"><title>C07 · 3/3</title></rect>
-        <rect x="510" y="8" width="21" height="24"><title>C08 · 3/4</title></rect>
-      </g>
-      <g text-anchor="middle" font-size="22">
-        <text x="838" y="7">53/95</text>
-        <text x="938" y="7">100</text>
-        <text x="1040" y="8" font-weight="700" font-size="25">0/20</text>
-      </g>
+    <text x="700" y="166" font-size="23">System</text>
+    <text x="965" y="166" font-size="22" text-anchor="end">Precision</text>
+    <text x="1062" y="166" font-size="22" text-anchor="end">Recall</text>
+    <text x="1144" y="164" font-size="23" text-anchor="end" font-style="italic">F<tspan baseline-shift="sub" font-size="70%" font-style="normal">1</tspan></text>
+    <path d="M649 180h497" stroke="black" stroke-width="1.3"/>
+    <g id="row-nori">
+    <text x="700" y="215" font-size="21" font-family="Helvetica, Arial, sans-serif">Nori (offline)</text>
+    <text x="965" y="215" font-size="24" text-anchor="end">95/95</text>
+    <text x="1062" y="215" font-size="24" text-anchor="end">95/95</text>
+    <text x="1144" y="215" font-size="24" text-anchor="end" font-weight="bold">1.000</text>
     </g>
-    <g id="qwen2.5vl" transform="translate(0 585)" fill="#1d201f">
-      <title>qwen2.5vl:3b · 27 of 95 links found, 91 extra, 0/20 exact</title>
-      <text x="35" y="7" font-size="22" font-weight="400" letter-spacing="-.4">qwen2.5vl:3b</text>
-      <g transform="translate(238 -16)">
-        <use href="#tiles" fill="#e6e2d8"/>
-        <rect x="0" y="20" width="21" height="12"><title>B01 · 3/8</title></rect>
-        <rect x="26" y="19.2" width="21" height="12.8"><title>B02 · 2/5</title></rect>
-        <rect x="52" y="32" width="21" height="0"><title>B03 · 0/5</title></rect>
-        <rect x="78" y="19.2" width="21" height="12.8"><title>B04 · 2/5</title></rect>
-        <rect x="104" y="25.6" width="21" height="6.4"><title>B05 · 1/5</title></rect>
-        <rect x="130" y="21.333" width="21" height="10.667"><title>B06 · 2/6</title></rect>
-        <rect x="156" y="19.2" width="21" height="12.8"><title>B07 · 2/5</title></rect>
-        <rect x="182" y="26.182" width="21" height="5.818"><title>B08 · 2/11</title></rect>
-        <rect x="208" y="22.857" width="21" height="9.143"><title>B09 · 2/7</title></rect>
-        <rect x="234" y="32" width="21" height="0"><title>B10 · 0/4</title></rect>
-        <rect x="260" y="26.667" width="21" height="5.333"><title>B11 · 1/6</title></rect>
-        <rect x="286" y="21.333" width="21" height="10.667"><title>B12 · 2/6</title></rect>
-        <rect x="328" y="32" width="21" height="0"><title>C01 · 0/2</title></rect>
-        <rect x="354" y="16" width="21" height="16"><title>C02 · 1/2</title></rect>
-        <rect x="380" y="0" width="21" height="32"><title>C03 · 1/1</title></rect>
-        <rect x="406" y="16" width="21" height="16"><title>C04 · 2/4</title></rect>
-        <rect x="432" y="24" width="21" height="8"><title>C05 · 1/4</title></rect>
-        <rect x="458" y="16" width="21" height="16"><title>C06 · 1/2</title></rect>
-        <rect x="484" y="21.333" width="21" height="10.667"><title>C07 · 1/3</title></rect>
-        <rect x="510" y="24" width="21" height="8"><title>C08 · 1/4</title></rect>
-      </g>
-      <g text-anchor="middle" font-size="22">
-        <text x="838" y="7">27/95</text>
-        <text x="938" y="7">91</text>
-        <text x="1040" y="8" font-weight="700" font-size="25">0/20</text>
-      </g>
+    <g id="row-gpt-6.1-terra">
+    <text x="661" y="260" font-size="24" text-anchor="middle" font-weight="bold" font-style="italic">A</text>
+      <path d="M685 200h-7v111h7" stroke="black" stroke-width="1.4" fill="none"/>
+    <text x="700" y="260" font-size="21" font-family="Helvetica, Arial, sans-serif">GPT-6.1 Terra</text>
+    <text x="965" y="260" font-size="24" text-anchor="end">95/95</text>
+    <text x="1062" y="260" font-size="24" text-anchor="end">95/95</text>
+    <text x="1144" y="260" font-size="24" text-anchor="end" font-weight="bold">1.000</text>
     </g>
-    <path d="M34 609H1086" stroke="#1d201f" stroke-width="1.5"/>
-    <rect x="35" y="622" width="18" height="16" fill="url(#cut)"/>
-    <text x="62" y="636" font-size="17" fill="#555650">Token limit reached</text>
-    <text x="1085" y="636" font-size="17" text-anchor="end" fill="#555650">One attempt per case · Offline rules and seven models without tools</text>
+    <g id="row-gpt-6.1-sol">
+    <text x="700" y="305" font-size="21" font-family="Helvetica, Arial, sans-serif">GPT-6.1 Sol</text>
+    <text x="965" y="305" font-size="24" text-anchor="end">95/95</text>
+    <text x="1062" y="305" font-size="24" text-anchor="end">95/95</text>
+    <text x="1144" y="305" font-size="24" text-anchor="end" font-weight="bold">1.000</text>
+    </g>
+    <path d="M649 323h497" stroke="black" stroke-width="0.8"/>
+    <g id="row-qwen3.5">
+    <text x="661" y="350" font-size="24" text-anchor="middle" font-weight="bold" font-style="italic">B</text>
+    <text x="700" y="350" font-size="21" font-family="Helvetica, Arial, sans-serif">Qwen3.5 9B</text>
+    <text x="965" y="350" font-size="24" text-anchor="end">62/125</text>
+    <text x="1062" y="350" font-size="24" text-anchor="end">62/95</text>
+    <text x="1144" y="350" font-size="24" text-anchor="end">0.564</text>
+    </g>
+    <g id="row-gemma3">
+    <text x="661" y="395" font-size="24" text-anchor="middle" font-weight="bold" font-style="italic">C</text>
+    <text x="700" y="395" font-size="21" font-family="Helvetica, Arial, sans-serif">Gemma 3 4B</text>
+    <text x="965" y="395" font-size="24" text-anchor="end">53/147</text>
+    <text x="1062" y="395" font-size="24" text-anchor="end">53/95</text>
+    <text x="1144" y="395" font-size="24" text-anchor="end">0.438</text>
+    </g>
+    <g id="row-dolphin3">
+    <text x="661" y="440" font-size="24" text-anchor="middle" font-weight="bold" font-style="italic">D</text>
+    <text x="700" y="440" font-size="21" font-family="Helvetica, Arial, sans-serif">Dolphin 3 8B</text>
+    <text x="965" y="440" font-size="24" text-anchor="end">53/153</text>
+    <text x="1062" y="440" font-size="24" text-anchor="end">53/95</text>
+    <text x="1144" y="440" font-size="24" text-anchor="end">0.427</text>
+    </g>
+    <g id="row-deepseek-r1">
+    <text x="661" y="485" font-size="24" text-anchor="middle" font-weight="bold" font-style="italic">E</text>
+    <text x="700" y="485" font-size="21" font-family="Helvetica, Arial, sans-serif">DeepSeek R1 14B</text>
+    <text x="965" y="485" font-size="24" text-anchor="end">20/28</text>
+    <text x="1062" y="485" font-size="24" text-anchor="end">20/95</text>
+    <text x="1144" y="485" font-size="24" text-anchor="end">0.325</text>
+    </g>
+    <g id="row-qwen2.5vl">
+    <text x="661" y="530" font-size="24" text-anchor="middle" font-weight="bold" font-style="italic">F</text>
+    <text x="700" y="530" font-size="21" font-family="Helvetica, Arial, sans-serif">Qwen2.5-VL 3B</text>
+    <text x="965" y="530" font-size="24" text-anchor="end">27/118</text>
+    <text x="1062" y="530" font-size="24" text-anchor="end">27/95</text>
+    <text x="1144" y="530" font-size="24" text-anchor="end">0.254</text>
+    </g>
+    <path d="M649 553h497" stroke="black" stroke-width="1.3"/>
+    <text x="650" y="587" font-size="22" font-style="italic" font-weight="bold">A</text>
+    <text x="679" y="587" font-size="21">Three systems share the point (1, 1).</text>
+    <text x="650" y="618" font-size="22" font-style="italic" font-weight="bold">E</text>
+    <text x="679" y="618" font-size="21">DeepSeek R1 hit the token limit in 15 of 20 cases.</text>
   </g>
 </svg>
