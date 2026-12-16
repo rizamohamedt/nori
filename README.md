@@ -4,7 +4,7 @@
 
 **Nori helps bank analysts trace incoming transfers to the records that explain them.** Start with a flagged payment. See which account sent it, who owned that account on the transfer date and what evidence connects the owner to the recipient. A TrueForge agent proposes the next step. The analyst decides whether to file a report in a local mock register.
 
-Our ambition is to build **“Palantir for financial systems, and much more.”** We want financial teams to bring scattered records together, question the evidence and make decisions they can explain. The comparison describes our vision. Nori is independent and has no affiliation with Palantir.
+**Our vision is to build “Palantir for financial systems, and much more.”** We want analysts to connect records across financial systems and trace every conclusion back to its source. Today, Nori works with synthetic examples and local mock registers. The analogy describes our ambition. Nori is independent and has no affiliation with Palantir.
 
 ![Two synthetic alerts each total ₹1,60,000. The second has ₹40,000 without a documented family link because sender AC2 has no ownership record.](docs/images/alert-comparison.svg)
 
@@ -56,7 +56,9 @@ npm run live:gateway
 
 `npm run setup:gateway` asks for the Gateway base URL (Enter accepts `https://gateway.truefoundry.ai`), the exact model ID from TrueFoundry Playground's code snippet and the key. It hides the key as you type and writes the config to the ignored, owner-readable `.env.gateway`. Keep that file local. [.env.example](.env.example) contains no keys. `npm test` and `npm run score` make no model calls.
 
-Use a trusted local machine with ports 4281 and 18891 free. Keep the terminal open and wait for the native approval configuration to finish before opening [Inbound transfer review](http://127.0.0.1:4281/). Stop with Ctrl+C. TrueForge reads the credential when the app registers its provider, and its dedicated session database is temporary. The Gateway receives model requests for the selected synthetic cases. Keep the local service and its data private.
+Use a trusted local machine with ports 4281 and 18891 free. Keep the terminal open and wait for the native approval configuration to finish. Open [Nori](http://127.0.0.1:4281/) or go directly to [Inbound transfer review](http://127.0.0.1:4281/bank/) for the finale demo. Keep the review tab open while a decision is pending. Stop with Ctrl+C when finished.
+
+TrueForge reads the credential when the app registers its provider, and its dedicated session database is temporary. The Gateway receives model requests for the selected synthetic cases. Keep the local service and its data private.
 
 ### Local Ollama setup
 
@@ -67,7 +69,9 @@ ollama pull qwen3.5:9b
 npm run live
 ```
 
-For a rehearsal without a model or TrueForge, run `npm start` and open [port 4280](http://127.0.0.1:4280/). **Approve mock filing** and **Deny** simulate the decision locally. Only a live session demonstrates TrueForge approval.
+For a rehearsal without a model or TrueForge, run `npm start` and open [Nori](http://127.0.0.1:4280/) or the [bank review desk](http://127.0.0.1:4280/bank/). **Approve mock filing** and **Deny** simulate the decision locally. Only a live session demonstrates TrueForge approval.
+
+On the home page, choose a synthetic packet and select **Try a demo**. It opens the bank desk with two drafts. Only **Run case A** or **Run case B** starts a review. The transfer comparison on the home page uses fixed examples.
 
 ## Review two cases
 
@@ -119,18 +123,18 @@ The live register persists in local SQLite under `.live/`. Treat that directory 
 
 ### Offline checks
 
-Measured on synthetic data at [04957f6](https://github.com/rizamohamedt/nori/commit/04957f67e415a094daf7cac7db3861cf73054e2d) with Node 24.19, including the [Gateway argument fix](https://github.com/rizamohamedt/nori/pull/8) and [wallet sandbox](https://github.com/rizamohamedt/nori/pull/2). These commands use no model inference.
+Measured on synthetic data at [c8b197c](https://github.com/rizamohamedt/nori/commit/c8b197c54837f51e4f8d9f34cb4adeba2f202436) with Node 24.19, including landing page routing, the [Gateway argument fix](https://github.com/rizamohamedt/nori/pull/8) and the [wallet sandbox](https://github.com/rizamohamedt/nori/pull/2). These commands use no model inference.
 
 | Command | What it checks | Result |
 | --- | --- | --- |
-| `npm test` | Parser, desk, register, tool calls, [holdouts](eval/holdout/README.md), wallet CLI and LoanLens services | 309 Node and 15 Python tests passed |
+| `npm test` | Parser, desk, register, tool calls, [holdouts](eval/holdout/README.md), wallet CLI and LoanLens services | 312 Node and 15 Python tests passed |
 | `npm run score` | [Bank](eval/bank-cases.ts), [frozen packets](eval/holdout/README.md), [CreditMatch](eval/cases.js) and [LoanLens](eval/dossiers.js) | 29/29, 8/8, 25/25 and 15/15 |
 | `npm run fuzz` | [Generated packets](eval/bank-fuzz.ts) against a separate implementation of the [judge’s rules](docs/bank-rubric.md) | 9,000 packets, zero mismatches |
 | `npm run benchmark` | [Paired inputs](docs/bank-benchmark.md) under three evidence conditions | With all supplied evidence, 120/120 exact cases and 4,512/4,512 links |
 
 The [bank scorer](eval/bank-score.ts) checks 24 valid packets and five expected intake failures. All 275 expected links matched with zero extra links and zero paise error. The [desk measurements](docs/desk-performance.md) cover page load, refresh and response size separately.
 
-[Benchmarks](docs/benchmarks/README.md) adds industry-standard checks with charts: JSONTestSuite through the upload path (188/188 invalid files rejected, no crashes), mutation testing (13 of 14 injected rule bugs caught), latency by packet size, and 24 live TrueForge sessions with Claude Haiku 4.5 through Gateway, including two prompt-injection packets. All 24 live sessions were correct (pass^3 8/8) at ≈ $0.013 and 7 to 8 seconds per case.
+The [benchmark report](docs/benchmarks/README.md) covers JSONTestSuite, mutation testing, latency and 24 recorded Gateway sessions. The [session summaries](docs/benchmarks/results/live.json) report three successes for each of eight synthetic examples. The [independent observer](docs/benchmarks/results/live-observer.jsonl) covers nine of those sessions. It measured 6.14–6.47 seconds of processing per session, excluding human review. The estimated $0.013 per session uses list prices.
 
 The current `npm run score` also checks [eight frozen cases](eval/holdout/README.md). They include seven valid packets and one invalid amount. H1 and H7 have published keys and now serve as regression tests. To regrade the saved two-case rehearsal separately, run the command below. It reads earlier answers without starting an agent.
 
@@ -152,7 +156,8 @@ Use the [read-only live scorer](docs/bank-live.md) with completed sessions and d
 | --- | --- |
 | `src/bank/` | Packet parser, deterministic review engine, SQLite register, MCP tools, trace check and desk routes |
 | `src/` | Server, TrueForge launcher, agent definitions, MCP transport and model provider setup |
-| `public/bank/` | Inbound transfer review desk |
+| `public/home/` | Nori home page at `/` |
+| `public/bank/` | Inbound transfer review desk at `/bank/` |
 | `eval/` | Scorers, fuzz benchmark and the independent holdout |
 | `test/` | Node tests |
 | `examples/bank/` | The three bank samples |

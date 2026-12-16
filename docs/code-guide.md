@@ -67,9 +67,11 @@ JSON file ──► parse.ts ──► engine.ts ──► store.ts (packets) �
 | `mcp.js` | Minimal MCP JSON-RPC handler: `initialize`, `ping`, `tools/list`, `tools/call`. Notifications never dispatch a tool. |
 | `compact.js` | Shortens repeated evidence lists in read-only CreditMatch tool responses to save tokens. |
 
-### Desk (`public/bank/`)
+### Home and bank review
 
-A dependency-free browser page with two side-by-side case panels. Each panel loads a sample or a dropped JSON file, runs it, links to the TrueForge session, and shows totals, row status, cited source rows with JSON pointers, the proposal and the receipt.
+Both server modes serve the home page from `public/home/` at `/`. The workflows have direct links at `/bank/`, `/creditmatch/` and `/loanlens/`. The API and MCP endpoints stay at the server origin.
+
+The bank desk in `public/bank/` has two side-by-side case panels. Each panel loads a sample or a dropped JSON file, runs it, links to the TrueForge session, and shows totals, row status, cited source rows with JSON pointers, the proposal and the receipt. Keep the desk tab open during a review so the browser retains the case handle and retry key.
 
 ### Evaluation (`eval/`, `test/`)
 
