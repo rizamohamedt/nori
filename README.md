@@ -2,6 +2,8 @@
 
 **We’re building “Palantir for financial systems, and much more.”**
 
+Nori models financial context as an ontology: **objects** (accounts, people, credits, cases), dated **links** (who owns an account, how people are related) and **actions** that run only after a human approves. Numbers come from deterministic rules over that ontology, never from the model.
+
 Our first workflow reviews flagged bank transfers. Nori shows which records support a family link and flags missing or conflicting evidence. An analyst decides whether to file a mock report.
 
 Nori is independent and unaffiliated with Palantir.

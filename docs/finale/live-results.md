@@ -1,5 +1,7 @@
 # Live TrueForge results
 
+This page records the first ten live sessions. A later, larger run of 24 sessions (8 cases, 3 runs each, including two prompt-injection packets) is in [Benchmarks](../benchmarks/README.md#live-trueforge-sessions).
+
 **Run:** 16 December 2026, about 04:40 IST, on a Windows 11 laptop.
 
 **Configuration:**
