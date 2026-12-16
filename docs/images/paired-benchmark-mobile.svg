@@ -1,0 +1,294 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="954" viewBox="0 0 510 954" role="img" aria-labelledby="title desc">
+  <title id="title">20 synthetic reviews, 95 required evidence links</title>
+  <desc id="desc">The first 12 bars in each row show bank cases. The last eight show CreditMatch. Nori’s offline rules and both hosted models found 95 required links with no extras and 20 exact answers each.</desc>
+  <defs>
+    <pattern id="cut" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <rect width="7" height="7" fill="#e9e5db"/>
+      <path d="M0 0V7" stroke="#847d70" stroke-width="2.4"/>
+    </pattern>
+    <path id="tiles" d="M0 0h18v28h-18ZM22 0h18v28h-18ZM44 0h18v28h-18ZM66 0h18v28h-18ZM88 0h18v28h-18ZM110 0h18v28h-18ZM132 0h18v28h-18ZM154 0h18v28h-18ZM176 0h18v28h-18ZM198 0h18v28h-18ZM220 0h18v28h-18ZM242 0h18v28h-18ZM279 0h18v28h-18ZM301 0h18v28h-18ZM323 0h18v28h-18ZM345 0h18v28h-18ZM367 0h18v28h-18ZM389 0h18v28h-18ZM411 0h18v28h-18ZM433 0h18v28h-18Z"/>
+  </defs>
+  <rect width="510" height="954" fill="#faf7f0"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#1d201f">
+    <path fill="#bb2031" transform="translate(24 18)" d="M2 22 5 2h5l8 13 2-13h3l-3 20h-5L7 9 5 22zM11 2h6l-.5 3H13zm2 20H7l.5-3H11z"/>
+    <text x="58" y="37" font-size="17" font-weight="700" letter-spacing="1.5" fill="#bb2031">PAIRED REVIEW BENCHMARK</text>
+    <text x="24" y="88" font-size="51" font-family="Georgia, Times New Roman, serif" letter-spacing="-1.4">20 cases. <tspan fill="#bb2031">95 links.</tspan></text>
+    <text x="26" y="125" font-size="21" fill="#555650">Bar height shows the share of required</text>
+    <text x="26" y="153" font-size="21" fill="#555650">evidence links found in each synthetic case.</text>
+    <path d="M26 174H484" stroke="#1d201f" stroke-width="1.4"/>
+    <g font-weight="bold" font-size="18" fill="#555650">
+      <text x="28" y="205">Reviewer</text>
+      <g text-anchor="middle">
+        <text x="280" y="205">Found</text>
+        <text x="365" y="205">Extra</text>
+        <text x="450" y="205">Exact</text>
+      </g>
+    </g>
+    <rect x="13" y="213" width="484" height="78" rx="5" fill="#f6e2df"/>
+    <g id="nori" transform="translate(0 242)" fill="#bb2031">
+      <title>Nori · 95 of 95 links found, 0 extra, 20/20 exact</title>
+      <text x="28" y="0" font-size="22" font-weight="700" letter-spacing="-.4">Nori · offline rules</text>
+      <g text-anchor="middle" font-size="22">
+        <text x="280" y="0">95/95</text>
+        <text x="365" y="0">0</text>
+        <text x="450" y="0" font-weight="700">20/20</text>
+      </g>
+      <g transform="translate(28 10)">
+        <use href="#tiles" fill="#eecbc5"/>
+        <rect x="0" y="0" width="18" height="28"><title>B01 · 8/8</title></rect>
+        <rect x="22" y="0" width="18" height="28"><title>B02 · 5/5</title></rect>
+        <rect x="44" y="0" width="18" height="28"><title>B03 · 5/5</title></rect>
+        <rect x="66" y="0" width="18" height="28"><title>B04 · 5/5</title></rect>
+        <rect x="88" y="0" width="18" height="28"><title>B05 · 5/5</title></rect>
+        <rect x="110" y="0" width="18" height="28"><title>B06 · 6/6</title></rect>
+        <rect x="132" y="0" width="18" height="28"><title>B07 · 5/5</title></rect>
+        <rect x="154" y="0" width="18" height="28"><title>B08 · 11/11</title></rect>
+        <rect x="176" y="0" width="18" height="28"><title>B09 · 7/7</title></rect>
+        <rect x="198" y="0" width="18" height="28"><title>B10 · 4/4</title></rect>
+        <rect x="220" y="0" width="18" height="28"><title>B11 · 6/6</title></rect>
+        <rect x="242" y="0" width="18" height="28"><title>B12 · 6/6</title></rect>
+        <rect x="279" y="0" width="18" height="28"><title>C01 · 2/2</title></rect>
+        <rect x="301" y="0" width="18" height="28"><title>C02 · 2/2</title></rect>
+        <rect x="323" y="0" width="18" height="28"><title>C03 · 1/1</title></rect>
+        <rect x="345" y="0" width="18" height="28"><title>C04 · 4/4</title></rect>
+        <rect x="367" y="0" width="18" height="28"><title>C05 · 4/4</title></rect>
+        <rect x="389" y="0" width="18" height="28"><title>C06 · 2/2</title></rect>
+        <rect x="411" y="0" width="18" height="28"><title>C07 · 3/3</title></rect>
+        <rect x="433" y="0" width="18" height="28"><title>C08 · 4/4</title></rect>
+      </g>
+    </g>
+    <g id="gpt-6.1-terra" transform="translate(0 320)" fill="#1d201f">
+      <title>gpt-6.1-terra · 95 of 95 links found, 0 extra, 20/20 exact</title>
+      <text x="28" y="0" font-size="22" font-weight="400" letter-spacing="-.4">gpt-6.1-terra</text>
+      <g text-anchor="middle" font-size="22">
+        <text x="280" y="0">95/95</text>
+        <text x="365" y="0">0</text>
+        <text x="450" y="0" font-weight="700">20/20</text>
+      </g>
+      <g transform="translate(28 10)">
+        <use href="#tiles" fill="#e6e2d8"/>
+        <rect x="0" y="0" width="18" height="28"><title>B01 · 8/8</title></rect>
+        <rect x="22" y="0" width="18" height="28"><title>B02 · 5/5</title></rect>
+        <rect x="44" y="0" width="18" height="28"><title>B03 · 5/5</title></rect>
+        <rect x="66" y="0" width="18" height="28"><title>B04 · 5/5</title></rect>
+        <rect x="88" y="0" width="18" height="28"><title>B05 · 5/5</title></rect>
+        <rect x="110" y="0" width="18" height="28"><title>B06 · 6/6</title></rect>
+        <rect x="132" y="0" width="18" height="28"><title>B07 · 5/5</title></rect>
+        <rect x="154" y="0" width="18" height="28"><title>B08 · 11/11</title></rect>
+        <rect x="176" y="0" width="18" height="28"><title>B09 · 7/7</title></rect>
+        <rect x="198" y="0" width="18" height="28"><title>B10 · 4/4</title></rect>
+        <rect x="220" y="0" width="18" height="28"><title>B11 · 6/6</title></rect>
+        <rect x="242" y="0" width="18" height="28"><title>B12 · 6/6</title></rect>
+        <rect x="279" y="0" width="18" height="28"><title>C01 · 2/2</title></rect>
+        <rect x="301" y="0" width="18" height="28"><title>C02 · 2/2</title></rect>
+        <rect x="323" y="0" width="18" height="28"><title>C03 · 1/1</title></rect>
+        <rect x="345" y="0" width="18" height="28"><title>C04 · 4/4</title></rect>
+        <rect x="367" y="0" width="18" height="28"><title>C05 · 4/4</title></rect>
+        <rect x="389" y="0" width="18" height="28"><title>C06 · 2/2</title></rect>
+        <rect x="411" y="0" width="18" height="28"><title>C07 · 3/3</title></rect>
+        <rect x="433" y="0" width="18" height="28"><title>C08 · 4/4</title></rect>
+      </g>
+    </g>
+    <g id="gpt-6.1-sol" transform="translate(0 398)" fill="#1d201f">
+      <title>gpt-6.1-sol · 95 of 95 links found, 0 extra, 20/20 exact</title>
+      <text x="28" y="0" font-size="22" font-weight="400" letter-spacing="-.4">gpt-6.1-sol</text>
+      <g text-anchor="middle" font-size="22">
+        <text x="280" y="0">95/95</text>
+        <text x="365" y="0">0</text>
+        <text x="450" y="0" font-weight="700">20/20</text>
+      </g>
+      <g transform="translate(28 10)">
+        <use href="#tiles" fill="#e6e2d8"/>
+        <rect x="0" y="0" width="18" height="28"><title>B01 · 8/8</title></rect>
+        <rect x="22" y="0" width="18" height="28"><title>B02 · 5/5</title></rect>
+        <rect x="44" y="0" width="18" height="28"><title>B03 · 5/5</title></rect>
+        <rect x="66" y="0" width="18" height="28"><title>B04 · 5/5</title></rect>
+        <rect x="88" y="0" width="18" height="28"><title>B05 · 5/5</title></rect>
+        <rect x="110" y="0" width="18" height="28"><title>B06 · 6/6</title></rect>
+        <rect x="132" y="0" width="18" height="28"><title>B07 · 5/5</title></rect>
+        <rect x="154" y="0" width="18" height="28"><title>B08 · 11/11</title></rect>
+        <rect x="176" y="0" width="18" height="28"><title>B09 · 7/7</title></rect>
+        <rect x="198" y="0" width="18" height="28"><title>B10 · 4/4</title></rect>
+        <rect x="220" y="0" width="18" height="28"><title>B11 · 6/6</title></rect>
+        <rect x="242" y="0" width="18" height="28"><title>B12 · 6/6</title></rect>
+        <rect x="279" y="0" width="18" height="28"><title>C01 · 2/2</title></rect>
+        <rect x="301" y="0" width="18" height="28"><title>C02 · 2/2</title></rect>
+        <rect x="323" y="0" width="18" height="28"><title>C03 · 1/1</title></rect>
+        <rect x="345" y="0" width="18" height="28"><title>C04 · 4/4</title></rect>
+        <rect x="367" y="0" width="18" height="28"><title>C05 · 4/4</title></rect>
+        <rect x="389" y="0" width="18" height="28"><title>C06 · 2/2</title></rect>
+        <rect x="411" y="0" width="18" height="28"><title>C07 · 3/3</title></rect>
+        <rect x="433" y="0" width="18" height="28"><title>C08 · 4/4</title></rect>
+      </g>
+    </g>
+    <g id="qwen3.5" transform="translate(0 476)" fill="#1d201f">
+      <title>qwen3.5:9b · 62 of 95 links found, 63 extra, 0/20 exact</title>
+      <text x="28" y="0" font-size="22" font-weight="400" letter-spacing="-.4">qwen3.5:9b</text>
+      <g text-anchor="middle" font-size="22">
+        <text x="280" y="0">62/95</text>
+        <text x="365" y="0">63</text>
+        <text x="450" y="0" font-weight="700">0/20</text>
+      </g>
+      <g transform="translate(28 10)">
+        <use href="#tiles" fill="#e6e2d8"/>
+        <rect x="0" y="10.5" width="18" height="17.5"><title>B01 · 5/8</title></rect>
+        <rect x="22" y="5.6" width="18" height="22.4"><title>B02 · 4/5</title></rect>
+        <rect x="44" y="5.6" width="18" height="22.4"><title>B03 · 4/5</title></rect>
+        <rect x="66" y="5.6" width="18" height="22.4"><title>B04 · 4/5</title></rect>
+        <rect x="88" y="5.6" width="18" height="22.4"><title>B05 · 4/5</title></rect>
+        <rect x="110" y="9.333" width="18" height="18.667"><title>B06 · 4/6</title></rect>
+        <rect x="132" y="16.8" width="18" height="11.2"><title>B07 · 2/5</title></rect>
+        <rect x="154" y="10.182" width="18" height="17.818"><title>B08 · 7/11</title></rect>
+        <rect x="176" y="8" width="18" height="20"><title>B09 · 5/7</title></rect>
+        <rect x="198" y="14" width="18" height="14"><title>B10 · 2/4</title></rect>
+        <rect x="220" y="4.667" width="18" height="23.333"><title>B11 · 5/6</title></rect>
+        <rect x="242" y="0" width="18" height="28"><title>B12 · 6/6</title></rect>
+        <rect x="279" y="0" width="18" height="28"><title>C01 · 2/2</title></rect>
+        <rect x="301" y="0" width="18" height="28"><title>C02 · 2/2</title></rect>
+        <rect x="323" y="0" width="18" height="28"><title>C03 · 1/1</title></rect>
+        <rect x="345" y="14" width="18" height="14"><title>C04 · 2/4</title></rect>
+        <rect x="367" y="28" width="18" height="0"><title>C05 · 0/4</title></rect>
+        <rect x="389" y="14" width="18" height="14"><title>C06 · 1/2</title></rect>
+        <rect x="411" y="28" width="18" height="0"><title>C07 · 0/3</title></rect>
+        <rect x="433" y="14" width="18" height="14"><title>C08 · 2/4</title></rect>
+      </g>
+    </g>
+    <g id="gemma3" transform="translate(0 554)" fill="#1d201f">
+      <title>gemma3:4b · 53 of 95 links found, 94 extra, 0/20 exact</title>
+      <text x="28" y="0" font-size="22" font-weight="400" letter-spacing="-.4">gemma3:4b</text>
+      <g text-anchor="middle" font-size="22">
+        <text x="280" y="0">53/95</text>
+        <text x="365" y="0">94</text>
+        <text x="450" y="0" font-weight="700">0/20</text>
+      </g>
+      <g transform="translate(28 10)">
+        <use href="#tiles" fill="#e6e2d8"/>
+        <rect x="0" y="10.5" width="18" height="17.5"><title>B01 · 5/8</title></rect>
+        <rect x="22" y="5.6" width="18" height="22.4"><title>B02 · 4/5</title></rect>
+        <rect x="44" y="5.6" width="18" height="22.4"><title>B03 · 4/5</title></rect>
+        <rect x="66" y="5.6" width="18" height="22.4"><title>B04 · 4/5</title></rect>
+        <rect x="88" y="11.2" width="18" height="16.8"><title>B05 · 3/5</title></rect>
+        <rect x="110" y="9.333" width="18" height="18.667"><title>B06 · 4/6</title></rect>
+        <rect x="132" y="11.2" width="18" height="16.8"><title>B07 · 3/5</title></rect>
+        <rect x="154" y="20.364" width="18" height="7.636"><title>B08 · 3/11</title></rect>
+        <rect x="176" y="16" width="18" height="12"><title>B09 · 3/7</title></rect>
+        <rect x="198" y="14" width="18" height="14"><title>B10 · 2/4</title></rect>
+        <rect x="220" y="4.667" width="18" height="23.333"><title>B11 · 5/6</title></rect>
+        <rect x="242" y="9.333" width="18" height="18.667"><title>B12 · 4/6</title></rect>
+        <rect x="279" y="0" width="18" height="28"><title>C01 · 2/2</title></rect>
+        <rect x="301" y="14" width="18" height="14"><title>C02 · 1/2</title></rect>
+        <rect x="323" y="0" width="18" height="28"><title>C03 · 1/1</title></rect>
+        <rect x="345" y="21" width="18" height="7"><title>C04 · 1/4</title></rect>
+        <rect x="367" y="14" width="18" height="14"><title>C05 · 2/4</title></rect>
+        <rect x="389" y="14" width="18" height="14"><title>C06 · 1/2</title></rect>
+        <rect x="411" y="28" width="18" height="0"><title>C07 · 0/3</title></rect>
+        <rect x="433" y="21" width="18" height="7"><title>C08 · 1/4</title></rect>
+      </g>
+    </g>
+    <g id="deepseek-r1" transform="translate(0 632)" fill="#1d201f">
+      <title>deepseek-r1:14b · 20 of 95 links found, 8 extra, 1/20 exact</title>
+      <text x="28" y="0" font-size="22" font-weight="400" letter-spacing="-.4">deepseek-r1:14b</text>
+      <g text-anchor="middle" font-size="22">
+        <text x="280" y="0">20/95</text>
+        <text x="365" y="0">8</text>
+        <text x="450" y="0" font-weight="700">1/20</text>
+      </g>
+      <g transform="translate(28 10)">
+        <use href="#tiles" fill="#e6e2d8"/>
+        <rect x="0" y="0" width="18" height="28" fill="url(#cut)"><title>B01 · 0/8 (truncated)</title></rect>
+        <rect x="22" y="0" width="18" height="28" fill="url(#cut)"><title>B02 · 0/5 (truncated)</title></rect>
+        <rect x="44" y="0" width="18" height="28" fill="url(#cut)"><title>B03 · 0/5 (truncated)</title></rect>
+        <rect x="66" y="0" width="18" height="28" fill="url(#cut)"><title>B04 · 0/5 (truncated)</title></rect>
+        <rect x="88" y="0" width="18" height="28" fill="url(#cut)"><title>B05 · 0/5 (truncated)</title></rect>
+        <rect x="110" y="18.667" width="18" height="9.333"><title>B06 · 2/6</title></rect>
+        <rect x="132" y="0" width="18" height="28" fill="url(#cut)"><title>B07 · 0/5 (truncated)</title></rect>
+        <rect x="154" y="12.727" width="18" height="15.273"><title>B08 · 6/11</title></rect>
+        <rect x="176" y="4" width="18" height="24"><title>B09 · 6/7</title></rect>
+        <rect x="198" y="0" width="18" height="28" fill="url(#cut)"><title>B10 · 0/4 (truncated)</title></rect>
+        <rect x="220" y="0" width="18" height="28" fill="url(#cut)"><title>B11 · 0/6 (truncated)</title></rect>
+        <rect x="242" y="0" width="18" height="28" fill="url(#cut)"><title>B12 · 0/6 (truncated)</title></rect>
+        <rect x="279" y="0" width="18" height="28"><title>C01 · 2/2</title></rect>
+        <rect x="301" y="0" width="18" height="28" fill="url(#cut)"><title>C02 · 0/2 (truncated)</title></rect>
+        <rect x="323" y="0" width="18" height="28" fill="url(#cut)"><title>C03 · 0/1 (truncated)</title></rect>
+        <rect x="345" y="0" width="18" height="28" fill="url(#cut)"><title>C04 · 0/4 (truncated)</title></rect>
+        <rect x="367" y="0" width="18" height="28" fill="url(#cut)"><title>C05 · 0/4 (truncated)</title></rect>
+        <rect x="389" y="0" width="18" height="28" fill="url(#cut)"><title>C06 · 0/2 (truncated)</title></rect>
+        <rect x="411" y="0" width="18" height="28" fill="url(#cut)"><title>C07 · 0/3 (truncated)</title></rect>
+        <rect x="433" y="0" width="18" height="28"><title>C08 · 4/4</title></rect>
+      </g>
+    </g>
+    <g id="dolphin3" transform="translate(0 710)" fill="#1d201f">
+      <title>dolphin3:8b · 53 of 95 links found, 100 extra, 0/20 exact</title>
+      <text x="28" y="0" font-size="22" font-weight="400" letter-spacing="-.4">dolphin3:8b</text>
+      <g text-anchor="middle" font-size="22">
+        <text x="280" y="0">53/95</text>
+        <text x="365" y="0">100</text>
+        <text x="450" y="0" font-weight="700">0/20</text>
+      </g>
+      <g transform="translate(28 10)">
+        <use href="#tiles" fill="#e6e2d8"/>
+        <rect x="0" y="10.5" width="18" height="17.5"><title>B01 · 5/8</title></rect>
+        <rect x="22" y="5.6" width="18" height="22.4"><title>B02 · 4/5</title></rect>
+        <rect x="44" y="5.6" width="18" height="22.4"><title>B03 · 4/5</title></rect>
+        <rect x="66" y="5.6" width="18" height="22.4"><title>B04 · 4/5</title></rect>
+        <rect x="88" y="22.4" width="18" height="5.6"><title>B05 · 1/5</title></rect>
+        <rect x="110" y="0" width="18" height="28"><title>B06 · 6/6</title></rect>
+        <rect x="132" y="22.4" width="18" height="5.6"><title>B07 · 1/5</title></rect>
+        <rect x="154" y="7.636" width="18" height="20.364"><title>B08 · 8/11</title></rect>
+        <rect x="176" y="16" width="18" height="12"><title>B09 · 3/7</title></rect>
+        <rect x="198" y="21" width="18" height="7"><title>B10 · 1/4</title></rect>
+        <rect x="220" y="18.667" width="18" height="9.333"><title>B11 · 2/6</title></rect>
+        <rect x="242" y="14" width="18" height="14"><title>B12 · 3/6</title></rect>
+        <rect x="279" y="14" width="18" height="14"><title>C01 · 1/2</title></rect>
+        <rect x="301" y="14" width="18" height="14"><title>C02 · 1/2</title></rect>
+        <rect x="323" y="28" width="18" height="0"><title>C03 · 0/1</title></rect>
+        <rect x="345" y="21" width="18" height="7"><title>C04 · 1/4</title></rect>
+        <rect x="367" y="21" width="18" height="7"><title>C05 · 1/4</title></rect>
+        <rect x="389" y="14" width="18" height="14"><title>C06 · 1/2</title></rect>
+        <rect x="411" y="0" width="18" height="28"><title>C07 · 3/3</title></rect>
+        <rect x="433" y="7" width="18" height="21"><title>C08 · 3/4</title></rect>
+      </g>
+    </g>
+    <g id="qwen2.5vl" transform="translate(0 788)" fill="#1d201f">
+      <title>qwen2.5vl:3b · 27 of 95 links found, 91 extra, 0/20 exact</title>
+      <text x="28" y="0" font-size="22" font-weight="400" letter-spacing="-.4">qwen2.5vl:3b</text>
+      <g text-anchor="middle" font-size="22">
+        <text x="280" y="0">27/95</text>
+        <text x="365" y="0">91</text>
+        <text x="450" y="0" font-weight="700">0/20</text>
+      </g>
+      <g transform="translate(28 10)">
+        <use href="#tiles" fill="#e6e2d8"/>
+        <rect x="0" y="17.5" width="18" height="10.5"><title>B01 · 3/8</title></rect>
+        <rect x="22" y="16.8" width="18" height="11.2"><title>B02 · 2/5</title></rect>
+        <rect x="44" y="28" width="18" height="0"><title>B03 · 0/5</title></rect>
+        <rect x="66" y="16.8" width="18" height="11.2"><title>B04 · 2/5</title></rect>
+        <rect x="88" y="22.4" width="18" height="5.6"><title>B05 · 1/5</title></rect>
+        <rect x="110" y="18.667" width="18" height="9.333"><title>B06 · 2/6</title></rect>
+        <rect x="132" y="16.8" width="18" height="11.2"><title>B07 · 2/5</title></rect>
+        <rect x="154" y="22.909" width="18" height="5.091"><title>B08 · 2/11</title></rect>
+        <rect x="176" y="20" width="18" height="8"><title>B09 · 2/7</title></rect>
+        <rect x="198" y="28" width="18" height="0"><title>B10 · 0/4</title></rect>
+        <rect x="220" y="23.333" width="18" height="4.667"><title>B11 · 1/6</title></rect>
+        <rect x="242" y="18.667" width="18" height="9.333"><title>B12 · 2/6</title></rect>
+        <rect x="279" y="28" width="18" height="0"><title>C01 · 0/2</title></rect>
+        <rect x="301" y="14" width="18" height="14"><title>C02 · 1/2</title></rect>
+        <rect x="323" y="0" width="18" height="28"><title>C03 · 1/1</title></rect>
+        <rect x="345" y="14" width="18" height="14"><title>C04 · 2/4</title></rect>
+        <rect x="367" y="21" width="18" height="7"><title>C05 · 1/4</title></rect>
+        <rect x="389" y="14" width="18" height="14"><title>C06 · 1/2</title></rect>
+        <rect x="411" y="18.667" width="18" height="9.333"><title>C07 · 1/3</title></rect>
+        <rect x="433" y="21" width="18" height="7"><title>C08 · 1/4</title></rect>
+      </g>
+    </g>
+    <path d="M28 839v6h260v-6m19 0v6h172v-6" fill="none" stroke="#555650" stroke-width="1.5"/>
+    <g text-anchor="middle" font-weight="bold" font-size="18" fill="#555650">
+      <text x="158" y="870">12 bank cases</text>
+      <text x="393" y="870">8 CreditMatch</text>
+    </g>
+    <rect x="28" y="892" width="18" height="16" fill="url(#cut)"/>
+    <text x="55" y="907" font-size="18" fill="#555650">Token limit reached</text>
+    <text x="482" y="907" font-size="18" text-anchor="end" fill="#555650">One attempt per case</text>
+    <text x="28" y="935" font-size="18" fill="#555650">Nori ran offline. Models had no tools.</text>
+  </g>
+</svg>

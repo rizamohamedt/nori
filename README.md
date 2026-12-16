@@ -17,6 +17,13 @@
 
 **[Try the interactive Nori demo](https://rizamohamedt.github.io/nori/review/)** · [Website](https://rizamohamedt.github.io/nori/) · [Run TrueForge locally](#run-the-live-demo)
 
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/images/paired-benchmark-mobile.svg">
+  <img width="100%" src="docs/images/paired-benchmark.svg" alt="Evidence links found across 12 synthetic bank cases and 8 CreditMatch cases. Nori, GPT-6.1 Terra and GPT-6.1 Sol each found all 95 links with no extras. DeepSeek R1 matched one full case and the other four models matched none.">
+</picture>
+
+Nori’s offline rules and both hosted models tied at **20/20 exact reviews** on this synthetic set. [See the scores](#paired-review-benchmark) · [Inspect all 160 responses](eval/paired/results/)
+
 Start with **Same name**. Compare T3 and T4, open **Review report** and choose **Deny**. Go back to the case, select **Add proof**, then review the new proposal, approve it and verify its receipt.
 
 The demo runs on synthetic records in your browser. Decisions and receipts are simulated. There is no live agent, payment or external filing.
