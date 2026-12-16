@@ -36,8 +36,10 @@ export async function observe(item: Item, request: typeof fetch = fetch) {
     const state: Run & { exportDigest: string | null } = await (await read('observation')).json();
     if (state.handle !== handle) throw new Error('Observation mismatch.');
     const grade = gradeLive(name, decision, state);
-    if (!state.receipt.applied && state.exportDigest != null) grade.issues.push('unexpected filing digest');
-    if (grade.issues.length) grade.pass = false;
+    if (!state.receipt.applied && state.exportDigest != null) {
+      grade.issues.push('unexpected filing digest');
+      grade.pass = false;
+    }
     if (state.receipt.applied) {
       const source = rehearsalCase(name).source;
       if (!state.exportDigest) throw new Error('Missing anchor.');
@@ -65,9 +67,19 @@ export function summarize(scores: Awaited<ReturnType<typeof observe>>[]) {
     sample, runs: runs.length, passes: runs.filter(r => r.pass).length,
     allThree: runs.length === 3 ? runs.every(r => r.pass) : null,
   }));
-  const processing = scores.flatMap(row => row.timing?.processingSeconds == null ? [] : [row.timing.processingSeconds]);
+  const processing = scores.flatMap(row => row.timing?.processingSeconds == null ? [] : [row.timing.processingSeconds])
+    .sort((a,b) => a-b);
+  const inputs = Map.groupBy(scores, row => row.name);
+  const decisions = (choice: Item['decision']) => {
+    const rows = scores.filter(s => s.decision === choice);
+    return {attempts: rows.length, passed: rows.filter(s => s.pass).length};
+  };
+  const percentile = (fraction: number) => processing[Math.ceil(fraction * processing.length) - 1] ?? null;
   return {
     attempts: scores.length, passed: scores.filter(r => r.pass).length, repeats,
+    distinctSamples: inputs.size, samplesPassingEveryAttempt: [...inputs.values()].filter(rows => rows.every(r => r.pass)).length,
+    allow: decisions('allow'), deny: decisions('deny'),
+    processingP50Seconds: percentile(0.5), processingP95Seconds: percentile(0.95),
     measured: processing.length, worstProcessingSeconds: processing.length ? Math.max(...processing) : null,
     underThreeMinutes: processing.length && processing.length === scores.length
       ? scores.every(s => s.pass) && Math.max(...processing) <= 180 : null,

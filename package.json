@@ -11,6 +11,7 @@
     "test": "node --test && python3 -I -B -m unittest discover -s loanlens/backend/tests",
     "start": "node src/server.js",
     "score": "node eval/bank-score.ts && node eval/holdout/grade.ts --with-blind && node eval/score.js && node eval/dossiers.js",
+    "score:bank": "node eval/bank-score.ts && node eval/holdout/grade.ts --with-blind && node eval/transfer-checks/score.ts && node eval/bank-benchmark.ts",
     "score:live": "node eval/bank-live.ts",
     "score:transfers": "node eval/transfer-checks/score.ts",
     "doctor": "node eval/bank-doctor.ts",

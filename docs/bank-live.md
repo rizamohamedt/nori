@@ -4,6 +4,8 @@ Use `npm run live` and the three public samples in the [README](../README.md). L
 
 ## Score completed sessions
 
+The [ten additional valid transfer checks](../eval/transfer-checks/README.md) also work with this observer. For example, use `node eval/bank-rehearsal.ts paisa-dispute > paisa-dispute.json` and upload the file unchanged. The command emits only the packet. The grader retains the key separately. Use the exact name `paisa-dispute` in the observation line.
+
 Check an already running desk with `npm run doctor -- ollama`, `npm run doctor -- gateway` or `npm run doctor -- rehearsal`. This reads service metadata only. A successful check leaves model access and the approval path untested.
 
 For additional synthetic inputs, run `node eval/bank-rehearsal.ts compound > compound.json` and upload the file unchanged. Replace `compound` with `owners`, `expired`, `missing` or `limit` for the other cases. The limit packet uses 100 credits, 100 flags, 100 evidence rows and exactly 128 KiB including whitespace. Use the same sample name for the observer. Reformatting changes the digest. These rehearsals are separate from the original scored cohort.
@@ -31,6 +33,8 @@ The [observer](../eval/bank-live.ts) reads the loopback desk on port 4281. It ne
 ## Interpret repeats and time
 
 Use three distinct sessions per sample and decision to measure repeatability. Supply all six observations together for a repeated A/B exercise. Never substitute the same handle twice. The observer accepts at most 30 lines. It reports `allThree` only for groups with exactly three observations. Keep failed attempts in the denominator.
+
+The summary counts each named packet once across approvals and denials. A packet passes every attempt only when all recorded attempts pass. Approval and denial counts remain separate. Processing p50 and p95 use nearest ranks over the measured sessions, including failures with valid times. Compare `measured` with `attempts` before interpreting the percentiles. Missing times never count as zero.
 
 - Processing time is the host's turn duration minus time between the native pause and decision. It includes tools and scheduling. It excludes service startup and intake before the turn.
 - Time to approval ends at the native pause. Review time includes the wait for the operator. Missing or inconsistent timestamps stay unknown.
