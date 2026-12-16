@@ -15,7 +15,9 @@ const sorted = (a: string[]) => [...a].sort()
 const facts = (t: Transfer) => [t.transactionId, t.date, t.senderId, t.paise, t.flagged,
   t.verdict, t.personId ?? null, t.role ?? null]
 const asKeys = (rows: unknown[][]) => sorted(rows.map(row => JSON.stringify(row)))
-const targets = (r: Expected) => asKeys(r.actions.map(a => [a.id, sorted(a.sources)]))
+// The first action controls filing. Preserve priority, even when all the
+// right actions and citations are present in the wrong order.
+const targets = (r: Expected) => r.actions.map(a => [a.id, sorted(a.sources)])
 
 // Each source belongs to a particular transaction and link type. A valid
 // evidence ID copied from a different transfer cannot earn citation credit.

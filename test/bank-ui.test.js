@@ -6,10 +6,11 @@ import {review} from '../src/bank/engine.ts'
 import {createHash} from 'node:crypto'
 import {analyze} from '../src/bank/analysis.ts'
 import {sensitivity} from '../src/bank/sensitivity.ts'
+import {bankTools} from '../src/bank/tools.ts'
 import {
   matchingScope, revisionDetails, lines, lineSummary, consistentUpdate, samePacket, mergeStatus, previewExpired, controls, analysisMenu, scopePanel,
   dayPanel, senderPanel, requestsPanel, coveragePanel, submitDraft, setDraft,
-  fileMatches, transferSelection, impactDetail, validationPanel, initialSamples
+  fileMatches, transferSelection, impactDetail, validationPanel, initialSamples, checkCorrection, correctionDetails
 } from '../public/bank/app.js'
 
 function sample(name = 'ordinary') {
@@ -126,6 +127,51 @@ test('run costs distinguish zero wait from unavailable telemetry', () => {
   assert.match(done,/Processing<\/dt><dd>12s/)
   assert.match(done,/Approval wait<\/dt><dd>0s/)
   assert.match(show({status:'unavailable'}),/Do not resubmit/)
+})
+
+test('expected TrueForge calls stay distinct from reported tool counts and the register', () => {
+  const pending = {applied:false,status:'pending'}
+  const offline = controls({data:{live:false,receipt:pending}}).value
+  assert.match(offline,/Local rehearsal/)
+  assert.doesNotMatch(offline,/TrueForge trace|Open TrueForge session/)
+  const live = controls({data:{live:true,receipt:pending,progress:{status:'running',toolCalls:5}}}).value
+  assert.match(live,/Expected TrueForge sequence/)
+  assert.deepEqual([...live.matchAll(/<code>(\w+)<\/code>/g)].map(m=>m[1]),bankTools().map(t=>t.name))
+  assert.match(live,/TrueForge trace · Unverified/)
+  assert.doesNotMatch(live,/data-act="(approve|deny)"|Receipt confirmed|No report filed/)
+})
+
+test('native votes alone never confirm a filing or denial while the register is pending', () => {
+  const data = {live:true,receipt:{applied:false,status:'pending'}}
+  for (const decision of ['deny','allow']) {
+    const view = controls({data:{...data,progress:{decision,status:'running'}}}).value
+    assert.match(view,decision==='deny'?/Denial recorded in TrueForge/:/Approval recorded in TrueForge/)
+    assert.match(view,/Register outcome unconfirmed/)
+    assert.doesNotMatch(view,/No report filed|Receipt confirmed|filing\.json|Choose Approve/)
+  }
+  for (const patch of [{uncertain:true},{progress:{status:'unavailable'}},
+    {progress:{status:'done',verification:'Native decision unconfirmed'}}]) {
+    assert.doesNotMatch(controls({data:{...data,...patch}}).value,/Choose Approve|choosing Approve/)
+  }
+})
+
+test('an applied receipt and a final denial remain distinct from the session trace', () => {
+  const preview = {proposalId:'P1',digest:'input',reportDigest:'report',status:'unresolved'}
+  const data = {live:true,digest:'input',preview,receipt:{applied:false,status:'pending'}}
+  const filed = mergeStatus(data,{...data,receipt:{...preview,applied:true,reportId:'R',receiptId:'F'},
+    progress:{decision:'allow',status:'done',verification:'Receipt readback unconfirmed'}})
+  const markup = controls({data:filed}).value
+  assert.match(markup,/Receipt confirmed/)
+  assert.match(markup,/Report status · unresolved/)
+  assert.match(markup,/TrueForge trace · Receipt readback unconfirmed/)
+  assert.match(markup,/receiptId<\/dt><dd>F/)
+  const denied = mergeStatus(data,{...data,receipt:{applied:false,status:'denied'},
+    progress:{decision:'deny',status:'done',verification:'Native denial, no filing'}})
+  const view = controls({data:denied}).value
+  assert.match(view,/No report filed/)
+  assert.match(view,/Proposal ID · <code>P1<\/code>/)
+  assert.match(view,/TrueForge trace · Native denial, no filing/)
+  assert.doesNotMatch(view,/filing\.json|data-act="(approve|deny)"|Receipt confirmed/)
 })
 
 function snapshot(packet) {
@@ -392,5 +438,37 @@ test('a comparison survives receipt updates only for the original ordered inputs
   assert.ok(samePacket(a,{...a,progress:{status:'paused'}}))
   for (const other of [null,{...a,handle:'B'},{...a,digest:'different'},{...a,live:false}]) {
     assert.equal(samePacket(a,other),false)
+  }
+})
+
+test('corrections bind both packets and never present the old decision as transferable', async t => {
+  const source = JSON.stringify(sample())
+  const original = {handle:'old',digest:'before',receipt:{status:'denied',applied:false},preview:{proposalId:'first'}}
+  const digests = {before:'before',after:createHash('sha256').update(source).digest('hex')}
+  const result = {inputDigest:digests,changed:true,affected:['T4'],
+    before:{ledgerPaise:16000000,familyPaise:12000000,unattributedPaise:4000000},
+    after:{ledgerPaise:16000000,familyPaise:16000000,unattributedPaise:0},
+    change:{ledgerPaise:0,familyPaise:4000000,unattributedPaise:-4000000},
+    prior:{text:'Check account',sources:['C4']},next:{text:'Review',sources:['/caseId']}}
+  const fetcher = t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    assert.equal(url,'/api/bank/old/revision')
+    assert.equal(opts.body,source)
+    return Response.json(result)
+  })
+  assert.match(controls({data:original}).value,/Compare corrected evidence/)
+  const pending = {...original,receipt:{status:'pending',applied:false}}
+  assert.doesNotMatch(controls({data:pending}).value,/Compare corrected evidence/)
+  await assert.rejects(checkCorrection(pending,source),/denial/)
+  assert.equal(fetcher.mock.callCount(),0)
+  const checked = await checkCorrection(original,source)
+  const content = correctionDetails(checked).value
+  assert.match(content,/₹1,20,000.00 → ₹1,60,000.00/)
+  assert.match(content,/fresh decision/)
+  assert.match(content,/C4/)
+  assert.match(content,/T4/)
+  assert.match(correctionDetails({changed:false}).value,/original denial stands/)
+  for (const key of ['before','after']) {
+    result.inputDigest = {...digests,[key]:'mismatch'}
+    await assert.rejects(checkCorrection(original,source),/Input changed/)
   }
 })

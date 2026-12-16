@@ -2,7 +2,7 @@ import { stdin } from 'node:process';
 import { desk } from '../src/trueforge.js';
 import { gradeLive, type Decision, type Run } from './bank-live-grade.ts';
 import { verifyFiling } from '../src/bank/verify.ts';
-import { cases } from './bank-cases.ts';
+import { rehearsalCase, sampleNames } from './bank-rehearsal.ts';
 
 export type Item = { name: string; decision: Decision; handle: string };
 export function parseRuns(text: string): Item[] {
@@ -11,7 +11,7 @@ export function parseRuns(text: string): Item[] {
   const seen = new Set<string>();
   return rows.map(row => {
     const [name, decision, handle, ...extra] = row.trim().split(/\s+/);
-    if (extra.length || !['ordinary', 'decoy', 'conflict'].includes(name) ||
+    if (extra.length || !sampleNames.includes(name) ||
         (decision !== 'allow' && decision !== 'deny') || seen.has(handle) ||
         !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(handle ?? '')) {
       throw new Error('Expected one unique handle per sample and decision.');
@@ -36,7 +36,7 @@ export async function observe(item: Item, request: typeof fetch = fetch) {
     if (state.handle !== handle) throw new Error('Observation mismatch.');
     const grade = gradeLive(name, decision, state);
     if (state.receipt.applied) {
-      const source = cases().find(c => c.name === name)!.source;
+      const source = rehearsalCase(name).source;
       if (!state.exportDigest) throw new Error('Missing anchor.');
       const data = await (await read('filing.json')).text();
       const audit = verifyFiling(source, data, state.exportDigest);

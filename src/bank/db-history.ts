@@ -3,6 +3,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { ToolError } from '../tools.js';
 import type { Snapshot } from './store.ts';
 
+export const previewLifetimeMs = 10 * 60 * 1000;
+
 type Stage = 'loaded' | 'previewed' | 'filed' | 'denied';
 export type HistoryEntry = {
   event: Stage | 'imported';
@@ -50,6 +52,23 @@ function follows(last: Stage | undefined, state: Stage) {
     : last === 'previewed' && (state === 'denied' || state === 'filed');
 }
 
+function verifyTime(entry: HistoryEntry, prior: HistoryEntry | undefined, preview: Snapshot['preview']) {
+  const at = Date.parse(entry.at);
+  if (!Number.isFinite(at) || new Date(at).toISOString() !== entry.at || (prior && at < Date.parse(prior.at))) {
+    throw new ToolError('Inconsistent bank event time. Check the register clock and history.');
+  }
+  // An import dates the migration. Only subsequent events have known times.
+  if (entry.event === 'loaded' || entry.event === 'imported') return;
+  const deadline = Date.parse(preview?.expiresAt ?? '');
+  const issued = deadline - previewLifetimeMs;
+  // A late denial cannot authorize a filing, so it has no upper time limit.
+  if (!Number.isFinite(deadline) || at < issued ||
+      (entry.event === 'previewed' && at !== issued) ||
+      (entry.event === 'filed' && at >= deadline)) {
+    throw new ToolError('Bank event conflicts with the approval window.');
+  }
+}
+
 export function verifyHistory(db: DatabaseSync, s: Snapshot): HistoryEntry[] {
   const entries: HistoryEntry[] = [];
   let last: Stage | undefined;
@@ -65,6 +84,7 @@ export function verifyHistory(db: DatabaseSync, s: Snapshot): HistoryEntry[] {
         entry.hash !== hashFor(s, entry, state, keyHash)) {
       throw new ToolError('Inconsistent bank event chain.');
     }
+    verifyTime(entry, prior, s.preview);
     entries.push({
       sequence: entry.sequence, event: entry.event, at: entry.at,
       hash: entry.hash, previousHash: entry.previousHash,

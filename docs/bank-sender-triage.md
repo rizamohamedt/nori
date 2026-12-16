@@ -1,0 +1,30 @@
+# Which sender accounts need evidence first?
+
+Use the [local command](../eval/bank-sender-triage.ts) on one synthetic packet before filing. It reads the original file and writes JSON or CSV to standard output. It never opens a register, starts a session, contacts a sender or changes a decision.
+
+```sh
+node eval/bank-sender-triage.ts examples/bank/decoy.json
+node eval/bank-sender-triage.ts --csv examples/bank/conflict.json
+```
+
+In [Same name](../examples/bank/decoy.json), AC1 accounts for ₹1,20,000 of the ₹1,60,000 ledger. Its family links are documented. Only AC2 appears in the queue. To check its ₹40,000 gap, open C4 at `/credits/3` and look for ownership evidence covering 15 December 2026. The shared display name proves nothing about the owner.
+
+## Read the queue
+
+1. Check `partial`, `priority` and `unpriced` first. In [Conflicting rows](../examples/bank/conflict.json), the queue is empty but C4 and C5 disagree. The ledger is partial and the first action is still `conflicting_duplicate`. Missing flags and out-of-scope rows also get follow-ups without amounts.
+2. Review `senders` in descending order of counted paise with missing or conflicting ownership or relationship evidence. Ties favor more flagged paise, then ascending case-sensitive account ID. Each booking identifies the reason, next step, date, transaction and source rows. A non-null `flagPointer` locates the transaction ID in the alert. Unflagged bookings count too.
+3. Check `other` separately. A documented other relationship needs review even though there is no evidence gap. For the counted ledger, `familyPaise + otherPaise + gapPaise = ledgerPaise`. The flagged gap is already included in the gap total.
+
+The order helps an analyst choose records to check. It leaves the [case action priority](bank-rubric.md#calculate-the-answer-by-hand) intact. The amounts measure gaps in documentation. They cannot establish risk, loss, funds origin or misconduct.
+
+## Use the export
+
+CSV has one line per affected booking, followed by any unpriced tasks. Only bookings with evidence gaps carry a sender rank. A documented `other` booking stays unranked even if another booking from that account has a gap. Sum the two paise columns separately. Identical copies share one amount and retain all credit citations. Blank amounts mean no value was assigned.
+
+Text prefixes preserve literal IDs such as `tx:001`. Each cited row has the form `row:C4@/credits/3`. If there are no tasks, CSV contains only the header. Use JSON to see the digest, totals and priority in that case.
+
+Keep both outputs private. They include identifiers, financial figures and the SHA-256 digest of the original input. Neither contains display names, assertion text or the alert narrative. The digest identifies the input bytes and gives no assurance of approval.
+
+Supply one regular UTF-8 [bank packet](bank-contract.md) up to 128 KiB. Use `--` before a path beginning with a dash. Exit 0 means the report was produced, 1 means the file or review failed, and 2 means invalid arguments. Use `node eval/bank-lint.ts packet.json` to diagnose input errors.
+
+Run `node --test test/bank-sender-triage.test.ts` to check the [worked cases](../test/bank-sender-triage.test.ts).

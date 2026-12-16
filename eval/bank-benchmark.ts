@@ -23,7 +23,7 @@ function scoreSplit(split: Scenario['split'], cases: Scenario[], evaluate: (pack
       if (got.ledgerPaise === expected.ledgerPaise) grossExact++;
       if (got.familyPaise === expected.familyPaise) familyExact++;
       if (got.actions[0]?.id === expected.actions[0].id) topActionExact++;
-      else errors.push('first action');
+      else errors.unshift('first action');
       if (errors.length) {
         const fields = errors.map(e => e.split(' expected ')[0]);
         failures.push(family + ' / seed ' + seed + ' / ' + variant + ' / ' + fields.join(', '));

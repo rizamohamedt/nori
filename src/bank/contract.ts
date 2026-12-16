@@ -114,6 +114,12 @@ function warnings(packet: Packet) {
   const { coverage, collisions } = analyze(packet, report);
   for (const unused of coverage) add('unused_' + unused.reason, [unused.rowId]);
   for (const collision of collisions) add('same_display_name', collision.sources);
+  // Each counted transfer represents one distinct ID for this recipient.
+  // Equal bookings can be legitimate, so cite the rows without merging them.
+  const bookings = Map.groupBy(report.transfers, t => JSON.stringify([t.senderId, t.date, t.paise]));
+  for (const group of bookings.values()) {
+    if (group.length > 1) add('same_sender_date_and_amount', group.flatMap(t => t.creditIds));
+  }
   return [...findings].map(([code, paths]) => ({ code, pointers: [...paths] }));
 }
 

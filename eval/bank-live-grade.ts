@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { instruction } from '../src/bank/tools.ts';
 import { sha, type Snapshot } from '../src/bank/store.ts';
-import { cases } from './bank-cases.ts';
+import { rehearsalCase } from './bank-rehearsal.ts';
 import { compare, counters } from './bank-grade.ts';
 
 export type Decision = 'allow' | 'deny';
@@ -17,8 +17,7 @@ export type Run = Snapshot & {
 // Use only fixed public fixtures. A case with a familiar display ID or similar
 // totals can never stand in for the sample associated with a score.
 export function gradeLive(name: string, decision: Decision, run: Run) {
-  const fixture = cases().find(c => c.name === name);
-  if (!fixture?.expected || !['ordinary', 'decoy', 'conflict'].includes(name)) throw new Error('Unknown sample.');
+  const fixture = rehearsalCase(name);
   const counts = counters();
   const issues = compare(fixture.expected, run.report, counts).map(error => error.split(' expected ')[0]);
   if (!run.live || run.instruction !== instruction || run.digest !== sha(fixture.source)

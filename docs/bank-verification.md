@@ -14,6 +14,20 @@ node eval/bank-verify.ts packet.json filing.json "$EXPECTED_SHA256"
 
 Omit the last argument to check internal consistency only. Exit code 0 means the [verifier](../src/bank/verify.ts) reconstructed the same credited amounts, status, source links, action and report digest. Code 1 indicates unreadable files or a mismatch. Code 2 indicates a usage error. Reformatted JSON or changed line endings fail the byte comparison even if the fields look identical.
 
+## Prepare an analyst handoff
+
+Use `--handoff` with the original packet, the saved filing and the **export digest recorded separately at the desk**. Choose a new, private output path outside the repository. Shell redirection can overwrite an existing file even if verification fails.
+
+```sh
+node eval/bank-verify.ts --handoff packet.json filing.json "$EXPECTED_SHA256" > handoff.html
+```
+
+On success, open the HTML locally or print it. The sheet distinguishes the filed follow-up from other recommendations. Read each counted amount alongside its credit, ownership and relationship citations. Search the original packet by row ID or follow the zero-based JSON pointers. Assertions provide context only.
+
+For [conflicting rows](../examples/bank/conflict.json), the sheet shows C4 at ₹40,000.00 and C5 at ₹40,000.01 under **Outside the totals**. Both copies of T4 stay withheld. The partial ledger contains ₹1,20,000.00. A missing flag has no amount either.
+
+The command emits no HTML on failure. A missing or malformed digest gives exit code 2, and a mismatch gives code 1. Keep the sheet private. It includes identifiers, figures and source references and omits free text from the packet. The digest covers the JSON export. Anyone can edit an HTML copy, so retain the originals and check the approval trace. Generating the sheet leaves the register and alert unchanged.
+
 ## Three digests, three different checks
 
 | Value | What it covers |

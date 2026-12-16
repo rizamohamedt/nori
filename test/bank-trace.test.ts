@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { bankConnector, bankTools, instruction } from '../src/bank/tools.ts';
 import { createBankStore } from '../src/bank/store.ts';
 import { bankTrace } from '../src/bank/trace.js';
-import { launchBank } from '../src/trueforge.js';
+import { launchBank, sessionProgress } from '../src/trueforge.js';
 
 const sample = readFileSync(new URL('../examples/bank/decoy.json', import.meta.url), 'utf8');
 
@@ -30,7 +30,7 @@ test('bank setup checks approval before sending a single fixed instruction', asy
   assert.deepEqual(sent, [instruction]);
 });
 
-test('trace binds exact evidence, proposal, connector, native vote and readback', t => {
+function approvedTrace(t: TestContext) {
   const store = createBankStore();
   t.after(() => store.close());
   const handle = store.load(sample);
@@ -55,6 +55,11 @@ test('trace binds exact evidence, proposal, connector, native vote and readback'
   invoke('submit_case_report', { proposalId: store.view(handle).preview?.proposalId });
   invoke('read_receipt');
   const snapshot = { ...store.view(handle), serverName };
+  return { events, snapshot };
+}
+
+test('trace binds exact evidence, proposal, connector, native vote and readback', t => {
+  const { events, snapshot } = approvedTrace(t);
   assert.deepEqual(bankTrace(events, snapshot), { decision: 'allow', verification: 'Approved report and receipt match' });
   assert.equal(bankTrace(events.slice(0, -1), snapshot).verification, 'Receipt readback unconfirmed');
   assert.equal(bankTrace(events, { ...snapshot, serverName: 'bank-unrelated' }).decision, null);
@@ -99,6 +104,66 @@ test('trace binds exact evidence, proposal, connector, native vote and readback'
   assert.equal(bankTrace([...events, vote], snapshot).decision, null);
   vote.tool_call_id = 'unrelated';
   assert.equal(bankTrace(events, snapshot).decision, null);
+});
+
+test('native approval must refer to the exact requested action, connector and proposal', t => {
+  const { events, snapshot } = approvedTrace(t);
+  const request = events.find(e => e.type === 'model.message' && e.tool_calls[0].id === 'submit_case_report');
+  const pause = events.find(e => e.type === 'tool.approval_required');
+  const vote = events.find(e => e.type === 'user.tool_approval');
+  const call = request.tool_calls[0];
+  call.tool_info = { ...call.tool_info, name: call.function.name, type: 'mcp', server_id: 'bank-test' };
+  request.id = 'request';
+  const pending = { ...snapshot, receipt: { applied: false, status: 'pending' } };
+  const throughVote = events.slice(0, events.indexOf(vote) + 1);
+  for (const status of ['allow', 'deny']) {
+    vote.approval.status = status;
+    pause.tool_calls = [{ id: call.id, source_event_id: request.id }];
+    assert.equal(bankTrace(throughVote, pending).decision, status);
+    const full = { ...call, function: { ...call.function, arguments: ' ' + call.function.arguments } };
+    pause.tool_calls = [full];
+    assert.equal(bankTrace(throughVote, pending).decision, status);
+    for (const change of [
+      { function: { ...call.function, arguments: '{"proposalId":"other"}' } },
+      { function: { ...call.function, name: 'read_receipt' } },
+      { tool_info: { ...call.tool_info, server_name: 'other' } },
+      { tool_info: { ...call.tool_info, server_id: 'other' } },
+      { tool_info: { ...call.tool_info, name: 'read_receipt' } },
+      { tool_info: null },
+      { function: null },
+    ]) {
+      pause.tool_calls = [{ ...full, ...change }];
+      assert.equal(bankTrace(throughVote, pending).decision, null);
+    }
+  }
+});
+
+test('a repeated proposal field is ambiguous in either the preview response or the approval', t => {
+  const { events, snapshot } = approvedTrace(t);
+  const preview = events.find(e => e.tool_call_id === 'preview_report');
+  const original = preview.content;
+  preview.content = '{"proposalId":"other",' + original.slice(1);
+  assert.equal(bankTrace(events, snapshot).decision, null);
+  preview.content = original;
+  const call = events.find(e => e.type === 'model.message' && e.tool_calls[0].id === 'submit_case_report').tool_calls[0];
+  call.function.arguments = '{"proposalId":"other",' + call.function.arguments.slice(1);
+  assert.equal(bankTrace(events, snapshot).decision, null);
+});
+
+test('the session observer never confirms a response from a different thread in the same turn', async t => {
+  const { events, snapshot } = approvedTrace(t);
+  for (const e of events) e.thread_id = 'review';
+  events.push({ type: 'turn.done', state: { status: 'completed' } });
+  const observe = () => sessionProgress('http://127.0.0.1:18891/sessions/synthetic', snapshot,
+    async () => events.toReversed().map(event => ({ turn_id: 'one', event })));
+  assert.equal((await observe()).verification, 'Approved report and receipt match');
+  for (const response of events.filter(e => e.type === 'tool.response')) {
+    response.thread_id = 'other';
+    const result = await observe();
+    assert.equal(result.decision, null, response.tool_call_id);
+    assert.equal(result.verification, 'Native decision unconfirmed');
+    response.thread_id = 'review';
+  }
 });
 
 test('proposal lifetime ends at ten minutes and untrusted prose stays outside model tools', t => {

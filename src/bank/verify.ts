@@ -6,9 +6,13 @@ function validId(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4})-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
 }
 
-// Replay the accepted packet independently of SQLite. This checks consistency,
-// not authorship. Only an independently retained hash can bind the whole file.
 export function verifyFiling(source: string, artifact: string, expectedHash?: string) {
+  return replayFiling(source, artifact, expectedHash).summary;
+}
+
+// Keep the original packet and reconstructed records local to the caller.
+// Only an independently retained hash can bind the whole file.
+export function replayFiling(source: string, artifact: string, expectedHash?: string) {
   const hash = sha(artifact);
   if (expectedHash !== undefined && expectedHash !== hash) throw new Error('Export hash mismatch.');
   let value;
@@ -40,6 +44,7 @@ export function verifyFiling(source: string, artifact: string, expectedHash?: st
   // The endpoint emits compact canonical JSON. Exact comparison rejects duplicate
   // keys, numeric spelling changes and any unrecognized metadata or raw prose.
   if (JSON.stringify(expected) !== artifact) throw new Error('Export differs from the recomputed filing.');
-  return { status, mode: value.mode, inputDigest: digest, reportDigest: receipt.reportDigest,
+  const summary = { status, mode: value.mode, inputDigest: digest, reportDigest: receipt.reportDigest,
     exportDigest: hash, anchored: expectedHash !== undefined };
+  return { summary, packet, content, receipt };
 }

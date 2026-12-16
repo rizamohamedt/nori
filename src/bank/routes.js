@@ -1,5 +1,8 @@
 import { byteLimit, preflight } from './contract.ts';
 import { compareRevisions } from './delta.ts';
+import { parsePacket } from './parse.ts';
+import { review } from './engine.ts';
+import { isDeepStrictEqual } from 'node:util';
 import { intakeQueue } from './intake.js';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
@@ -138,6 +141,29 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
       if (replayed) res.setHeader('idempotency-replayed', 'true');
       return json(res, replayed ? 200 : 201, view(handle));
     }
+    // A refusal is final. Compare a proposed correction without allocating a
+    // handle, launching a turn, carrying over consent or modifying the register.
+    const revision = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/revision$/)?.[1];
+    if (revision && req.method === 'POST') {
+      const source = await readText(req, byteLimit);
+      const original = store.view(revision);
+      if (original.receipt.status !== 'denied') throw new HttpError(409, 'A confirmed denial is required.');
+      let packet;
+      try { packet = parsePacket(source); }
+      catch (error) {
+        if (error instanceof TypeError) throw new HttpError(400, error.message);
+        throw error;
+      }
+      const result = reconcile(original.packet, packet);
+      const report = review(packet);
+      return json(res, 200, {
+        inputDigest: { before: original.digest, after: sha(source) },
+        changed: !isDeepStrictEqual(original.report, report),
+        before: result.before, after: result.after, change: result.change,
+        prior: original.report.actions[0], next: report.actions[0],
+        affected: result.movements.filter(row => row.changed).map(row => row.transactionId),
+      });
+    }
     // Both handles are required. No lookup by case ID or sender name.
     if (path === '/api/bank/compare' && req.method === 'POST') {
       const pair = await readControl(req);
@@ -147,11 +173,7 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
       }
       const original = store.view(pair.original);
       const revised = store.view(pair.revised);
-      if (['caseId', 'recipientId', 'recipientPersonId', 'from', 'to'].some(k =>
-        original.packet[k] !== revised.packet[k])) {
-        throw new HttpError(409, 'Comparison requires the same alert, recipient and coverage dates.');
-      }
-      const result = compareRevisions(original.packet, revised.packet);
+      const result = reconcile(original.packet, revised.packet);
       return json(res, 200, { inputDigest: { before: original.digest, after: revised.digest }, ...result });
     }
     const simulation = path.match(/^\/api\/bank\/([a-f0-9-]{36})\/sensitivity$/)?.[1];
@@ -192,4 +214,11 @@ export function bankRoutes({ live, bankPath, launchBank, progress, bankNow = Dat
     throw new HttpError(404, 'Unknown bank route.');
   }
   return { route, close: store.close };
+}
+
+function reconcile(original, revised) {
+  if (['caseId', 'recipientId', 'recipientPersonId', 'from', 'to'].some(k => original[k] !== revised[k])) {
+    throw new HttpError(409, 'Comparison requires the same alert, recipient and coverage dates.');
+  }
+  return compareRevisions(original, revised);
 }

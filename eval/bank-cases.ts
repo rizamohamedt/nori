@@ -125,7 +125,7 @@ export function cases(): TestCase[] {
   vary('combined missing flag and unsupported sender', p => {
     p.credits[3].senderId = 'AC2'
     p.flaggedIds.push('T5')
-  }, { ...decoy, missingFlags: ['T5'], actions: [...decoy.actions, action('missing_flag', '/flaggedIds/4')] })
+  }, { ...decoy, missingFlags: ['T5'], actions: [action('missing_flag', '/flaggedIds/4'), ...decoy.actions] })
   add('approval denied', sample.decoy, decoy, 'deny')
   add('approved retry', sample.ordinary, ordinary, 'retry')
   vary('fractional paise', p => { p.credits[0].paise = 1.5 }, null)

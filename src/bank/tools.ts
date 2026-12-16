@@ -106,7 +106,8 @@ export function reviewText(s: Snapshot) {
     ...(r.exclusions.length ? ['Excluded [' + cite(r.exclusions.flatMap(x => x.creditIds)) + '].'] : []),
     action.text + ' [' + cite(action.sources) + ']',
     'Origin of funds unverified. Alert remains open.',
-    receipt.applied ? 'Filed as ' + receipt.status + '. Receipt ' + receipt.receiptId + '.' : 'No filing confirmed.',
+    receipt.applied ? 'Filed as ' + receipt.status + '. Receipt ' + receipt.receiptId + '.'
+      : receipt.status === 'denied' ? 'Filing denied. No report filed.' : 'No filing confirmed.',
   ].join('\n');
 }
 

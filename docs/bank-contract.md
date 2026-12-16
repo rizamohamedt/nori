@@ -66,8 +66,13 @@ An invalid packet produces a single `error`. Correct that issue and run the chec
 | --- | --- |
 | `missing_flag`, `wrong_recipient`, `outside_period` | Compare the flagged list and the supplied recipient and date scope. An excluded credit can still establish that an ID was present. |
 | `repeated_credit`, `conflicting_duplicate` | Distinguish identical copies counted once from conflicting groups withheld from a partial total. |
+| `same_sender_date_and_amount` | Distinct transaction IDs share the same sender account, booking date and exact paise amount. Compare the cited rows with the original statement to check whether each credit posted separately. All remain counted. |
 | `missing_owner`, `owner_conflict`, `missing_relationship`, `relationship_conflict` | Resolve the missing or contradictory dated link on the cited booking. |
 | `other`, `unsupported_assertion`, `same_display_name` | Check the actual evidence. A name match or customer statement cannot supply a missing family link. A documented other role stays outside the family subtotal. |
 | Codes beginning with `unused_` | Check why the supplied evidence did not cover a counted booking. See the [coverage guide](bank-analysis.md). |
+
+To try the matching check, change only T4’s date in a copy of [ordinary.json](../examples/bank/ordinary.json) to `2026-12-01`. The desk’s **Check input without starting a case** and the CLI both point to `/credits/0` and `/credits/3`. Those two ₹40,000 credits could be separate transfers. The ledger stays at ₹1,60,000.
+
+The check compares flagged and unflagged bookings in the same packet. It skips excluded and withheld credits. Copies of one ID count as one booking, and all their source rows appear if another ID matches. If multiple sets match, group the cited rows by sender, date and amount before checking them.
 
 Output excludes file paths, amounts, supplied IDs, display names and assertion text. Pointers still reveal structural information. Keep the inputs and outputs local. A clean intake result cannot establish the origin of funds or clear the alert.

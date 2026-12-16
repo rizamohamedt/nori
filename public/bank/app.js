@@ -33,7 +33,7 @@ export function initialSamples(search) {
 const initial = initialSamples(globalThis.location?.search)
 const cases = ['a','b'].map((key,i) => ({
   key, slot:key.toUpperCase(), el:$('#case-'+key), sample:initial[i],
-  name:'', draft:'', data:null, busy:false, denied:false, error:'', unknown:false
+  name:'', draft:'', data:null, busy:false, error:'', unknown:false
 }))
 
 const format = new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR'})
@@ -82,7 +82,7 @@ export function setDraft(c, text, name) {
   c.data = null
   c.flagOnly = false
   c.filter = c.query = ''
-  c.denied = c.unknown = false
+  c.unknown = false
   c.error = ''
 }
 
@@ -219,7 +219,7 @@ export function mergeStatus(current, next) {
 function update(c, decision) {
   const {handle,live,preview,receipt} = c.data
   if (decision === 'approve' && previewExpired(c.data)) return watchDeadline(c)
-  if (decision && (live || !preview || receipt.applied || c.denied || c.unknown)) return
+  if (decision && (live || !preview || receipt.status !== 'pending' || c.unknown)) return
   perform(c, decision ? 'Checking decision…' : 'Reading receipt…', async () => {
     if (decision) c.unknown = true
     const url = '/api/bank/'+encodeURIComponent(handle)
@@ -228,8 +228,7 @@ function update(c, decision) {
     })) : await readStatus(url)
     try { c.data = mergeStatus(c.data,next) }
     catch (error) { c.unknown = true; throw error }
-    if (decision === 'deny') c.denied = true
-    c.unknown = false
+    c.unknown = Boolean(decision && c.data.receipt.status === 'pending')
   }, renderRegister)
 }
 
@@ -420,7 +419,39 @@ async function showImpact(button) {
   }
 }
 
-function trace(data,t) {
+// A record used on another booking won't appear under unused evidence.
+// Keep out-of-date rows separate from this transfer's supporting citations.
+function evidenceGap(packet,t) {
+  const ownership = t.verdict === 'missing_owner'
+  if (!ownership && t.verdict !== 'missing_relationship') return ''
+  const target = ownership ? 'Ownership evidence · '+t.senderId
+    : 'Relationship evidence · '+t.personId+' and '+packet.recipientPersonId
+  const before = [], after = []
+  packet.evidence.forEach((row,index)=>{
+    const matches = ownership ? row.type==='ownership' && row.senderId===t.senderId
+      : row.type==='relationship' && row.personId===t.personId && row.recipientPersonId===packet.recipientPersonId
+    if (!matches) return
+    if (row.to < t.date) before.push({row,index})
+    if (row.from > t.date) after.push({row,index})
+  })
+  // Show the closest boundary on each side first, even with a long history.
+  before.sort((a,b)=>b.row.to.localeCompare(a.row.to))
+  after.sort((a,b)=>a.row.from.localeCompare(b.row.from))
+  const nearest = [before.shift(),after.shift()].filter(Boolean)
+  const rest = [...before,...after]
+  const detail = ({row,index})=>html`<details>
+    <summary>${row.rowId} · Coverage ${row.to < t.date ? 'ended '+row.to : 'starts '+row.from}</summary>
+    ${recordGrid(row,'/evidence/'+index)}
+  </details>`
+  return html`<section class="record">
+    <h3 class="warn">${target}</h3>
+    <p>${nearest.length ? html`No record covers ${t.date}.` : 'This packet contains no matching record.'}</p>
+    ${nearest.map(detail)}
+    ${rest.length?html`<details><summary>More records outside this date · ${rest.length}</summary>${rest.map(detail)}</details>`:''}
+  </section>`
+}
+
+export function trace(data,t) {
   const {packet} = data
   const ids = rowsFor(t)
   const flagSlot = packet.flaggedIds.indexOf(t.transactionId)
@@ -431,6 +462,7 @@ function trace(data,t) {
       <p>${verdicts[t.verdict]}. Display names and customer assertions cannot verify a link.</p>
       ${t.creditIds.length>1 ? html`<p>These credit rows share the same transaction ID and matching financial fields. The amount counts once.</p>` : ''}
     </div>
+    ${evidenceGap(packet,t)}
     ${ids.map(id=>sourceRecord(data,id))}
     ${flagSlot >= 0 ? sourceRecord(data,'/flaggedIds/'+flagSlot) : ''}
     ${sourceRecord(data,'/recipientPersonId')}`
@@ -570,25 +602,48 @@ async function verifyFile(c,input) {
   }
 }
 
+// Tool counts cannot establish order, argument matching or a successful readback.
+// Keep the reference sequence separate from the server's check of session events.
+function workflow(live,progress) {
+  return html`<details class="sequence" ${live?'open':''}>
+    <summary>Expected TrueForge sequence</summary>
+    <ol>
+      <li><code>inspect_case</code> Check scope and amounts</li>
+      <li><code>inspect_evidence</code> Trace dated ownership and relationships</li>
+      <li><code>preview_report</code> Review the proposed follow-up</li>
+      <li><code>submit_case_report</code> Ask once for approval to file</li>
+      <li><code>read_receipt</code> Check the register after either decision</li>
+    </ol>
+  </details>
+  ${live ? html`<p><b>TrueForge trace · ${progress?.verification || 'Unverified'}</b></p>` : ''}`
+}
+
 export function controls(c) {
   const {live,agentUrl,preview,receipt,progress:p,uncertain,handle,digest,instruction} = c.data
-  const denied = receipt.status === 'denied' || c.denied || p?.decision === 'deny'
+  const vote = p?.decision === 'allow' ? 'Approval' : p?.decision === 'deny' ? 'Denial' : null
+  const unconfirmed = c.unknown || uncertain || vote || p?.verification || ['unavailable','done','unknown'].includes(p?.status)
   return html`<section class="block review" tabindex="-1">
-    <div class="bar"><h3>Mock register</h3>${action('refresh','Refresh','quiet')}</div>
+    <div class="bar"><h3>Mock register${live?'':' · Local rehearsal'}</h3>${action('refresh','Refresh','quiet')}</div>
     ${live && agentUrl && /^https?:\/\//i.test(agentUrl) ? html`
       <a href="${agentUrl}" target="_blank" rel="noopener noreferrer">Open TrueForge session ↗</a>` : ''}
-    ${c.data.replayed?html`<p role="status">Recovered the existing case after a retry. Refresh its receipt before deciding.</p>`:''}
+    ${workflow(live,p)}
+    ${c.data.replayed?html`<p role="status">Recovered the existing case after a retry.${receipt.status==='pending'?' Refresh its receipt before deciding.':''}</p>`:''}
     ${uncertain?html`<p role="alert">Session link unconfirmed or expired. Review the register before continuing. Do not resubmit.</p>`:''}
     ${receipt.applied ? html`
       <div class="receipt" role="status">
-        <b>Receipt confirmed · ${receipt.status}</b>
+        <b>Filed · Receipt confirmed</b>
+        <small>Report status · ${receipt.status}</small>
         <dl>${['reportId','receiptId','proposalId','digest','reportDigest'].map(key=>html`<div>
           <dt>${key}</dt><dd>${receipt[key] || 'Unavailable'}</dd></div>`)}</dl>
       </div>
       <a class="export" href="/api/bank/${encodeURIComponent(handle)}/filing.json" download>Export filed report ↓</a>
       <small>Keep the local evidence file private. Match its input and report digests to the receipt above.</small>
-      ${fileCheck(c.data.exportDigest)}` : denied ? html`<p role="status"><b>Denied.</b> No report filed.</p>` :
-      c.unknown || p?.decision === 'allow' ? html`<p role="alert">Decision unconfirmed. Refresh to read the receipt before taking further action.</p>` :
+      ${fileCheck(c.data.exportDigest)}` : receipt.status === 'denied' ? html`
+        <div role="status"><b>Denied.</b> No report filed.
+          ${preview ? html`<small>Proposal ID · <code>${preview.proposalId}</code></small>` : ''}
+        </div>
+        ${preview && !uncertain && !c.unknown ? action('revise','Compare corrected evidence','quiet') : ''}` :
+      unconfirmed ? html`<p role="alert">${vote ? vote+' recorded in TrueForge. ' : ''}Register outcome unconfirmed. Refresh before taking further action.</p>` :
       html`
         ${preview ? html`<p>Proposed status · <b>${preview.status}</b></p>
           <small>Proposal ID · <code>${preview.proposalId}</code></small>
@@ -604,7 +659,6 @@ export function controls(c) {
       ${p.inputTokens==null || p.outputTokens==null?'':' · '+p.inputTokens+' input / '+p.outputTokens+' output tokens'}</p>
       ${metrics(p)}
       ${p.status==='unavailable' ? html`<p class="warn">Session status unavailable. Check the register and the original TrueForge tab. Do not resubmit.</p>` : ''}
-      ${p.verification?html`<p>${p.verification}</p>`:''}
       ${p.hasSummary===false?html`<p class="warn">Final summary unavailable. Check the tool trace.</p>`:''}
       ${p.textMatches===false?html`<p class="warn">Model summary differs from the report. Use the source rows above.</p>`:''}` : ''}
     ${timeline(c.data.history)}
@@ -767,13 +821,18 @@ function followUp({report,preview}) {
     </div>`:''
 }
 
+function alertDisposition(receipt) {
+  if (receipt.applied) return 'Filed · alert open'
+  return receipt.status === 'denied' ? 'Denied · no filing · alert open' : 'Alert open'
+}
+
 function outcome(c) {
   const {packet,report} = c.data
   return html`
     <div class="alert" tabindex="-1">
       <div class="bar">
         <button class="text" data-act="header">Original alert ↗</button>
-        <small>${c.data.receipt.applied?'Filed · alert open':'Alert open'}</small>
+        <small>${alertDisposition(c.data.receipt)}</small>
       </div>
       <p>${packet.alertReason}</p>
       <p>${packet.from} to ${packet.to} · ${packet.recipientId} / ${packet.recipientPersonId}</p>
@@ -924,10 +983,8 @@ function renderRegister(c) {
   }
   if (c.error) panel.insertAdjacentHTML('beforebegin',
     html`<p class="failure" role="alert" tabindex="-1">${c.error}</p>`.value)
-  if (c.data.receipt.applied) {
-    c.el.querySelector('.alert .bar small').textContent = 'Filed · alert open'
-    c.el.querySelector('[data-act=register]').textContent = 'Receipt ↓'
-  }
+  c.el.querySelector('.alert .bar small').textContent = alertDisposition(c.data.receipt)
+  if (c.data.receipt.applied) c.el.querySelector('[data-act=register]').textContent = 'Receipt ↓'
   const next = c.el.querySelector('.next')
   if (next && c.data.preview) next.outerHTML = followUp(c.data).value
   panel.outerHTML = controls(c).value
@@ -973,6 +1030,69 @@ function inspectMath(c) {
         <p>Evidence · ${[...t.ownerIds,...t.relationshipIds].join(', ')||'No matching records'}</p>
       </div>`)}`)
   $('#content button[data-act=math]').remove()
+}
+
+function replaceDraft(c, text, label) {
+  const {data,draft,name,unknown,flagOnly,filter,query} = c
+  c.previous = {data,draft,name,unknown,flagOnly,filter,query}
+  setDraft(c,text,label)
+  render(c)
+}
+
+export async function checkCorrection(original, source) {
+  const bytes = new TextEncoder().encode(source)
+  if (original.receipt.status !== 'denied' || original.receipt.applied) throw new Error('Check the original denial.')
+  if (!bytes.length || bytes.length > limit) throw new Error('Choose a packet up to 128 KiB.')
+  const result = await request('/api/bank/'+encodeURIComponent(original.handle)+'/revision',source)
+  if (result.inputDigest?.before !== original.digest || result.inputDigest?.after !== await sha256(bytes)) {
+    throw new Error('Input changed. Check the correction again.')
+  }
+  return result
+}
+
+export function correctionDetails(result) {
+  if (!result.changed) return html`<p>No change to the review. The original denial stands.</p>`
+  const {before,after,change,prior,next,affected} = result
+  return html`<div class="trace">
+    <h3>What would change</h3>
+    ${[['Counted','ledgerPaise'],['Family','familyPaise'],['Other or unverified','unattributedPaise']].map(
+      ([label,key])=>html`<p>${label} · ${money(before[key])} → ${money(after[key])} (${delta(change[key])})</p>`)}
+    ${before.partial || after.partial ? html`<p class="warn">Ledger · ${before.partial?'Partial':'Complete'} → ${after.partial?'Partial':'Complete'}. Withheld amounts are excluded.</p>` : ''}
+    <p>Previously · ${prior.text} [${prior.sources.join(', ')}]</p>
+    <p><b>Next · ${next.text}</b> [${next.sources.join(', ')}]</p>
+    <p>Affected transfers · ${affected.join(', ') || 'None'}</p>
+    <p>The original denial stands. A new report requires a fresh decision.</p>
+  </div>`
+}
+
+function revise(c) {
+  const original = c.data
+  open('Case '+c.slot+' · Corrected evidence',html`
+    <p>Edit the synthetic packet or paste a revision for the same alert. Comparing starts no session and files nothing.</p>
+    <textarea id="correction" spellcheck="false" aria-label="Corrected JSON">${c.draft}</textarea>
+    <button id="compare-draft">Compare with denied report</button>
+    <div role="status" id="correction-result"></div>
+    <button class="primary" id="use-draft" hidden>Use as a new draft</button>`)
+  const field = $('#correction'), compare = $('#compare-draft'), use = $('#use-draft'), output = $('#correction-result')
+  field.oninput = () => { output.textContent = ''; use.hidden = true }
+  compare.onclick = async () => {
+    const source = field.value
+    use.hidden = true
+    compare.disabled = true
+    output.textContent = 'Checking the revision…'
+    try {
+      const result = await checkCorrection(original, source)
+      if (!field.isConnected || field.value !== source || c.data !== original) return
+      output.innerHTML = correctionDetails(result).value
+      use.hidden = !result.changed
+      use.onclick = () => {
+        if (field.value !== source || c.data !== original || !result.changed) return
+        inspector.close()
+        replaceDraft(c,source,'Corrected packet')
+      }
+    } catch (error) { if (field.value === source) output.textContent = error.message }
+    finally { compare.disabled = false }
+  }
 }
 
 function edit(c) {
@@ -1043,12 +1163,8 @@ function setup(c) {
       const t = data.report.transfers[index]
       return open('Case '+c.slot+' · Transfer evidence',trace(data,t))
     }
-    if (act==='new') {
-      const {data,draft,name,denied,unknown,flagOnly,filter,query} = c
-      c.previous = {data,draft,name,denied,unknown,flagOnly,filter,query}
-      setDraft(c,draft,name)
-      render(c)
-    }
+    if (act==='new') replaceDraft(c,c.draft,c.name)
+    if (act==='revise') revise(c)
     if (act==='previous') {
       Object.assign(c,c.previous,{previous:null,error:''})
       render(c)

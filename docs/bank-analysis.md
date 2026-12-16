@@ -18,6 +18,14 @@ The [same-name packet](../examples/bank/decoy.json) has four flagged rows of 4,0
 - **Day** groups by booking date. Cumulative credits add only observed, counted bookings. Missing dates say nothing about account activity. There is no opening balance, debit ledger or source-of-funds verification.
 - **Follow-up** groups the remaining amount by sender, issue and supported owner. Each request names the affected dates and source rows. A documented “other” role calls for separate review. The list starts with the issues prioritized by the case report, then the largest affected amounts.
 
+## Check a missing link on one booking
+
+Open a counted transfer in the ledger or compare it across cases. If the owner is missing, the desk checks for ownership records for that sender account. If the relationship is missing, it checks for records linking the documented owner to the recipient person.
+
+The desk distinguishes an absent record from a gap in dates. Expand the nearest earlier or later record to inspect its original fields. Additional records appear under **More records outside this date**. These rows cannot establish a link for this booking.
+
+For example, in a draft of the [ordinary packet](../examples/bank/ordinary.json), change O1’s end date to `2026-12-10`. O1 still covers T3 on that date, so it stays out of **Unused evidence**. Open T4 to see why O1 cannot support the ₹40,000 booking on 15 December.
+
 ## Inspect unused evidence
 
 The date reasons below compare evidence coverage with **counted booking dates** for matching IDs. They do not refer to the system clock. Both endpoints of the evidence window count.

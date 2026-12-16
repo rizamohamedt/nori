@@ -3,6 +3,9 @@ import { createHash, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { createApp } from '../src/server.js';
+import { filingHandoff } from '../src/bank/handoff.ts';
+import { senderTriage } from '../src/bank/sender-triage.ts';
+import { trace } from '../public/bank/app.js';
 
 async function fixture(t, options = {}) {
   const server = createApp({ bankPath: ':memory:', ...options });
@@ -36,8 +39,52 @@ async function fixture(t, options = {}) {
     assert.equal(result.headers.get('idempotency-replayed'), status === 200 ? 'true' : null);
     return result.json();
   }
-  return { request, sample, load, view, status, decide, retry };
+  return { origin, request, sample, load, view, status, decide, retry };
 }
+
+test('a corrected duplicate changes the totals without clearing a missing flag or expired ownership', async t => {
+  const { origin, request, sample, view, decide } = await fixture(t);
+  const packet = await sample('conflict');
+  packet.evidence[0].to = '2026-12-09';
+  packet.flaggedIds.push('T9');
+  packet.credits[1].date = packet.credits[0].date;
+  const intake = await request('/api/bank/preflight', packet);
+  assert.deepEqual(intake.warnings.find(w => w.code === 'same_sender_date_and_amount')?.pointers,
+    ['/credits/0', '/credits/1']);
+  const first = await request('/api/bank', packet, 201);
+  assert.equal(first.report.ledgerPaise, 12000000);
+  assert.equal(first.report.familyPaise, 8000000);
+  const t3 = first.report.transfers.find(row => row.transactionId === 'T3');
+  assert.match(trace(first, t3).value, /O1 · Coverage ended 2026-12-09/);
+  assert.equal(senderTriage(JSON.stringify(packet)).gapPaise, 4000000);
+  const denied = await decide(first.handle, { decision: 'deny', proposalId: first.preview.proposalId });
+  assert.equal(denied.exportDigest, null);
+  await request('/api/bank/' + first.handle + '/filing.json', undefined, 422);
+
+  packet.credits[4].paise = packet.credits[3].paise;
+  const source = JSON.stringify(packet);
+  const revision = await request('/api/bank/' + first.handle + '/revision', source);
+  assert.equal(revision.prior.id, 'conflicting_duplicate');
+  assert.equal(revision.next.id, 'missing_flag');
+  const next = await request('/api/bank', source, 201);
+  const queue = senderTriage(source);
+  assert.equal(next.digest, queue.inputDigest);
+  assert.equal(next.report.ledgerPaise, 16000000);
+  assert.equal(next.report.familyPaise, 8000000);
+  assert.equal(queue.gapPaise, 8000000);
+  assert.equal(queue.priority, revision.next.id);
+  assert.notEqual(next.preview.proposalId, first.preview.proposalId);
+  await decide(next.handle, { decision: 'approve', proposalId: first.preview.proposalId }, 422);
+  const filed = await decide(next.handle, { decision: 'approve', proposalId: next.preview.proposalId });
+  assert.equal(filed.receipt.status, 'unresolved');
+  assert.deepEqual(filed.history.map(row => row.event), ['loaded', 'previewed', 'filed']);
+  const response = await fetch(origin + '/api/bank/' + next.handle + '/filing.json');
+  assert.equal(response.status, 200);
+  const html = filingHandoff(source, await response.text(), filed.exportDigest);
+  assert.ok(html.includes(filed.receipt.receiptId));
+  assert.ok(html.includes('/flaggedIds/4'));
+  assert.deepEqual(await view(first.handle), denied);
+});
 
 function statusFields(snapshot) {
   const keys = ['handle', 'digest', 'live', 'receipt', 'preview', 'history', 'exportDigest', 'agentUrl', 'uncertain'];
@@ -425,4 +472,64 @@ test('paired revisions require both original handles and the same recipient and 
   }
   assert.deepEqual(await view(a.handle), a);
   assert.deepEqual(await view(b.handle), b);
+});
+
+test('a correction is read-only, scoped to a denial and requires its own fresh decision', async t => {
+  const { load, sample, view, request, decide } = await fixture(t);
+  const baseline = await load('decoy');
+  const corrected = await sample('ordinary');
+  const url = '/api/bank/' + baseline.handle + '/revision';
+  const deniedId = baseline.preview.proposalId;
+  await request(url, corrected, 409);
+  const denied = await decide(baseline.handle, { decision: 'deny', proposalId: deniedId });
+  await request(url, '{', 400);
+  await request(url, JSON.stringify(corrected).padEnd(131073), 413);
+  for (const patch of [{ caseId: 'OTHER' }, { recipientId: 'OTHER' }, { to: '2026-12-16' }]) {
+    await request(url, { ...corrected, ...patch }, 409);
+  }
+  assert.equal((await request(url, { ...baseline.packet, alertReason: 'Cosmetic change' })).changed, false);
+  const result = await request(url, corrected);
+  assert.equal(result.changed, true);
+  assert.deepEqual(result.inputDigest, { before: denied.digest,
+    after: createHash('sha256').update(JSON.stringify(corrected)).digest('hex') });
+  assert.deepEqual(result.change, { ledgerPaise: 0, familyPaise: 4000000, unattributedPaise: -4000000 });
+  assert.deepEqual(result.affected, ['T4']);
+  assert.equal(result.prior.id, 'missing_owner');
+  assert.deepEqual(result.prior.sources, ['C4']);
+  assert.equal(result.next.id, 'review');
+  assert.deepEqual(result.next.sources, ['/caseId']);
+  for (const privateValue of [deniedId, denied.handle, corrected.alertReason]) {
+    assert.ok(!JSON.stringify(result).includes(privateValue));
+  }
+  assert.deepEqual(await view(baseline.handle), denied);
+
+  const next = await request('/api/bank', corrected, 201);
+  assert.equal(next.digest, result.inputDigest.after);
+  assert.equal(next.receipt.status, 'pending');
+  assert.notEqual(next.preview.proposalId, deniedId);
+  await decide(next.handle, { decision: 'approve', proposalId: deniedId }, 422);
+  const filed = await decide(next.handle, { decision: 'approve', proposalId: next.preview.proposalId });
+  assert.equal(filed.receipt.applied, true);
+  assert.equal(filed.receipt.digest, next.digest);
+  await request('/api/bank/' + next.handle + '/revision', corrected, 409);
+  assert.deepEqual(await view(baseline.handle), denied);
+});
+
+test('correcting a one-paise dispute exposes the next missing flag without concealing expired ownership', async t => {
+  const { sample, request, decide, view } = await fixture(t);
+  const original = await sample('conflict');
+  original.flaggedIds.push('T9');
+  original.evidence[0].to = '2026-12-09';
+  const { handle, preview } = await request('/api/bank', original, 201);
+  const denied = await decide(handle, { decision: 'deny', proposalId: preview.proposalId });
+  original.credits[4].paise--;
+  const result = await request('/api/bank/' + handle + '/revision', original);
+  assert.equal(result.before.partial, true);
+  assert.equal(result.after.partial, false);
+  assert.equal(result.prior.id, 'conflicting_duplicate');
+  assert.equal(result.next.id, 'missing_flag');
+  assert.deepEqual(result.next.sources, ['/flaggedIds/4']);
+  assert.deepEqual(result.change, { ledgerPaise: 4000000, familyPaise: 0, unattributedPaise: 4000000 });
+  assert.deepEqual(result.affected, ['T4']);
+  assert.deepEqual(await view(handle), denied);
 });

@@ -145,6 +145,12 @@ textarea { padding:16px; min-height:48vh; width:100%; border:1px solid #95b0a4; 
 .review { scroll-margin-top:14px }
 .review:focus-visible { outline-offset:-3px }
 .review code { font-size:.81rem; color:var(--ink); user-select:all }
+.sequence { border-block:1px solid var(--rule); padding:4px 0 }
+.sequence ol { margin:8px 0; padding-left:1.5rem; font-size:.82rem; color:var(--muted) }
+.sequence li { padding-block:4px }
+.sequence li::marker { color:var(--leaf); font-weight:600 }
+.sequence code { display:inline-block; min-width:min(11rem,100%) }
+@media(max-width:950px) { .sequence code { display:block } }
 .difference small { color:white }
 .compact-totals { display:none }
 @media(max-width:740px) {

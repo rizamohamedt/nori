@@ -1,4 +1,8 @@
-[![Nori](docs/images/nori-banner.jpg)](docs/images/nori.svg)
+[![Nori](docs/images/nori-banner.jpg)](https://rizamohamedt.github.io/nori/)
+
+**[Open the Nori website](https://rizamohamedt.github.io/nori/)** · [Run the live TrueForge demo locally](#run-the-live-demo)
+
+Start with **Same name**. Compare the sender accounts on T3 and T4. The public website uses synthetic examples and runs in your browser. It has no live agent. Any decisions and receipts there are simulated.
 
 **We’re building “Palantir for financial systems, and much more.”**
 
@@ -26,6 +30,8 @@ Run [Ordinary](examples/bank/ordinary.json) in A and [Same name](examples/bank/d
 
 In [Conflicting rows](examples/bank/conflict.json), two amounts differ by one paisa. Nori excludes both copies of T4 and marks the total as partial.
 
+For a closer look, [rank missing evidence by sender](docs/bank-sender-triage.md), [check how totals are reconciled](docs/bank-reconciliation.md) or [verify a saved filing and print the analyst handoff](docs/bank-verification.md#prepare-an-analyst-handoff). These tools run locally.
+
 <details>
 <summary>Compare the evidence</summary>
 
@@ -50,13 +56,13 @@ Run `npm run setup:forge` once. Keep ports 4281 and 18891 free. Choose one provi
 
 1. When Nori is ready, open the [live desk](http://127.0.0.1:4281/bank/) and run both cases.
 2. In each TrueForge session, check the cited rows, totals and proposal ID. Previews expire after 10 minutes.
-3. Keep automatic approval off. Choose **Approve once** or **Deny**, then **Refresh** the desk to verify the receipt.
+3. Keep automatic approval off. Choose **Approve once** or **Deny**, then **Refresh** the desk. Approval records a mock filing and receipt. Denial leaves the proposal unfiled. A correction needs a fresh preview and decision.
 
 [Finale runbook, brief and slides](docs/finale/runbook.md) · [Recorded sessions](docs/finale/live-results.md)
 
 ## Limits
 
-- Run Nori locally. Keep `.env.gateway` and `.live/` private. Gateway sends model requests to a hosted provider.
+- Run the full desk and agent locally. Keep `.env.gateway` and `.live/` private. Gateway sends model requests to a hosted provider.
 - Nori cannot authenticate records or prove the source of funds.
 - Mock filings leave alerts open. Nori cannot move money, contact customers or file regulatory reports.
 
@@ -73,6 +79,40 @@ Run `npm run setup:desk` to build the [document review desk](http://127.0.0.1:42
 ### Wallet sandbox
 
 Compare synthetic transfers with `npm run review:wallet -- examples/wallet/three-wallets.json`. [Input rules and storage test](docs/wallet-sandbox.md)
+
+## Paired review benchmark
+
+Nori’s offline reviewers and both hosted Codex CLI baselines each matched **20/20** hand-labelled answers on the same synthetic packets. [Inspect every response and timing](eval/paired/results/) or [review the scoring rules, errors and model settings](eval/paired/README.md).
+
+| System | Exact | Bank | CreditMatch | Totals | Citations | p50 / p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nori · offline | 20/20 | 12/12 | 8/8 | 20/20 | 20/20 | 0.27 / 1.386 |
+| `gpt-6.1-terra` | 20/20 | 12/12 | 8/8 | 20/20 | 20/20 | 9112.372 / 11470.306 |
+| `gpt-6.1-sol` | 20/20 | 12/12 | 8/8 | 20/20 | 20/20 | 9840.931 / 11825.821 |
+| `qwen3.5:9b` | 0/20 | 0/12 | 0/8 | 3/20 | 1/20 | 9128.85 / 13059.354 |
+| `gemma3:4b` | 0/20 | 0/12 | 0/8 | 2/20 | 1/20 | 2541.743 / 4241.367 |
+
+Each system had one attempt per packet. The [12 bank investigations](eval/paired/bank.js) cover dated evidence, conflicting copies, missing flags and instructions hidden in data. The [8 CreditMatch reviews](eval/paired/credit.js) cover competing claims, reversals, duplicate submissions and one-paisa differences. **Exact** requires every requested amount, row verdict and citation, plus the bank partial flag and first follow-up. Nori and both hosted baselines returned **95/95** required links with zero extras.
+
+**Scripted bank decisions** passed on 12/12 approvals and 12/12 denials. Each approval produced one matching mock filing after replay. Denials produced none. These checks used temporary SQLite registers. Model-only runs had no write tools or approval score.
+
+<details>
+<summary>Reproduce the results and interpret the comparison</summary>
+
+From the repo root with Node 24.19+, these commands run offline. The first reruns Nori. The others rescore saved responses, check the tables and test the benchmark.
+
+```sh
+node eval/paired/offline.js | node eval/paired/score.js
+node eval/paired/score.js eval/paired/results/*.jsonl
+node eval/paired/report.js --check
+node --test eval/paired/*.test.js
+```
+
+Measured on 16 Dec 2026 against [`b0c1d24`](https://github.com/rizamohamedt/nori/commit/b0c1d2479a31df422e977ec1830f719e9d21fa72). Nori ran deterministic code. The models received the common [prompt, schema and original input](eval/paired/protocol.js) without the answers. Hosted runs used Codex CLI 0.164.0 with an existing login and medium reasoning. Local runs used installed Q4_K_M weights on an isolated Ollama 0.34.2 server. [Exact versions, token counts, safety checks and optional inference commands](eval/paired/README.md).
+
+Latency measures local parsing and review for Nori, and full requests for models, including CLI or server overhead. Local runs incurred no provider fees. Hardware costs and hosted charges were unmeasured. The small public set includes related variants. It cannot establish superiority over current frontier models. [Historical live TrueForge sessions](docs/benchmarks/README.md#live-trueforge-sessions) used different inputs and are excluded here.
+
+</details>
 
 ## Tests
 

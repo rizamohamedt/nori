@@ -1,13 +1,26 @@
 import { isDeepStrictEqual as same } from 'node:util';
+import { parseSource } from '../vendor/source-map.js';
 import { inspectCase, inspectEvidence, reviewText } from './tools.ts';
 
 function parse(text) {
-  try { return JSON.parse(text); } catch { return null; }
+  // An approval or a tool result with duplicate fields has no single meaning.
+  if (typeof text !== 'string') return null;
+  try { return parseSource(text, 8).data; } catch { return null; }
 }
 
 // Hosted models send an empty string for a tool without inputs.
 const args = call => typeof call.function?.arguments === 'string' && !call.function.arguments.trim()
   ? {} : parse(call.function?.arguments);
+
+// A pause can reference the original call or carry a full call. In the latter
+// case the reviewer must have seen the same proposal on the same connector.
+function matchesPause(ref, write, request) {
+  if (ref?.id !== write.id ||
+      (ref.source_event_id !== undefined && ref.source_event_id !== request.id)) return false;
+  if (!Object.hasOwn(ref, 'function') && !Object.hasOwn(ref, 'tool_info')) return true;
+  return ref.function?.name === write.function.name && same(ref.tool_info, write.tool_info) &&
+    same(args(ref), args(write));
+}
 
 // Only accept an explicit, correlated decision on the current proposal.
 // A later unrelated tool event or a model message is never an approval.
@@ -33,13 +46,14 @@ export function bankTrace(events, s) {
   const [pause] = pauses;
   const [vote] = votes;
   const decision = vote.approval?.status;
-  if (events.indexOf(pause) <= write.pos || events.indexOf(vote) <= events.indexOf(pause) ||
-      pause.tool_calls?.length !== 1 || pause.tool_calls[0]?.id !== write.id ||
-      vote.tool_call_id !== write.id || !['allow', 'deny'].includes(decision)) return pending;
   const request = events[write.pos];
-  if (pause.tool_calls[0].source_event_id !== undefined &&
-      pause.tool_calls[0].source_event_id !== request.id) return pending;
+  if (events.indexOf(pause) <= write.pos || events.indexOf(vote) <= events.indexOf(pause) ||
+      pause.tool_calls?.length !== 1 || !matchesPause(pause.tool_calls[0], write, request) ||
+      vote.tool_call_id !== write.id || !['allow', 'deny'].includes(decision)) return pending;
   if (pause.thread_id !== request.thread_id || vote.thread_id !== request.thread_id) return pending;
+  for (const response of responses.values()) {
+    if (response.thread_id !== request.thread_id) return pending;
+  }
   // The live write arrives before its tool response. Anything following the
   // vote must be the optional single receipt read for this proposal.
   if (calls.length > 5 || calls.some(c => events[c.pos].thread_id !== request.thread_id)) return pending;

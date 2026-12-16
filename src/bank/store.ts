@@ -2,9 +2,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { ToolError } from '../tools.js';
 import { parsePacket } from './parse.ts';
-import { append, verifyHistory } from './db-history.ts';
+import { append, previewLifetimeMs, verifyHistory } from './db-history.ts';
 import { initialize } from './db-schema.ts';
 import { assertionFirstReport, review } from './engine.ts';
+import { reconcile } from './reconcile.ts';
 import type { Packet, Report, Action } from './types.ts';
 
 type Preview = {
@@ -42,8 +43,6 @@ function readObject(value: unknown): Record<string, unknown> {
   }
   throw new ToolError('Unreadable bank record. No decision confirmed.');
 }
-
-const previewLifetimeMs = 10 * 60 * 1000;
 
 function clock(now: () => number) {
   const value = now();
@@ -100,7 +99,9 @@ function snapshot(db: DatabaseSync, handle: string): Snapshot {
   } catch {
     throw new ToolError('Stored packet is invalid.');
   }
-  let report = review(packet);
+  // Keep the validated input intact for independent checks even if a
+  // reviewer accidentally changes a row while computing its report.
+  let report = review(structuredClone(packet));
   if (JSON.stringify(report) !== row.report) {
     report = assertionFirstReport(report);
     if (JSON.stringify(report) !== row.report) throw new ToolError('Report does not match the input evidence.');
@@ -213,6 +214,7 @@ export function createBankStore(path = ':memory:', now = Date.now) {
       const { snapshot: s, entries } = verifiedCase(db, handle);
       const action = s.report.actions.find(a => a.id === actionId);
       if (!action) throw new ToolError('Select a follow-up returned by inspect_evidence.');
+      if (s.receipt.status === 'pending') reconcile(s.packet, s.report);
       if (s.preview) {
         if (s.preview.action.id !== actionId) throw new ToolError('A different follow-up is already bound.');
         return s.preview;
@@ -236,6 +238,7 @@ export function createBankStore(path = ':memory:', now = Date.now) {
         if (approve !== s.receipt.applied) throw new ToolError('Decision is final.');
         return s.receipt;
       }
+      if (approve) reconcile(s.packet, s.report);
       const at = clock(now);
       let receipt: Receipt;
       if (!approve) {

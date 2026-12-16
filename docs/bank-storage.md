@@ -28,11 +28,19 @@ A fingerprint can detect rollback or deletion relative to that saved reference. 
 
 - [Transactions](../src/bank/store.ts) serialize writers with `BEGIN IMMEDIATE`, enable foreign keys and request full synchronization. A three-second busy timeout bounds lock waiting. Readback and journal checks run inside the transaction. A failed write rolls back all its records.
 - A keyed upload reserves a unique SHA-256 key digest with the packet. The raw key stays outside the database. A changed input under the same key raises an idempotency conflict. A fresh upload can contain identical bytes, so the supplied case ID and input digest are never used as global deduplication keys.
-- A case has at most one preview and one filing. Approval must occur within the ten-minute window. A retry of an already accepted proposal returns the same identifiers even after expiry. A denial prevents later filing. A clock earlier than the preview cannot authorize a new filing.
+- A case has at most one preview and one filing. A retry of an already accepted proposal returns the same identifiers even after expiry. A recorded denial prevents later filing.
 - [Linked events](../src/bank/db-history.ts) bind the case, input digest, sequence, UTC time, previous hash and applicable preview or terminal receipt. A new case produces `loaded`, then `previewed`, then either `filed` or `denied`. Failed operations and matching retries add no event. Read operations check the current case and events in one SQLite snapshot.
 - [Schema upgrades](../src/bank/db-schema.ts) run atomically when the writable service opens a recognized file. The original unversioned database and version 1 have no event times. Each existing case receives one `imported` event at migration time. Version 2 retains its event chains. Version 3 adds keyed uploads. Take a closed backup before upgrading. An unknown schema or a failed import stops startup.
 - Stored reports replay against the current rule implementation and serialized record layout. Changes to those rules or that layout need compatibility testing and an explicit upgrade plan before deployment.
 
+## Check the decision timeline
+
+Both the desk and the offline checker verify the times in each case, even when all event hashes match. Times must be UTC with milliseconds and can stay the same or move forward. The preview must be dated exactly ten minutes before its expiry. Filing can occur at the preview time and up to the last millisecond before expiry. A denial can still be recorded after expiry.
+
+An `imported` event dates the migration. A legacy filing can predate that event by any amount. New events must be at least as recent as the import, and an imported pending preview keeps its original deadline.
+
+If the clock moves backwards and a write fails, the transaction rolls back. A denial that failed this check leaves the proposal pending. Check the clock, then read the original case and confirm the decision in the original session. Existing histories with inconsistent times fail verification and remain unchanged. Preserve the register for investigation. The checker cannot establish whether the machine clock was correct.
+
 ## Reproduce the checks
 
-`node --test test/bank-store.test.ts test/bank-db*.test.ts` uses in-memory and temporary synthetic registers. It covers competing writers, lost responses, receipt replay, partial writes, corrupted state, schema upgrades and read-only checks. It makes no model calls.
+`node --test test/bank-store.test.ts test/bank-db*.test.ts test/bank-decision-chronology.test.ts` uses in-memory and temporary synthetic registers. It covers competing writers, lost responses, receipt replay, clock changes, partial writes, corrupted state, schema upgrades and read-only checks. It makes no model calls.
