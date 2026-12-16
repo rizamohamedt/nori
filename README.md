@@ -1,12 +1,12 @@
 [![Nori](docs/images/nori-banner.jpg)](https://rizamohamedt.github.io/nori/)
 
+**We’re building Palantir for financial systems, starting with bank investigations.**
+
 **[Try the interactive Nori demo](https://rizamohamedt.github.io/nori/review/)** · [Website](https://rizamohamedt.github.io/nori/) · [Run TrueForge locally](#run-the-live-demo)
 
 Start with **Same name**. Compare T3 and T4, open **Review report** and choose **Deny**. Go back to the case, select **Add proof**, then review the new proposal, approve it and verify its receipt.
 
 The demo runs on synthetic records in your browser. Decisions and receipts are simulated. There is no live agent, payment or external filing.
-
-**We’re building “Palantir for financial systems, and much more.”**
 
 Nori models financial context as an ontology: **objects** (accounts, people, credits, cases), dated **links** (who owns an account, how people are related) and **actions** that run only after a human approves. Numbers come from deterministic rules over that ontology, never from the model.
 
